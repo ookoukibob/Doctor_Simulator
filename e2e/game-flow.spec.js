@@ -475,7 +475,17 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
         patient.deathCountdown = 5;
         patient.surgeryResolved = false;
         selectPatient(patient.uid, patient.slotKey);
-        return { uid: patient.uid, slotKey: patient.slotKey };
+
+        // End the overtime window exactly as the 10-minute preparation expires.
+        // This exercises handoff while the patient has died but prep is not yet
+        // cleaned up by schedulePatientSurgery's post-advanceTime guard.
+        gameState.overtimeActive = true;
+        gameState.endMinutes = gameState.gameMinutes - 50;
+        return {
+            uid: patient.uid,
+            slotKey: patient.slotKey,
+            successfulSurgeriesBefore: gameState.successfulSurgeries || 0
+        };
     });
     await page.locator('#btnSurgery').click();
     const prepOption = page.locator('.surgery-option.hint-highlight').first();
@@ -489,13 +499,19 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
             inSurgery: patient?.inSurgery,
             preparingSurgery: patient?.preparingSurgery,
             surgeryState: patient?.surgeryState,
-            deathCountdown: patient?.deathCountdown
+            deathCountdown: patient?.deathCountdown,
+            surgeryHistoryCount: patient?.surgeryHistory?.length || 0,
+            successfulSurgeries: gameState.successfulSurgeries || 0,
+            screen: gameState.screen
         };
     }, prepPatient.uid);
     expect(prepResult.status).toBe('deceased');
     expect(prepResult.inSurgery).toBe(false);
     expect(prepResult.preparingSurgery).toBe(false);
     expect(prepResult.surgeryState).toBeNull();
+    expect(prepResult.surgeryHistoryCount).toBe(0);
+    expect(prepResult.successfulSurgeries).toBe(prepPatient.successfulSurgeriesBefore);
+    expect(prepResult.screen).toBe('handoff');
 
     expect(pageErrors).toEqual([]);
 });
