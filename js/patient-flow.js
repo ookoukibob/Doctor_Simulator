@@ -793,7 +793,23 @@
 
         function settlePendingSurgeriesForHandoff() {
             gameState.patients.forEach(p => {
-                if (p && (p.inSurgery || p.preparingSurgery) && p.surgeryState) {
+                if (!p) return;
+
+                // A patient who died or otherwise left active care during pre-op
+                // preparation must not receive a surgery outcome at handoff.
+                if (p.status !== 'active') {
+                    if (p.preparingSurgery || p.inSurgery) {
+                        p.preparingSurgery = false;
+                        p.inSurgery = false;
+                        p.surgeryState = null;
+                        gameState.scheduledEvents = gameState.scheduledEvents.filter(
+                            event => !(event && event.type === 'surgery_complete' && event.patientId === p.uid)
+                        );
+                    }
+                    return;
+                }
+
+                if ((p.inSurgery || p.preparingSurgery) && p.surgeryState) {
                     completePatientSurgery(p.uid, { earlyAtHandoff: true });
                 }
             });
