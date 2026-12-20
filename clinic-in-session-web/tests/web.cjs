@@ -6,6 +6,69 @@ const path = require('node:path');
 const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 const key = 'com.antares.clinic-in-session.web.demo-v1';
 
+async function checkPatientSheet(page) {
+    await page.evaluate(async () => {
+        const sheet = document.querySelector('#leftNarrative');
+        const scroll = document.querySelector('#narrativeScroll');
+        const actions = document.querySelector('#patientWorkbench');
+        const bar = document.querySelector('#test-browser-toolbar');
+        const viewport = window.visualViewport;
+        const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const check = (condition, message) => { if (!condition) throw Error(message); };
+        await Promise.all(sheet.getAnimations({subtree:true}).filter(a =>
+            a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished));
+        const exam = rect('#btnExam');
+        const care = rect('#btnCareJump');
+        const review = rect('#btnReassessment, #btnWardPlan');
+        const finish = rect('.btn-exit-full');
+        check(Math.abs(exam.width-care.width)<1 && Math.abs(exam.width-review.width)<1 &&
+            care.height===exam.height && review.height===exam.height, 'Care actions must be single cells');
+        check(care.top===review.top && review.top===finish.top && finish.width>=2*exam.width,
+            'Exit must occupy the right half of the third row');
+        const extra = document.createElement('div');
+        extra.style.height = '1200px';
+        scroll.append(extra);
+        const nameTop = rect('.drawer-bar-name').top;
+        scroll.scrollTop = 140;
+        actions.scrollTop = 140;
+        await frame();
+        check(rect('.drawer-bar-name').top < nameTop && actions.scrollTop===0 &&
+            rect('.btn-exit-full').top===finish.top, 'Only the patient record should scroll');
+        scroll.scrollTop = 0;
+        extra.remove();
+
+        // Alternate between a native toolbar shrinking the visual viewport
+        // and an overlay occupying the same pixels, including both at once.
+        const saved = bar.style.height;
+        try {
+            for (const [top,bottom,overlay] of [[0,0,0],[6,18,0],[12,36,0],[18,56,56],[12,36,56],[6,18,18],[0,0,0]]) {
+                bar.style.height = `${overlay}px`;
+                Object.defineProperties(viewport, {
+                    offsetTop: {configurable:true, value:top},
+                    height: {configurable:true, value:innerHeight-top-bottom}
+                });
+                viewport.dispatchEvent(new Event('resize'));
+                await frame();
+                const header = rect('.game-header');
+                const drawer = sheet.getBoundingClientRect();
+                const exit = rect('.btn-exit-full');
+                const edge = innerHeight - Math.max(bottom, overlay);
+                check(Math.abs(header.top-top)<1 && Math.abs(drawer.top-header.bottom)<1,
+                    'The department and clock must stay above the sheet');
+                check(Math.abs(drawer.bottom-edge)<1 && exit.bottom<=edge && edge-exit.bottom<18,
+                    `Expected bottom ${edge}, got drawer ${drawer.bottom}, exit ${exit.bottom} (toolbar ${overlay}, viewport inset ${bottom})`);
+            }
+        } finally {
+            delete viewport.offsetTop;
+            delete viewport.height;
+            bar.style.height = saved;
+            viewport.dispatchEvent(new Event('resize'));
+            await frame();
+        }
+    });
+}
+
 async function run(browser, width, height, errors) {
     const touch = width < 1024;
     const context = await browser.newContext({
@@ -20,7 +83,7 @@ async function run(browser, width, height, errors) {
     if (touch) await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
         const bar = document.createElement('div');
         bar.id = 'test-browser-toolbar';
-        bar.style.cssText = 'position:fixed;inset:auto 0 0;height:56px;background:#333;z-index:2147483647';
+        bar.style.cssText = 'position:fixed;inset:auto 0 0;height:56px;background:#333;z-index:2147483647;transition-property:none';
         document.body.append(bar);
     }));
     const checkClearance = async selector => {
@@ -104,6 +167,7 @@ async function run(browser, width, height, errors) {
         }
         await pick(0);
         await checkClearance('#btnFinishDiagnosis, #btnDischarge');
+        if (touch && limited) await checkPatientSheet(page);
         await click('#btnPhysicalExam');
         await settle();
         await click('#btnExam');

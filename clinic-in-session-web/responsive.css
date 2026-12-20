@@ -115,9 +115,24 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .title-choice { gap: 10px; }
     .title-footer > span { display: none; }
     .title-footer { gap: 0; }
-    .game-shell .main-hud > .right-slots { flex: none; overflow: visible; }
+    /* The bed list is the only scrolling grid cell behind the sheet. WebKit
+       can clip fixed descendants of a scroller to its composited bounds. */
+    .game-shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+    /* Even a 0.01ms reduced-motion transition delays viewport changes
+       by a frame. The outer bounds must track the browser synchronously. */
+    .game-shell, .game-shell .game-header { transition-property: none; }
+    .game-shell .game-header { grid-row: 1; }
+    .game-shell .main-hud { display: contents; }
+    .game-shell .bed-list { grid-row: 3; }
+    .game-shell .hud-bottom-dock { grid-row: 4; }
+    .game-shell .bed-list > .right-slots { flex: none; overflow: visible; }
     .game-shell .slot-section { min-width: 0; }
     .game-shell .notification-band {
+        grid-row: 2;
         position: relative;
         inset: auto;
         margin-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
@@ -125,32 +140,44 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
         flex: none;
     }
     .game-shell .notification-band.has-notifications { height: 82px; padding-top: 6px; }
-    .game-shell.has-active-notifs .main-hud { padding-top: 8px; }
+    .game-shell.has-active-notifs .bed-list { padding-top: 8px; }
     .game-shell:has(.drawer-open,.drawer-entering) .notification-band { visibility: hidden; }
-    /* WebKit composites the scrolling bed list separately. Raise its whole
-       layer while the drawer is open, not just the fixed child inside it. */
-    .game-shell .main-hud:has(.drawer-open,.drawer-entering) { position: relative; z-index: 30; }
+    /* Browser bars normally shrink the visual viewport. Use both edges of
+       that rectangle, without subtracting the overview's 56px a second time. */
+    body.screen-game-active .game-shell:has(.drawer-open,.drawer-entering) {
+        --sheet-top: max(var(--toolbar-top, 0px), env(safe-area-inset-top) / var(--ui-zoom, 1) - var(--visible-top, 0px));
+        --sheet-bottom: max(var(--toolbar-bottom, 0px), env(safe-area-inset-bottom) / var(--ui-zoom, 1) - var(--covered-bottom, 0px));
+        position: fixed;
+        inset: var(--visible-top, 0px) 0 auto;
+        height: calc(var(--visible-height, 100dvh) - var(--sheet-bottom));
+        max-height: none;
+    }
+    .game-shell:has(.drawer-open,.drawer-entering) .game-header {
+        padding-top: calc(8px + var(--sheet-top));
+        min-height: calc(54px + var(--sheet-top));
+    }
+    .game-shell .drawer-backdrop,
+    .game-shell .left-narrative { grid-area: 2 / 1 / -1 / -1; }
     .game-shell .slot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .game-shell .slot-grid.night-op-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .game-shell .slot-cell { min-width: 0; }
     .game-shell .slot-cell :is(.slot-label, .slot-name) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .game-shell .left-narrative {
-        bottom: var(--bottom-guard);
-        height: auto;
-        max-height: min(calc(var(--play-height) - env(safe-area-inset-top) - 28px), 910px);
         border-radius: 18px;
         border-bottom: 1px solid var(--line);
     }
-    .game-shell .drawer-chrome { padding-block: 4px; }
-    .drawer-chrome .drawer-handle-area { padding-bottom: 2px; }
     .drawer-chrome .drawer-close-btn, .modal-panel .modal-close { min-width: 44px; min-height: 44px; }
-    .game-shell .left-narrative .narrative-scroll { flex: 0 1 auto; min-height: 0; overflow-wrap: anywhere; }
+    .game-shell .left-narrative .narrative-scroll {
+        flex: 1;
+        min-height: 0;
+        padding-top: 0;
+        overflow-wrap: anywhere;
+    }
     .game-shell .left-narrative .patient-workbench {
         display: block;
         flex: none;
-        max-height: max(150px, calc(var(--play-height) - 205px - env(safe-area-inset-top)));
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        overflow: clip;
+        touch-action: manipulation;
         background: var(--surface);
         border-top: 1px solid var(--line);
     }
@@ -158,13 +185,13 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
         grid-template-columns: repeat(4, minmax(0, 1fr));
         grid-auto-rows: 44px;
         gap: 6px;
-        padding: 8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left));
         border: none;
         box-shadow: none;
     }
     .game-shell .main-hud #patientActionButtons > button { white-space: normal; text-wrap: balance; padding: 2px; line-height: 1.2; }
-    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan) { grid-column: span 2; }
+    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan) { grid-column: auto; }
     .game-shell .main-hud #patientActionButtons .btn-exit-full { grid-column: 1 / -1; }
+    .game-shell .main-hud #patientActionButtons #btnCareJump ~ .btn-exit-full { grid-column: span 2; }
     .game-shell .pending-pointer-tag { display: none; }
     .game-shell .patient-workbench .workflow-progress-strip { margin: 6px 8px 0; }
     .game-shell .hud-bottom-dock {
@@ -185,7 +212,7 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .modal-panel.drug-panel .drug-muted { margin-bottom: 6px; }
 }
 @media (max-width: 1023px) and (orientation: portrait) {
-    .game-shell .main-hud > .right-slots { flex: 1 0 auto; }
+    .game-shell .bed-list > .right-slots { flex: 1 0 auto; }
     .game-shell .slot-section { flex: 1 0 auto; display: flex; flex-direction: column; }
     .game-shell .slot-grid { flex: 1; grid-auto-rows: minmax(min-content, 1fr); }
     .game-shell .slot-cell { min-height: clamp(70px, 10dvh, 106px); max-height: 148px; }
@@ -269,10 +296,6 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .menu-screen .dept-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
     .menu-screen .dept-cell { grid-column: span 2; font-size: 13px; line-height: 1.25; text-wrap: balance; }
     .menu-screen .dept-cell:nth-last-child(-n+4) { grid-column: span 3; }
-    .game-shell .left-narrative .narrative-scroll { display: flex; flex-direction: column; padding-block: 6px; }
-    .narrative-scroll > * { flex: none; }
-    .narrative-scroll .chart-actions { order: -1; margin-bottom: 8px; }
-    .game-shell .left-narrative { max-height: calc(var(--play-height) - 10px); }
 }
 @media (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) {
     .title-main {
@@ -288,7 +311,7 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .title-main .title-nav { grid-column: 2; grid-row: 1 / 3; width: 100%; justify-self: end; }
     .title-footer { display: none; }
     .title-screen { padding-inline: max(5vw,env(safe-area-inset-left)) max(5vw,env(safe-area-inset-right)); padding-top: 8px; }
-    .game-shell .main-hud > .right-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .game-shell .bed-list > .right-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
     .game-shell .right-slots .slot-cell { min-height: 78px; padding: 4px; gap: 2px; }
     .game-shell .right-slots .slot-cell .portrait { width: 30px; }
     .game-shell .right-slots .slot-grid { gap: 6px; }
@@ -304,6 +327,7 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .menu-screen .dept-grid { gap: 6px; }
     .menu-screen .dept-cell { min-height: 42px; padding-block: 3px; }
     .game-shell .notification-band.has-notifications {
+        grid-row: 1;
         position: absolute;
         inset: 0 255px auto 180px;
         margin: 0;
@@ -314,17 +338,30 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .notification-band .notif-body .notif-text { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
     .game-shell .left-narrative {
         display: grid;
-        height: calc(var(--play-height) - 8px);
-        max-height: calc(var(--play-height) - 8px);
-        grid-template: auto minmax(0,1fr) / 1fr 1.25fr;
+        container-type: size;
+        grid-template: minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1.25fr);
         max-width: 100%;
-        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     }
-    .left-narrative .drawer-chrome { grid-area: 1 / 1 / 2 / -1; }
-    .left-narrative .narrative-scroll { grid-area: 2 / 1; }
-    .game-shell .left-narrative .patient-workbench { max-height: none; }
-    .game-shell .drawer-chrome { padding-block: 0; }
+    .game-shell .left-narrative .patient-workbench { grid-area: 1 / 2 / -1; align-self: end; }
+    .game-shell .left-narrative .narrative-scroll { padding-right: 10px; }
+    .game-shell .main-hud #patientActionButtons { padding-left: 6px; }
     .game-shell .drawer-handle-area { display: none; }
+    /* With both browser bars expanded, share the bottom edge with the
+       workflow under the chart so all three action rows still fit. */
+    @container (max-height: 210px) {
+        .game-shell .left-narrative .patient-workbench { display: contents; }
+        .game-shell .patient-workbench .workflow-progress-strip {
+            grid-area: 2 / 1;
+            margin: 4px 6px 6px max(6px, env(safe-area-inset-left));
+        }
+        .game-shell .workflow-strip-label { display: none; }
+        .game-shell .workflow-pill { padding-inline: 4px; }
+        .game-shell .main-hud #patientActionButtons {
+            grid-area: 1 / 2 / -1;
+            align-self: end;
+            grid-auto-rows: clamp(32px, (100cqh - 24px) / 3, 44px);
+        }
+    }
     .modal-panel { padding-top: 4px; }
     .modal-panel .modal-header { padding: 0; margin: 0; }
     .modal-panel .modal-actions { padding-block: 5px 6px; }
@@ -371,29 +408,16 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
     .game-shell .right-slots .slot-cell { min-height: 56px; padding: 2px; }
     .game-shell .right-slots .slot-cell.empty-slot { flex-direction: row; }
     .game-shell .slot-cell .slot-label { display: none; }
-    .game-shell .main-hud, .game-shell.has-active-notifs .main-hud { padding-block: 2px; }
+    .game-shell .bed-list, .game-shell.has-active-notifs .bed-list { padding-block: 2px; }
     .game-shell .slot-section h3 { margin-bottom: 2px; }
 }
 @media (max-width: 1023px) and (max-height: 365px) and (orientation: landscape) {
-    /* Share the drawer title row with the workflow so the fourth action
-       row remains reachable even on a 320px-high screen. */
-    .game-shell .left-narrative .patient-workbench { display: contents; }
-    .game-shell .drawer-bar-name { max-width: 32vw; margin-right: auto; }
     .game-shell .patient-workbench .workflow-progress-strip {
-        grid-area: 1 / 2;
-        z-index: 1;
-        margin: 3px 60px 3px 4px;
         padding: 2px 4px;
-        min-width: 0;
-        overflow-x: auto;
     }
     .game-shell .workflow-strip-label { display: none; }
     .game-shell .main-hud #patientActionButtons {
-        grid-area: 2 / 2;
-        align-content: start;
         padding-block: 4px 6px;
-        overflow-y: auto;
-        min-height: 0;
     }
 }
 @media (max-width: 1023px) and (max-height: 520px) {
@@ -411,7 +435,7 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
 }
 @media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) {
     .game-shell .main-hud #patientActionButtons > button { font-size: 12px; overflow-wrap: anywhere; }
-    .game-shell .main-hud #patientActionButtons { padding-inline: 5px; gap: 5px; }
+    .game-shell .main-hud #patientActionButtons { padding-left: 5px; gap: 5px; }
     .game-shell .notification-band.has-notifications { inset: 0 256px auto 124px; }
     .game-shell .notification-band .notif-text { display: none; }
 }
