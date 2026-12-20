@@ -357,15 +357,13 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
     await page.locator('#btnDeptNext').click();
     await page.locator('#btnStartShift').click();
 
-    // Ensure a non-critical outpatient exists to test soft-disabled surgery prompt -> admit flow.
-    await page.evaluate(() => {
-        let op = gameState.patients.find(p => p.status === 'active' && p.slotKey?.startsWith('op-') && !p.critical);
-        if (!op) {
-            const opCase = getCasePool('general_surgery').find(c => !c.critical && !c.needsAdmission);
-            if (!opCase) throw new Error('No outpatient case found in general_surgery');
-            op = spawnPatient(opCase, { allowVariant: true });
-        }
+    // A random critical arrival can die during standby and make the later
+    // pre-op death trigger campaign failure instead of the handoff under test.
+    const outpatientId = await page.evaluate(() => {
+        resetShift();
+        const op = spawnPatient(getCaseById('gs_hernia_01'));
         selectPatient(op.uid, op.slotKey);
+        return op.uid;
     });
 
     const btnSurgery = page.locator('#btnSurgery');
@@ -383,30 +381,12 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
     await admitConfirmBtn.click();
     await expect(page.locator('.modal-backdrop')).toHaveCount(0);
 
-    // Ensure a ward surgical patient (急性阑尾炎) is selected and test the 3-option surgery modal.
-    const wardSetup = await page.evaluate(() => {
-        const pool = getCasePool('general_surgery');
-        const appendicitis = pool.find(c => c.id === 'gs_appendicitis_01');
-        if (!appendicitis) throw new Error('gs_appendicitis_01 not found in general_surgery pool');
-        let wardP = gameState.patients.find(p =>
-            p.status === 'active' &&
-            p.slotKey?.startsWith('wd-') &&
-            getSurgeryChoicesForCase(p.caseData).hasSurgicalIndication
-        );
-        if (!wardP) {
-            wardP = spawnPatient(appendicitis, { allowVariant: true });
-            if (wardP && (!wardP.slotKey || !wardP.slotKey.startsWith('wd-'))) {
-                const freeWard = findFreeSlot(true, false);
-                if (freeWard) {
-                    wardP.slotKey = freeWard;
-                    wardP.status = 'active';
-                }
-            }
-        }
-        if (!wardP || !wardP.slotKey) throw new Error('Failed to prepare ward surgical patient');
-        selectPatient(wardP.uid, wardP.slotKey);
+    // Follow the same patient through admission and surgery.
+    const wardSetup = await page.evaluate(uid => {
+        const wardP = gameState.patients.find(p => p.uid === uid);
         return { uid: wardP.uid, slotKey: wardP.slotKey, beforeComplexity: wardP.complexity };
-    });
+    }, outpatientId);
+    expect(wardSetup.slotKey).toMatch(/^wd-/);
 
     await expect(page.locator('#btnDischarge')).toHaveClass(/btn-exit-full/);
     await expect(page.locator('#btnSurgery')).not.toHaveClass(/btn-soft-disabled/);
@@ -461,13 +441,8 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
     // A critical patient with only 5 minutes on the clock must still deteriorate
     // during the 10-minute pre-op preparation instead of receiving a free pause.
     const prepPatient = await page.evaluate(() => {
-        const appendicitis = getCasePool('general_surgery').find(c => c.id === 'gs_appendicitis_01');
-        const patient = spawnPatient(appendicitis, { allowVariant: true });
-        if (!patient) throw new Error('Failed to spawn pre-op countdown patient');
-        const wardSlot = findFreeSlot(true, false);
-        if (!wardSlot) throw new Error('No free ward slot for pre-op countdown patient');
-        patient.slotKey = wardSlot;
-        patient.status = 'active';
+        const patient = spawnPatient(getCaseById('gs_appendicitis_01'));
+        if (!patient?.slotKey?.startsWith('wd-')) throw new Error('Expected pre-op patient in ward');
         patient.critical = true;
         patient.stabilized = false;
         patient.severityTier = 5;
@@ -499,13 +474,14 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
             inSurgery: patient?.inSurgery,
             preparingSurgery: patient?.preparingSurgery,
             surgeryState: patient?.surgeryState,
-            deathCountdown: patient?.deathCountdown,
+            deaths: gameState.deaths,
             surgeryHistoryCount: patient?.surgeryHistory?.length || 0,
             successfulSurgeries: gameState.successfulSurgeries || 0,
             screen: gameState.screen
         };
     }, prepPatient.uid);
     expect(prepResult.status).toBe('deceased');
+    expect(prepResult.deaths).toBe(1);
     expect(prepResult.inSurgery).toBe(false);
     expect(prepResult.preparingSurgery).toBe(false);
     expect(prepResult.surgeryState).toBeNull();
