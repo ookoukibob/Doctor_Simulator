@@ -1178,7 +1178,7 @@ function setMobileMoreMenuOpen(open) {
     }
 }
 
-function attachDrawerDragGesture(drawer, backdrop, scrollEl, bottomDock) {
+function attachDrawerDragGesture(drawer, backdrop, bottomDock) {
     if (!drawer || typeof drawer.addEventListener !== 'function') return;
     let tracking = false;
     let startY = 0;
@@ -1191,11 +1191,10 @@ function attachDrawerDragGesture(drawer, backdrop, scrollEl, bottomDock) {
     const onPointerDown = (event) => {
         if (!isCompactViewport() || !mobileUIState.drawerOpen) return;
         if (event.button && event.button !== 0) return;
-        if (event.target && typeof event.target.closest === 'function') {
-            if (event.target.closest('.action-buttons') || event.target.closest('button')) return;
-            const inHeader = !!event.target.closest('.drawer-chrome');
-            if (!inHeader && scrollEl && scrollEl.scrollTop > 2) return;
-        }
+        // Only the grabber dismisses the sheet. Scrolling the chart must
+        // never translate the action bar, even at the top of a long record.
+        if (!event.target.closest('.drawer-handle-area')) return;
+        drawer.setPointerCapture(event.pointerId);
         tracking = true;
         startY = event.clientY;
         lastY = event.clientY;
@@ -1208,12 +1207,6 @@ function attachDrawerDragGesture(drawer, backdrop, scrollEl, bottomDock) {
     const onPointerMove = (event) => {
         if (!tracking) return;
         const dy = event.clientY - startY;
-        if (dy < 0 && (!event.target || !event.target.closest || !event.target.closest('.drawer-chrome'))) {
-            if (scrollEl && scrollEl.scrollTop >= 0 && !drawer.hasAttribute('data-swiping')) {
-                tracking = false;
-                return;
-            }
-        }
         if (dy > 6 || drawer.hasAttribute('data-swiping')) {
             if (!drawer.hasAttribute('data-swiping')) {
                 drawer.setAttribute('data-swiping', 'true');
@@ -1750,7 +1743,7 @@ function renderShiftReviewScreen(container) {
 function placeExamQueue() {
     const queue = document.getElementById('examiningPatients');
     const workbench = document.getElementById('patientWorkbench');
-    const beds = document.querySelector('.main-hud > .right-slots');
+    const beds = document.querySelector('.main-hud .right-slots');
     if (!queue || !workbench || !beds) return;
     if (isCompactViewport()) {
         if (queue.previousElementSibling !== beds) beds.after(queue);
@@ -1843,15 +1836,15 @@ function renderGameHUD() {
             ? `<button class="btn-exit-full btn-finish-diag${pendingClassFor('btnFinishDiagnosis')}" id="btnFinishDiagnosis" ${lockAttr}>${pointerTagFor('btnFinishDiagnosis')}${t('hud.finishDiag')}</button>`
             : `<button class="btn-exit-full btn-discharge-full${pendingClassFor('btnDischarge')}" id="btnDischarge" ${lockAttr}>${pointerTagFor('btnDischarge')}${t('hud.discharge')}</button>`;
         narrativeHtml = `
-  <div class="drawer-chrome" id="drawerChrome">
-    <div class="drawer-handle-area" aria-hidden="true"><span class="drawer-grabber"></span></div>
-    <div class="drawer-bar">
-      <span class="drawer-slot-badge">${escapeHtml(getSlotLabel(p.slotKey))}</span>
-      <span class="drawer-bar-name">${escapeHtml(p.name)} · ${p.age}岁${p.sex==='male'?'男':'女'}</span>
-      <button class="drawer-close-btn" id="btnCloseDrawer" type="button" aria-label="收起患者详情">×</button>
-    </div>
-  </div>
   <div class="narrative-scroll ${isPatientSwitch ? 'patient-switching' : ''}" id="narrativeScroll">
+    <div class="drawer-chrome" id="drawerChrome">
+      <div class="drawer-handle-area" aria-hidden="true"><span class="drawer-grabber"></span></div>
+      <div class="drawer-bar">
+        <span class="drawer-slot-badge">${escapeHtml(getSlotLabel(p.slotKey))}</span>
+        <span class="drawer-bar-name">${escapeHtml(p.name)} · ${p.age}岁${p.sex==='male'?'男':'女'}</span>
+        <button class="drawer-close-btn" id="btnCloseDrawer" type="button" aria-label="收起患者详情">×</button>
+      </div>
+    </div>
     <div class="narrative-meta">
       ${inSurgery ? '<span class="narrative-pill pill-surgery">手术中</span>' : ''}
       ${p.critical?'<span class="narrative-pill pill-critical">危重</span>':''}
@@ -1956,6 +1949,7 @@ function renderGameHUD() {
   <div class="main-hud">
     <div class="drawer-backdrop ${backdropStateClass}" id="drawerBackdrop" aria-hidden="true"></div>
     <div class="left-narrative ${drawerStateClass}" id="leftNarrative" role="${compact ? 'dialog' : 'region'}" aria-label="患者诊疗详情">${narrativeHtml}</div>
+    ${compact ? '<div class="bed-list">' : ''}
     <div class="right-slots">
       <div class="slot-section"><h3>${pixel('cross')}${gameState.shiftType === 'night' ? t('hud.er') : t('hud.outpatient')}<small>${occupied('op-')} / ${opIndices.length}</small></h3><div class="slot-grid ${gameState.shiftType === 'night' ? 'night-op-grid' : ''}">${opIndices.map(i=>renderSlotCell('op-'+String(i).padStart(2,'0'), getPatientBySlot('op-'+String(i).padStart(2,'0')), i)).join('')}</div></div>
       <div class="slot-section"><h3>${pixel('bed')}${t('hud.ward')}<small>${occupied('wd-')} / 6</small></h3><div class="slot-grid">${[1,2,3,4,5,6].map(i=>renderSlotCell('wd-'+String(i).padStart(2,'0'), getPatientBySlot('wd-'+String(i).padStart(2,'0')), i)).join('')}</div></div>
@@ -1967,6 +1961,7 @@ function renderGameHUD() {
           return `<li data-examining-patient="${escapeHtml(patient.uid)}"><span>${escapeHtml(patient.name)}</span><span>预计 ${formatTime(due)} 完成</span></li>`;
       }).join('') || '<li class="exam-queue-empty">暂无检查中的患者</li>'}</ul>
     </section>
+    ${compact ? '</div>' : ''}
     <aside class="patient-history" id="patientHistory" data-patient-id="${p ? escapeHtml(p.uid) : ''}" aria-labelledby="patientHistoryHeading" tabindex="-1">
       <div class="patient-history-header">
         <h2 id="patientHistoryHeading">历史病历</h2>
@@ -2034,7 +2029,8 @@ function renderGameHUD() {
         btnCloseDrawer.addEventListener('click', () => closeMobileDrawer(false));
     }
     if (compact && drawerActive) {
-        attachDrawerDragGesture(drawer, backdrop, scrollEl, bottomDock);
+        updateGameViewport();
+        attachDrawerDragGesture(drawer, backdrop, bottomDock);
     }
     if (isFreshOpen && drawer && typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => {

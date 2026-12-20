@@ -2672,8 +2672,8 @@
             }
 
             /* 中间诊室/病房主总览区：大格子 3 列 × 2 行，流畅滚动；有通知时平滑下移让出顶部空间 */
-            .main-hud {
-                flex: 1;
+            .bed-list {
+                display: flex;
                 min-height: 0;
                 flex-direction: column;
                 padding: 10px max(12px, env(safe-area-inset-right, 0px)) 12px max(12px, env(safe-area-inset-left, 0px));
@@ -2682,9 +2682,6 @@
                 overscroll-behavior: contain;
                 -webkit-overflow-scrolling: touch;
                 transition: padding-top 0.24s var(--ease-drawer);
-            }
-            .game-shell.has-active-notifs .main-hud {
-                padding-top: 76px;
             }
             .right-slots {
                 flex: 1;
@@ -2724,7 +2721,7 @@
             /* 底部抽屉遮罩 */
             .drawer-backdrop {
                 display: block;
-                position: fixed;
+                position: absolute;
                 inset: 0;
                 background: rgba(15, 28, 31, 0.48);
                 z-index: 29;
@@ -2744,16 +2741,13 @@
 
             /* 底部抽屉详情（#leftNarrative） */
             .left-narrative {
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                top: auto;
+                position: absolute;
+                inset: 0;
                 flex: none;
                 width: 100%;
                 max-width: 100%;
                 min-height: 0;
-                max-height: calc(100dvh - 58px - env(safe-area-inset-top, 0px));
+                max-height: none;
                 border-radius: 24px 24px 0 0;
                 border: 1px solid var(--line);
                 border-bottom: none;
@@ -2786,16 +2780,15 @@
                 display: flex;
                 flex-direction: column;
                 flex-shrink: 0;
-                background: var(--surface);
                 border-bottom: 1px solid var(--line);
-                padding: 8px 14px 8px;
-                touch-action: pan-x;
-                cursor: grab;
+                margin-bottom: 10px;
             }
             .drawer-handle-area {
                 display: flex;
                 justify-content: center;
-                padding: 2px 0 8px;
+                padding: 8px 0;
+                touch-action: none;
+                cursor: grab;
             }
             .drawer-grabber {
                 display: block;
@@ -2871,13 +2864,13 @@
                 }
             }
 
-            /* 抽屉底部 4×2 紧凑吸底按钮栏（上方留足待完成气泡空间，底部预留 iOS Chrome 安全区缓冲） */
+            /* 抽屉底部操作区，安全距离由游戏容器统一计算。 */
             .left-narrative .action-buttons {
                 display: grid;
                 grid-template-columns: repeat(4, minmax(0, 1fr));
                 gap: 6px;
                 margin-top: 0;
-                padding: 24px max(10px, env(safe-area-inset-right, 0px)) max(36px, calc(14px + env(safe-area-inset-bottom, 0px))) max(10px, env(safe-area-inset-left, 0px));
+                padding: 8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left));
                 background: var(--surface);
                 border-top: 1px solid var(--line);
                 flex-shrink: 0;
@@ -3135,7 +3128,7 @@
 
         /* ===== iPad 竖屏（768px–1023px）空间微调 ===== */
         @media (min-width: 768px) and (max-width: 1023px) {
-            .main-hud {
+            .bed-list {
                 padding: 16px 24px;
             }
             .slot-grid {
