@@ -4,7 +4,11 @@
 
 界面上的病例都是**虚构教学病例**，不能当作真实诊疗建议。
 
-## 打开方式
+## 新版网页（Cloudflare 默认首页）
+
+直接访问 [值班医生模拟器](https://doctor-simulator.tianxiao0502.workers.dev/)，或双击 [新版入口](clinic-in-session-web/index.html) 离线游玩。Cloudflare 从仓库根目录读取 `wrangler.jsonc`，将 `clinic-in-session-web/` 发布到网址根路径 `/`，无需额外构建。详见[新版说明](clinic-in-session-web/README.md)。
+
+## 旧版打开方式
 
 纯静态页面，不用安装依赖，也不用构建。
 

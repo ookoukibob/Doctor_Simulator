@@ -1,4 +1,7 @@
-# The static site lives at the repository root. Keep build inputs out of it.
+# engine.js embeds the game engine and case data. Only publish runtime assets.
+engine/
+database/
+README.md
 .git
 .github
 .gitignore
