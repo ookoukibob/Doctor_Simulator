@@ -241,7 +241,7 @@ test('mobile viewport shows homepage GitHub link, bottom drawer, 4x2 actions, an
 
     const githubLink = page.locator('#githubRepoLink');
     await expect(githubLink).toBeVisible();
-    await expect(githubLink).toContainText('开源仓库 · GitHub');
+    await expect(githubLink).toContainText('项目仓库 · GitHub');
     await expect(githubLink).toHaveAttribute('href', 'https://github.com/tianxiao123456/Doctor_Simulator');
     await expect(githubLink).toHaveAttribute('target', '_blank');
     await expect(page.locator('.disclaimer-footer')).toHaveCount(0);
@@ -357,15 +357,13 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
     await page.locator('#btnDeptNext').click();
     await page.locator('#btnStartShift').click();
 
-    // Ensure a non-critical outpatient exists to test soft-disabled surgery prompt -> admit flow.
-    await page.evaluate(() => {
-        let op = gameState.patients.find(p => p.status === 'active' && p.slotKey?.startsWith('op-') && !p.critical);
-        if (!op) {
-            const opCase = getCasePool('general_surgery').find(c => !c.critical && !c.needsAdmission);
-            if (!opCase) throw new Error('No outpatient case found in general_surgery');
-            op = spawnPatient(opCase, { allowVariant: true });
-        }
+    // A random critical arrival can die during standby and make the later
+    // pre-op death trigger campaign failure instead of the handoff under test.
+    const outpatientId = await page.evaluate(() => {
+        resetShift();
+        const op = spawnPatient(getCaseById('gs_hernia_01'));
         selectPatient(op.uid, op.slotKey);
+        return op.uid;
     });
 
     const btnSurgery = page.locator('#btnSurgery');
@@ -383,30 +381,12 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
     await admitConfirmBtn.click();
     await expect(page.locator('.modal-backdrop')).toHaveCount(0);
 
-    // Ensure a ward surgical patient (急性阑尾炎) is selected and test the 3-option surgery modal.
-    const wardSetup = await page.evaluate(() => {
-        const pool = getCasePool('general_surgery');
-        const appendicitis = pool.find(c => c.id === 'gs_appendicitis_01');
-        if (!appendicitis) throw new Error('gs_appendicitis_01 not found in general_surgery pool');
-        let wardP = gameState.patients.find(p =>
-            p.status === 'active' &&
-            p.slotKey?.startsWith('wd-') &&
-            getSurgeryChoicesForCase(p.caseData).hasSurgicalIndication
-        );
-        if (!wardP) {
-            wardP = spawnPatient(appendicitis, { allowVariant: true });
-            if (wardP && (!wardP.slotKey || !wardP.slotKey.startsWith('wd-'))) {
-                const freeWard = findFreeSlot(true, false);
-                if (freeWard) {
-                    wardP.slotKey = freeWard;
-                    wardP.status = 'active';
-                }
-            }
-        }
-        if (!wardP || !wardP.slotKey) throw new Error('Failed to prepare ward surgical patient');
-        selectPatient(wardP.uid, wardP.slotKey);
+    // Follow the same patient through admission and surgery.
+    const wardSetup = await page.evaluate(uid => {
+        const wardP = gameState.patients.find(p => p.uid === uid);
         return { uid: wardP.uid, slotKey: wardP.slotKey, beforeComplexity: wardP.complexity };
-    });
+    }, outpatientId);
+    expect(wardSetup.slotKey).toMatch(/^wd-/);
 
     await expect(page.locator('#btnDischarge')).toHaveClass(/btn-exit-full/);
     await expect(page.locator('#btnSurgery')).not.toHaveClass(/btn-soft-disabled/);
@@ -450,12 +430,64 @@ test('schedule surgery workflow: outpatient prompt, 3 choices, in-surgery lock, 
 
     const okNotif = page.locator('.notification-card[data-notif-type="surgery_ok"]').first();
     await expect(okNotif).toBeVisible();
+    await expect(page.locator('.info-block').filter({ hasText: '手术记录' })).toContainText('术后好转');
 
     // Button stays enabled after success; reopening shows -30 repeat surgery warning.
     await expect(page.locator('#btnSurgery')).toBeEnabled();
     await page.locator('#btnSurgery').click();
     await expect(page.locator('.surgery-repeat-warn')).toBeVisible();
     await page.locator('#surgeryCancel').click();
+
+    // A critical patient with only 5 minutes on the clock must still deteriorate
+    // during the 10-minute pre-op preparation instead of receiving a free pause.
+    const prepPatient = await page.evaluate(() => {
+        const patient = spawnPatient(getCaseById('gs_appendicitis_01'));
+        if (!patient?.slotKey?.startsWith('wd-')) throw new Error('Expected pre-op patient in ward');
+        patient.critical = true;
+        patient.stabilized = false;
+        patient.severityTier = 5;
+        patient.complexity = -95;
+        patient.deathCountdown = 5;
+        patient.surgeryResolved = false;
+        selectPatient(patient.uid, patient.slotKey);
+
+        // End the overtime window exactly as the 10-minute preparation expires.
+        // This exercises handoff while the patient has died but prep is not yet
+        // cleaned up by schedulePatientSurgery's post-advanceTime guard.
+        gameState.overtimeActive = true;
+        gameState.endMinutes = gameState.gameMinutes - 50;
+        return {
+            uid: patient.uid,
+            slotKey: patient.slotKey,
+            successfulSurgeriesBefore: gameState.successfulSurgeries || 0
+        };
+    });
+    await page.locator('#btnSurgery').click();
+    const prepOption = page.locator('.surgery-option.hint-highlight').first();
+    await expect(prepOption).toBeVisible();
+    await prepOption.click();
+    await page.locator('#surgeryConfirm').click();
+    const prepResult = await page.evaluate(uid => {
+        const patient = gameState.patients.find(item => item.uid === uid);
+        return {
+            status: patient?.status,
+            inSurgery: patient?.inSurgery,
+            preparingSurgery: patient?.preparingSurgery,
+            surgeryState: patient?.surgeryState,
+            deaths: gameState.deaths,
+            surgeryHistoryCount: patient?.surgeryHistory?.length || 0,
+            successfulSurgeries: gameState.successfulSurgeries || 0,
+            screen: gameState.screen
+        };
+    }, prepPatient.uid);
+    expect(prepResult.status).toBe('deceased');
+    expect(prepResult.deaths).toBe(1);
+    expect(prepResult.inSurgery).toBe(false);
+    expect(prepResult.preparingSurgery).toBe(false);
+    expect(prepResult.surgeryState).toBeNull();
+    expect(prepResult.surgeryHistoryCount).toBe(0);
+    expect(prepResult.successfulSurgeries).toBe(prepPatient.successfulSurgeriesBefore);
+    expect(prepResult.screen).toBe('handoff');
 
     expect(pageErrors).toEqual([]);
 });
@@ -502,6 +534,11 @@ test('first-time department selection prompts tutorial, runs spotlight tour, tog
     await page.locator('[data-exam-id]').first().click();
     await page.locator('#examConfirm').click();
     await expect(page.locator('.tutorial-step-count')).toHaveText('6 / 10');
+    const tutorialDiagnosisScoring = await page.evaluate(() =>
+        TUTORIAL_STEPS.find(step => step.id === 'make_diagnosis').bodyHtml
+    );
+    expect(tutorialDiagnosisScoring).toContain('确诊正确 <strong>+50</strong>');
+    expect(tutorialDiagnosisScoring).toContain('误诊 <strong>-80</strong>');
     const penalizedByTutorial = await page.evaluate(() => Boolean(gameState.usedHintsThisShift));
     expect(penalizedByTutorial).toBe(false);
 
