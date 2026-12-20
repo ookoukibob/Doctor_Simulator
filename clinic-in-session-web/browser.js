@@ -1,6 +1,6 @@
 // Temporary web release restriction. Set to null to reopen all duty departments.
 // Consultations, the case archive and saved games still use the full catalog.
-const DUTY_DEPARTMENT_LOCK = 'psychiatry';
+const DUTY_DEPARTMENT_LOCK = null;
 function isDutyDepartmentOpen(id) {
     return !DUTY_DEPARTMENT_LOCK || id === DUTY_DEPARTMENT_LOCK;
 }
