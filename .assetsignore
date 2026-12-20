@@ -1,0 +1,17 @@
+# The static site lives at the repository root. Keep build inputs out of it.
+.git
+.github
+.gitignore
+.wrangler
+.dev.vars*
+.env*
+node_modules
+wrangler.jsonc
+package.json
+package-lock.json
+bun.lock*
+playwright.config.js
+playwright-report
+test-results
+tests
+e2e
