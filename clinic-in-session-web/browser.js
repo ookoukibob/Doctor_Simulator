@@ -1,0 +1,139 @@
+// Temporary web release restriction. Set to null to reopen all duty departments.
+// Consultations, the case archive and saved games still use the full catalog.
+const DUTY_DEPARTMENT_LOCK = 'psychiatry';
+function isDutyDepartmentOpen(id) {
+    return !DUTY_DEPARTMENT_LOCK || id === DUTY_DEPARTMENT_LOCK;
+}
+
+async function createClinicEngine() {
+    const key = 'com.antares.clinic-in-session.web.demo-v1';
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+    let engine, response;
+
+    function read(ptr, length) {
+        return decoder.decode(new Uint8Array(engine.memory.buffer, ptr, length));
+    }
+
+    function write(text) {
+        const bytes = encoder.encode(text);
+        const ptr = engine.input(bytes.length);
+        // Rust may grow memory during allocation; get the buffer afterwards.
+        new Uint8Array(engine.memory.buffer, ptr, bytes.length).set(bytes);
+    }
+
+    const { instance } = await WebAssembly.instantiate(clinicWasmBytes(), {
+        browser: {
+            random_bytes(ptr, length) {
+                const bytes = new Uint8Array(engine.memory.buffer, ptr, length);
+                for (let i = 0; i < length; i += 65536) {
+                    crypto.getRandomValues(bytes.subarray(i, i + 65536));
+                }
+            },
+            persist(ptr, length) {
+                try {
+                    localStorage.setItem(key, read(ptr, length));
+                    return true;
+                } catch {
+                    return false;
+                }
+            },
+            reply(ptr, length) {
+                response = JSON.parse(read(ptr, length));
+            }
+        }
+    });
+    engine = instance.exports;
+    const saved = localStorage.getItem(key);
+    if (saved !== null) {
+        write(saved);
+        if (!engine.restore()) {
+            localStorage.setItem(`${key}.${Date.now()}.bak`, saved);
+            localStorage.removeItem(key);
+        }
+    }
+    // Transfer the read-only case and medication libraries once per session,
+    // not on each tap. Checks and patient options still change by department.
+    let catalogs, currentDepartment;
+    return function dispatchAction(action) {
+        if (!catalogs && action.kind !== 'view') dispatchAction({kind:'view'});
+        if ((action.kind === 'start' && !isDutyDepartmentOpen(action.department)) ||
+            (action.kind === 'next' && !isDutyDepartmentOpen(action.department ?? currentDepartment)) ||
+            (['next', 'retry'].includes(action.kind) && !isDutyDepartmentOpen(currentDepartment))) {
+            throw new Error('该科室暂未开放值班。');
+        }
+        write(JSON.stringify(action));
+        engine.action();
+        const result = response;
+        response = null;
+        if (result.error) throw new Error(result.error);
+        if (result.department) currentDepartment = result.department;
+        if (action.kind === 'view') {
+            const {cases, departments, drugs, devices, surgeries, abbreviations} = result;
+            catalogs = {cases, departments, drugs, devices, surgeries, abbreviations};
+        } else if (action.kind !== 'settings') {
+            Object.assign(result, catalogs);
+        }
+        return result;
+    };
+}
+
+async function applyBrowserWindow({ mode, resolution }) {
+    if (mode !== 'windowed') {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+        return;
+    }
+    if (document.fullscreenElement) await document.exitFullscreen();
+    // Browsers only allow resizing script-opened windows, not regular tabs.
+    if (window.opener) {
+        const [width, height] = resolution.split('x').map(Number);
+        window.resizeTo(width + outerWidth - innerWidth, height + outerHeight - innerHeight);
+    }
+}
+
+// iOS can pan the visual viewport while the layout viewport stays behind
+// the keyboard. Keep sheets in the visible rectangle, without chasing pinch zoom.
+const updateGameViewport = (() => {
+    const root = document.documentElement;
+    const viewport = window.visualViewport;
+    let frame;
+    function measure() {
+        frame = 0;
+        if (viewport && Math.abs(viewport.scale - 1) > 0.01) return;
+        const scale = Number(root.style.zoom) || 1;
+        const height = viewport?.height || window.innerHeight;
+        const top = Math.max(0, viewport?.offsetTop || 0);
+        root.style.setProperty('--visible-height', `${height / scale}px`);
+        root.style.setProperty('--visible-top', `${top / scale}px`);
+        root.style.setProperty('--ui-zoom', String(scale));
+        root.classList.toggle('keyboard-open', window.innerHeight - height > 120 &&
+            !!document.activeElement?.matches('input, textarea, [contenteditable="true"]'));
+    }
+    function schedule() {
+        if (!frame) frame = requestAnimationFrame(measure);
+    }
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    for (const event of ['resize', 'pageshow', 'focusin', 'focusout', 'fullscreenchange']) {
+        window.addEventListener(event, schedule);
+    }
+    measure();
+    return schedule;
+})();
+
+(() => {
+    const ready = createClinicEngine();
+    window.__TAURI__ = { core: {
+        async invoke(command, args) {
+            switch (command) {
+                case 'action': return (await ready)(args.a);
+                case 'apply_window': return applyBrowserWindow(args);
+                case 'apply_zoom':
+                    document.documentElement.style.zoom = args.scale === 1 ? '' : String(args.scale);
+                    updateGameViewport();
+                    return;
+                default: throw new Error(`未知操作：${command}`);
+            }
+        }
+    }};
+})();

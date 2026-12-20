@@ -1,0 +1,228 @@
+// With Playwright installed: CHROMIUM=/path/to/chrome node tests/web.cjs
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const {pathToFileURL} = require('node:url');
+const path = require('node:path');
+const url = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
+const key = 'com.antares.clinic-in-session.web.demo-v1';
+
+async function run(browser, width, height, errors) {
+    const touch = width < 1024;
+    const context = await browser.newContext({
+        viewport: {width, height}, isMobile: touch, hasTouch: touch, offline: true,
+        reducedMotion: width === 390 ? 'no-preference' : 'reduce'
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5500);
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    // A toolbar may intercept taps without changing the viewport or safe area.
+    if (touch) await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+        const bar = document.createElement('div');
+        bar.id = 'test-browser-toolbar';
+        bar.style.cssText = 'position:fixed;inset:auto 0 0;height:56px;background:#333;z-index:2147483647';
+        document.body.append(bar);
+    }));
+    const checkClearance = async selector => {
+        if (!touch) return;
+        const el = page.locator(selector);
+        await el.waitFor();
+        await page.waitForFunction(sel => {
+            const rect = document.querySelector(sel)?.getBoundingClientRect();
+            return rect && rect.height >= 44 && rect.top >= 0 &&
+                rect.bottom <= document.querySelector('#test-browser-toolbar').getBoundingClientRect().top;
+        }, selector);
+    };
+    const press = async locator => locator.first()[touch ? 'tap' : 'click']();
+    const click = selector => press(page.locator(selector));
+    const wait = fn => page.waitForFunction(fn);
+    const settle = () => page.evaluate(async () => { await sequence; });
+    const more = async () => { if (touch) await click('#btnMobileMore'); };
+    const closeDrawer = async () => { if (touch) await click('#btnCloseDrawer'); };
+    const pick = async i => {
+        const slot = await page.evaluate(i => snapshot.patients[i].slot, i);
+        await click(`[data-slot="${slot}"]`);
+        if (touch) await page.waitForSelector('#leftNarrative.drawer-open');
+    };
+    const standby = async () => {
+        await more();
+        await click('#btnStandby30');
+        await settle();
+    };
+    try {
+        await page.goto(url);
+        await page.waitForSelector('#btnCampaign');
+        assert.equal(await page.textContent('.title-main h1'), '值班医生模拟器');
+        assert.equal((await page.textContent('.title-english')).trim(), 'doctor simulator');
+        assert.equal(await page.evaluate(() => snapshot.cases.length), 332);
+        await click('#btnCampaign');
+        await click('[data-diff=easy]');
+        await click('#btnDiffNext');
+        await page.waitForSelector('[data-dept]');
+        const limited = await page.evaluate(() => DUTY_DEPARTMENT_LOCK === 'psychiatry');
+        const department = limited ? 'psychiatry' : 'general_surgery';
+        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 15 : 0);
+        if (limited) {
+            assert.equal(await page.locator('[data-dept]:enabled').getAttribute('data-dept'), 'psychiatry');
+            await page.keyboard.press('ArrowRight');
+            assert.equal(await page.evaluate(()=>document.activeElement.dataset.dept),'psychiatry');
+        }
+        await click(`[data-dept=${department}]`);
+        await click('#btnDeptNext');
+        await click('#btnTutorialDecline');
+        await click('#btnStartShift');
+        await page.waitForSelector('#btnDoctor');
+        await settle();
+        assert.equal(await page.evaluate(() => snapshot.department), department);
+        await checkClearance('#btnDoctor');
+        await checkClearance('#btnMobileMore');
+        await click('#btnDoctor');
+        await click('#btnSkills');
+        await click('#modalClose');
+        await click('#btnHudHelp');
+        await click('#btnTutorialJumpScore');
+        await click('#btnTutorialPrev');
+        const skillsStep = page.locator('[data-step="doctor_skills"]');
+        assert.equal(await skillsStep.locator('.tutorial-step-count').innerText(), '10 / 11');
+        const lesson = await skillsStep.innerText();
+        for (const text of ['医生状态','技能升级','洞察','直觉','熟练','240 经济']) assert(lesson.includes(text));
+        await checkClearance('#btnTutorialNext');
+        await click('#btnTutorialNext');
+        await page.waitForSelector('[data-step="scoring_hints"]');
+        await click('#btnTutorialNext');
+        await settle();
+        if (limited) {
+            // Use the original psychiatry case with standard orders, not a random referral.
+            await page.evaluate(key => {
+                const save = JSON.parse(localStorage.getItem(key));
+                save.patients[0].case = 0;
+                localStorage.setItem(key, JSON.stringify(save));
+            }, key);
+            await page.reload();
+            await click('#btnContinue');
+            await page.waitForSelector('#btnDoctor');
+        }
+        await pick(0);
+        await checkClearance('#btnFinishDiagnosis, #btnDischarge');
+        await click('#btnPhysicalExam');
+        await settle();
+        await click('#btnExam');
+        const exam = await page.evaluate(() => getSelectedPatient().caseData.exams[0]);
+        await page.fill('#examSearch', exam.displayName.slice(0,2));
+        await click(`[data-exam-id="${exam.id}"]`);
+        await checkClearance('#examConfirm');
+        await click('#examConfirm');
+        await settle();
+        assert.equal(await page.evaluate(() => snapshot.patients[0].status), 'examining');
+        await page.reload();
+        await click('#btnContinue');
+        await page.waitForSelector('#btnDoctor');
+        for (let i=0; i<5 && await page.evaluate(()=>snapshot.patients[0].status==='examining'); i++) await standby();
+        await pick(0);
+        assert.equal(await page.evaluate(()=>getSelectedPatient().examsDone[0].result),exam.result);
+        const c = await page.evaluate(()=>getSelectedPatient().caseData);
+        await click('#btnDiag');
+        await click(`[data-diag-id="${c.correctDiagnosisId}"]`);
+        await checkClearance('#diagConfirm');
+        await click('#diagConfirm');
+        await settle();
+        if (c.correctDrugIds.length) {
+            await click('#btnDrug');
+            for (const id of c.correctDrugIds) {
+                await page.fill('#drugSearch', id);
+                await click(`[data-drug-choice="${id}"]`);
+            }
+            await click('#drugSelected');
+            await checkClearance('#drugConfirm');
+            await click('#drugConfirm');
+            await settle();
+        }
+        if (c.correctDeviceIds.length) {
+            await click('#btnDevice');
+            for (const id of c.correctDeviceIds) await click(`[data-device-choice="${id}"]`);
+            await click('#devConfirm');
+            await settle();
+        }
+        assert.equal(await page.evaluate(()=>getSelectedPatient().outcome), 'improved');
+        if (await page.evaluate(()=>getSelectedPatient().slot.startsWith('op-'))) {
+            await click('#btnTransfer');
+            await press(page.getByRole('button',{name:'收治入院',exact:true}));
+            await settle();
+        }
+        await click('#btnSurgery');
+        if (limited) {
+            await click('#surgeryCancel');
+        } else {
+            const operation = require('../database/general.json').plans[c.id].correctId;
+            await click(`[data-surgery-id="${operation}"]`);
+            await click('#surgeryConfirm');
+            await settle();
+            await closeDrawer();
+            for (let i=0; i<6 && await page.evaluate(()=>snapshot.patients[0].surgery_until>0); i++) await standby();
+            assert.equal(await page.evaluate(()=>snapshot.stats.successful_surgeries),1);
+            await pick(0);
+        }
+        await click('#btnDischarge');
+        await settle();
+        assert.equal(await page.evaluate(()=>snapshot.patients[0].report.rawMax),limited ? 90 : 100);
+        await more();
+        await click('#btnMenuLeave');
+        await press(page.getByRole('button',{name:'提前离岗',exact:true}));
+        await click('#btnShiftReview');
+        await page.waitForSelector('#reviewPatientChart');
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+        console.log(`${width}x${height} clinical flow OK`);
+        if (width !== 390) return;
+
+        // Isolate the remaining tests from the random draws in the flow above.
+        await page.evaluate(async key => {
+            const action = a => window.__TAURI__.core.invoke('action',{a});
+            for (const {id} of DEPARTMENTS) {
+                if (!isDutyDepartmentOpen(id)) {
+                    const denied = await action({kind:'start',mode:'endless',department:id,level:1,difficulty:'normal'})
+                        .then(()=>false, e=>e.message.includes('暂未开放'));
+                    if (!denied) throw Error(`Closed department started: ${id}`);
+                    continue;
+                }
+                const state = await action({kind:'start',mode:'endless',department:id,level:2,difficulty:'normal'});
+                if (!state.patients.length || state.patients.some(p=>state.cases[p.case].department!==id)) throw Error(id);
+            }
+            const save = JSON.parse(localStorage.getItem(key));
+            save.phase = 'handoff';
+            save.early = false;
+            save.level = 1;
+            localStorage.setItem(key, JSON.stringify(save));
+        },key);
+        await page.reload();
+        await page.waitForSelector('#btnCampaign');
+        await page.evaluate(()=>{gameState.screen='handoff';renderScreen()});
+        await click('#btnNextAction');
+        await page.waitForSelector('[data-dept]');
+        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 15 : 0);
+        await click(limited ? '[data-dept=psychiatry]' : '[data-dept=cardiology]');
+        await click('#btnDeptNext');
+        await click('#btnStartShift');
+        await wait(()=>snapshot.level===2 && snapshot.phase==='game');
+        assert.equal(await page.evaluate(()=>snapshot.department),limited ? 'psychiatry' : 'cardiology');
+        assert.equal(await page.locator('.night-op-grid .slot-cell').count(),limited ? 4 : 2);
+        console.log('Endless department selection OK');
+    } catch (error) {
+        console.error(width, await page.evaluate(()=>({scene:gameState.screen,phase:snapshot?.phase,now:snapshot?.now,modal:document.querySelector('.modal-header')?.innerText})));
+        throw error;
+    } finally {
+        await context.close();
+    }
+}
+
+(async()=>{
+    const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
+    const errors = [];
+    try {
+        const results = await Promise.allSettled([[390,844],[320,568],[844,390],[1366,768]].map(([w,h])=>run(browser,w,h,errors)));
+        assert.deepEqual(errors,[]);
+        for (const r of results) if (r.status==='rejected') console.error(r.reason);
+        assert(results.every(r=>r.status==='fulfilled'));
+    } finally {
+        await browser.close();
+    }
+})().catch(e=>{console.error(e);process.exitCode=1});

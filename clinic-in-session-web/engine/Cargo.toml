@@ -1,0 +1,21 @@
+[package]
+name = "clinic-web"
+version = "0.1.2"
+edition = "2021"
+license = "MIT"
+
+[lib]
+path = "src/web.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rand = "0.8"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["custom"] }
+
+[profile.release]
+opt-level = 2
+strip = true
