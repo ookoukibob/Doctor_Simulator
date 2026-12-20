@@ -1,0 +1,417 @@
+/* Keep the new wordmark on one line without stretching the menu buttons. */
+.title-screen { grid-template-columns: minmax(0, 1fr); }
+.title-main { max-width: 100%; }
+.title-main h1 {
+    width: max-content;
+    font-size: min(6vw, 10dvh, 108px);
+    letter-spacing: .015em;
+    text-shadow: 0 .05em #77cdbd, 0 .1em #fffdf3;
+}
+html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
+.title-nav { grid-template-columns: minmax(0, 1fr); }
+.title-choice small { min-width: 0; white-space: normal; line-height: 1.25; text-align: right; }
+.loading-brand { flex-wrap: wrap; gap: 4px 10px; }
+.loading-brand-sub { text-transform: none; }
+.menu-screen .dept-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.menu-screen .dept-cell { min-width: 0; }
+.modal-panel [hidden] { display: none; }
+.drug-context { display: contents; }
+.game-header-right .hud-help-btn { padding: 0; }
+.tutorial-popover[data-step="doctor_skills"] .tutorial-popover-body {
+    display: grid;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.tutorial-popover[data-step="doctor_skills"] code { color: var(--active-text); font: inherit; font-weight: 800; }
+.tutorial-popover[data-step="doctor_skills"] .tutorial-popover-actions { flex: none; }
+.tutorial-popover[data-step="doctor_skills"] .tutorial-popover-actions button { min-height: 44px; }
+@media (max-height: 520px) and (orientation: landscape) {
+    .tutorial-popover[data-step="doctor_skills"] {
+        max-width: calc(100vw - 212px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        padding: 8px 12px;
+        gap: 5px;
+    }
+}
+.game-shell .narrative-scroll .chart-actions:has(button:only-child) { grid-template-columns: 1fr; }
+@media (max-width: 1439px) {
+    .exam-queue:has(.exam-queue-empty) { display: none; }
+    .examining-patient-list { block-size: auto; max-block-size: 5rem; }
+}
+@media (min-width: 1440px) {
+    .game-shell .main-hud #patientActionButtons { gap: 8px; grid-auto-rows: clamp(44px,5.4dvh,56px); }
+}
+
+/* Between the phone drawer and wide four-pane desk, reserve space for both
+   the chart and actions. The results list must not squeeze out the chart. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+    .main-hud .patient-workbench { min-height: 0; flex: none; max-height: 64%; }
+    .game-shell .main-hud #patientActionButtons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: clamp(42px, 5.6dvh, 54px);
+        gap: 8px;
+    }
+    .game-shell .main-hud #patientActionButtons > button {
+        padding: 2px 4px;
+        font-size: 14px;
+        line-height: 1.2;
+        white-space: normal;
+    }
+    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan) { grid-column: span 2; }
+    .game-shell .workbench-controls { flex-shrink: 0; }
+    .game-shell .main-hud .exam-queue { margin-top: 0; }
+}
+
+/* The home indicator and an overlaid toolbar occupy the same edge. Take
+   the larger inset, not their sum. A browser can report zero for both
+   safe-area and viewport changes while still intercepting the last 56px. */
+:root {
+    --browser-edge: 0px;
+    --bottom-guard: max(env(safe-area-inset-bottom, 0px), var(--browser-edge));
+    --play-height: calc(var(--visible-height, 100dvh) - var(--bottom-guard));
+}
+@media (any-pointer: coarse) and (display-mode: browser) {
+    :root:not(.keyboard-open):not(:fullscreen) { --browser-edge: calc(56px / var(--ui-zoom, 1)); }
+}
+@media (max-width: 1023px), (any-pointer: coarse) {
+    html { scroll-padding-bottom: calc(var(--bottom-guard) + 10px); }
+    .title-screen {
+        min-height: var(--visible-height, 100dvh);
+        padding-bottom: calc(var(--bottom-guard) + 12px);
+    }
+    body[data-scene]:not(.screen-menu-active):not(.screen-game-active) .app-root {
+        min-height: var(--visible-height, 100dvh);
+        padding-block: max(10px, env(safe-area-inset-top)) calc(var(--bottom-guard) + 16px);
+    }
+    body.screen-game-active .game-shell {
+        flex: none;
+        height: var(--play-height);
+        min-height: 0;
+        max-height: var(--play-height);
+    }
+    .modal-backdrop {
+        top: var(--visible-top, 0px);
+        bottom: auto;
+        height: var(--visible-height, 100dvh);
+        padding-block: max(8px, env(safe-area-inset-top)) calc(var(--bottom-guard) + 8px);
+        padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+        align-items: center;
+    }
+    .modal-backdrop .modal-panel {
+        margin-block: 0;
+        max-height: 100%;
+        padding-inline: clamp(10px, 3vw, 16px);
+    }
+    .modal-panel .modal-actions { position: static; }
+    .tutorial-layer { height: var(--play-height); }
+    .tutorial-layer .tutorial-popover { max-height: calc(var(--play-height) - 24px - env(safe-area-inset-top)); }
+    .tutorial-layer .tutorial-popover.is-centered { top: calc(var(--play-height) / 2) !important; }
+}
+@media (max-width: 1023px) {
+    .title-main h1 { font-size: min(11.7vw, 70px); }
+    html[lang="en"] .title-main h1 { font-size: min(10vw, 60px); }
+    .title-screen { padding-top: max(18px, env(safe-area-inset-top)); }
+    .title-choice { gap: 10px; }
+    .title-footer > span { display: none; }
+    .title-footer { gap: 0; }
+    .game-shell .main-hud > .right-slots { flex: none; overflow: visible; }
+    .game-shell .slot-section { min-width: 0; }
+    .game-shell .notification-band {
+        position: relative;
+        inset: auto;
+        margin-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+        height: 0;
+        flex: none;
+    }
+    .game-shell .notification-band.has-notifications { height: 82px; padding-top: 6px; }
+    .game-shell.has-active-notifs .main-hud { padding-top: 8px; }
+    .game-shell:has(.drawer-open,.drawer-entering) .notification-band { visibility: hidden; }
+    /* WebKit composites the scrolling bed list separately. Raise its whole
+       layer while the drawer is open, not just the fixed child inside it. */
+    .game-shell .main-hud:has(.drawer-open,.drawer-entering) { position: relative; z-index: 30; }
+    .game-shell .slot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .game-shell .slot-grid.night-op-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .game-shell .slot-cell { min-width: 0; }
+    .game-shell .slot-cell :is(.slot-label, .slot-name) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .game-shell .left-narrative {
+        bottom: var(--bottom-guard);
+        height: auto;
+        max-height: min(calc(var(--play-height) - env(safe-area-inset-top) - 28px), 910px);
+        border-radius: 18px;
+        border-bottom: 1px solid var(--line);
+    }
+    .game-shell .drawer-chrome { padding-block: 4px; }
+    .drawer-chrome .drawer-handle-area { padding-bottom: 2px; }
+    .drawer-chrome .drawer-close-btn, .modal-panel .modal-close { min-width: 44px; min-height: 44px; }
+    .game-shell .left-narrative .narrative-scroll { flex: 0 1 auto; min-height: 0; overflow-wrap: anywhere; }
+    .game-shell .left-narrative .patient-workbench {
+        display: block;
+        flex: none;
+        max-height: max(150px, calc(var(--play-height) - 205px - env(safe-area-inset-top)));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+    }
+    .game-shell .main-hud #patientActionButtons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: 44px;
+        gap: 6px;
+        padding: 8px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left));
+        border: none;
+        box-shadow: none;
+    }
+    .game-shell .main-hud #patientActionButtons > button { white-space: normal; text-wrap: balance; padding: 2px; line-height: 1.2; }
+    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan) { grid-column: span 2; }
+    .game-shell .main-hud #patientActionButtons .btn-exit-full { grid-column: 1 / -1; }
+    .game-shell .pending-pointer-tag { display: none; }
+    .game-shell .patient-workbench .workflow-progress-strip { margin: 6px 8px 0; }
+    .game-shell .hud-bottom-dock {
+        gap: 6px;
+        padding: 8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));
+    }
+    .game-shell .bottom-rating-bar { padding: 6px; gap: 5px; }
+    .game-shell .hud-stress { width: 58px; padding-left: 5px; font-size: 12px; }
+    .game-shell .mobile-more-trigger { min-height: 44px; min-width: 44px; }
+    .modal-panel { padding-top: 6px; padding-bottom: 0; }
+    .modal-panel .modal-header { padding-bottom: 4px; }
+    .modal-panel .modal-body { min-height: 0; overscroll-behavior: contain; overflow-wrap: anywhere; }
+    .modal-panel :is(.pharmacy-search, input[type=search], select) { font-size: 16px; }
+    .modal-panel .modal-actions { flex-shrink: 0; gap: 8px; margin-top: 4px; padding-block: 8px 10px; }
+    .modal-panel .modal-actions button { min-height: 44px; padding-inline: 10px; }
+    .modal-panel :is(.short-list-option, .diag-option) { min-height: 44px; }
+    .modal-panel.drug-panel:not(:has(#drugCommon)) { height: auto; }
+    .modal-panel.drug-panel .drug-muted { margin-bottom: 6px; }
+}
+@media (max-width: 1023px) and (orientation: portrait) {
+    .game-shell .main-hud > .right-slots { flex: 1 0 auto; }
+    .game-shell .slot-section { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .game-shell .slot-grid { flex: 1; grid-auto-rows: minmax(min-content, 1fr); }
+    .game-shell .slot-cell { min-height: clamp(70px, 10dvh, 106px); max-height: 148px; }
+    .game-shell .slot-cell:not(.empty-slot) { padding-block: 5px; gap: 2px; }
+    .game-shell .slot-cell .portrait { width: clamp(28px, 4.3dvh, 46px); }
+}
+
+@media (max-width: 760px) {
+    body.screen-menu-active[data-scene] {
+        background: linear-gradient(100deg, #f7fff0d9, #f7fff039 90%), url(hospital-morning.png) 64% center/cover;
+    }
+    .title-nav { max-width: 100%; }
+    .title-nav .title-choice:enabled:is(:hover,:focus-visible), .title-nav:not(:has(:enabled:hover,:focus-visible)) .lead { transform: none; }
+    .title-english { margin-block: 12px 4dvh; }
+    .menu-screen .dept-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .menu-screen .dept-cell { min-height: clamp(44px, 6.7dvh, 62px); padding: 4px 2px; }
+    body[data-scene] .menu-screen.sub-screen { padding: 12px; gap: 12px; }
+    .sub-screen .screen-sticky-title { position: static; }
+    .sub-screen .screen-footer-actions { position: static; gap: 10px; }
+    .menu-screen.handoff-screen .handoff-cards { grid-template-columns: 1fr 1fr; }
+    .menu-screen.handoff-screen .handoff-actions { flex-wrap: wrap; gap: 10px; }
+    .menu-screen.handoff-screen .handoff-actions button { flex: 1 1 120px; min-width: 0; font-size: 15px; }
+    .game-shell .game-header { padding-inline: 8px; gap: 4px; flex-wrap: nowrap; }
+    .game-shell .game-header > div:nth-child(2) { min-width: 0; }
+    .game-shell .game-header .dept-title { font-size: 14px; letter-spacing: 0; line-height: 1.25; text-wrap: balance; }
+    .game-header .dept-title svg { display: none; }
+    .game-shell .game-header-right { gap: 4px; }
+    .game-shell .game-header-right .hud-help-btn { width: 38px; height: 44px; flex: none; }
+    .game-shell .game-header .shift-info { max-width: 88px; white-space: normal; line-height: 1.2; }
+    .game-shell .game-header .dept-sub { line-height: 1.2; }
+    .dept-title .shift-name, .dept-sub span { white-space: nowrap; }
+    .game-shell .doctor-button { padding-inline: 5px; }
+    .game-shell .bottom-rating-bar { flex-direction: column; justify-content: center; }
+    .game-shell .rating-track-wrap { width: 100%; flex: none; }
+    .game-shell .rating-track { height: 8px; }
+    .game-shell .rating-pointer { height: 14px; }
+    .game-shell .rating-current { font-size: 11px; }
+    .game-shell .doctor-button .doctor-badge { width: 26px; height: 26px; }
+    .modal-panel .modal-actions button { font-size: 14px; }
+    .doctor-panel .doctor-stats { gap: 12px; }
+    .doctor-panel .doctor-wallet { padding: 8px; gap: 8px; }
+    .doctor-panel .doctor-wallet .doctor-badge { width: 40px; height: 40px; }
+    .doctor-panel .doctor-effects { flex-wrap: wrap; gap: 4px; }
+}
+@media (max-width: 365px) {
+    .game-shell .game-header-right .hud-help-btn { width: 34px; }
+    .game-header .shift-name { display: none; }
+    .game-shell .game-header .dept-sub { font-size: 10px; }
+    .game-shell .doctor-button .doctor-badge { display: none; }
+    .game-shell .main-hud #patientActionButtons > button { font-size: 12px; }
+    .title-choice { font-size: 16px; padding-inline: 9px; }
+    .title-english { font-size: 17px; }
+    .modal-panel .modal-actions button { padding-inline: 6px; }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+    body[data-scene="select_dept"] .menu-screen.sub-screen { padding-block: 8px 12px; gap: 8px; }
+    body[data-scene="select_dept"] .setup-steps { display: none; }
+    .menu-screen .dept-grid { gap: 8px; }
+    .menu-screen .dept-cell { min-height: 44px; }
+    .game-shell .patient-workbench .workflow-progress-strip { padding-block: 4px; }
+}
+@media (max-width: 760px) and (max-height: 620px) and (orientation: portrait) {
+    body[data-scene="select_dept"]:not(.screen-menu-active):not(.screen-game-active) .app-root {
+        padding-block: max(6px, env(safe-area-inset-top)) calc(var(--bottom-guard) + 12px);
+    }
+    body[data-scene="select_dept"] .menu-screen.sub-screen { padding: 4px 10px 8px; gap: 6px; }
+    body[data-scene="select_dept"] .menu-screen > .screen-sticky-title { font-size: 21px; line-height: 1.2; }
+    .menu-screen .dept-grid { gap: 6px; max-height: max(140px, calc(var(--play-height) - 112px)); overflow-y: auto; padding-bottom: 4px; }
+    .menu-screen .screen-footer-actions { margin-top: 0; }
+    .menu-screen .screen-footer-actions button { height: 44px; padding-block: 0; }
+    .briefing-card .shift-route button { gap: 3px; padding-block: 6px; }
+    .menu-screen .briefing-card { gap: 10px; }
+    .briefing-card .brief-summary { padding: 8px 10px; gap: 4px 8px; font-size: 14px; }
+}
+@media (max-width: 760px) and (max-height: 565px) and (orientation: portrait) {
+    .title-screen { padding-top: max(8px,env(safe-area-inset-top)); }
+    .title-main { padding-block: 6px; }
+    .title-main h1 { font-size: min(10vw, 36px); }
+    .title-english { margin: 6px 0 10px; }
+    .title-nav { gap: 7px; }
+    .menu-screen .dept-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
+    .menu-screen .dept-cell { grid-column: span 2; font-size: 13px; line-height: 1.25; text-wrap: balance; }
+    .menu-screen .dept-cell:nth-last-child(-n+4) { grid-column: span 3; }
+    .game-shell .left-narrative .narrative-scroll { display: flex; flex-direction: column; padding-block: 6px; }
+    .narrative-scroll > * { flex: none; }
+    .narrative-scroll .chart-actions { order: -1; margin-bottom: 8px; }
+    .game-shell .left-narrative { max-height: calc(var(--play-height) - 10px); }
+}
+@media (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) {
+    .title-main {
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0,1fr) minmax(250px, .9fr);
+        grid-template-rows: 1fr 1fr;
+        align-items: end;
+        column-gap: 6vw;
+    }
+    .title-main h1 { font-size: 5.7vw; }
+    .title-main .title-english { align-self: start; font-size: min(2.5vw,20px); }
+    .title-main .title-nav { grid-column: 2; grid-row: 1 / 3; width: 100%; justify-self: end; }
+    .title-footer { display: none; }
+    .title-screen { padding-inline: max(5vw,env(safe-area-inset-left)) max(5vw,env(safe-area-inset-right)); padding-top: 8px; }
+    .game-shell .main-hud > .right-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .game-shell .right-slots .slot-cell { min-height: 78px; padding: 4px; gap: 2px; }
+    .game-shell .right-slots .slot-cell .portrait { width: 30px; }
+    .game-shell .right-slots .slot-grid { gap: 6px; }
+    .game-shell .hud-bottom-dock { padding-block: 5px 7px; }
+    .menu-screen .dept-grid, .menu-screen .difficulty-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .setup-steps { display: none; }
+    .menu-screen .briefing-card { gap: 8px; }
+    .briefing-card .shift-route { grid-template-columns: repeat(8, minmax(0,1fr)); gap: 6px; }
+    .briefing-card .shift-route button { min-width: 0; gap: 1px; padding: 5px 0; }
+    .briefing-card .brief-summary { gap: 6px; padding: 6px 8px; font-size: 14px; }
+    body[data-scene] .menu-screen.sub-screen { padding-block: 8px 12px; gap: 7px; }
+    .menu-screen .screen-footer-actions { margin-top: 2px; }
+    .menu-screen .dept-grid { gap: 6px; }
+    .menu-screen .dept-cell { min-height: 42px; padding-block: 3px; }
+    .game-shell .notification-band.has-notifications {
+        position: absolute;
+        inset: 0 255px auto 180px;
+        margin: 0;
+        padding: 2px 0;
+        height: 56px;
+    }
+    .game-shell .notification-band .notification-card { padding: 3px 6px; }
+    .notification-band .notif-body .notif-text { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+    .game-shell .left-narrative {
+        display: grid;
+        height: calc(var(--play-height) - 8px);
+        max-height: calc(var(--play-height) - 8px);
+        grid-template: auto minmax(0,1fr) / 1fr 1.25fr;
+        max-width: 100%;
+        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+    .left-narrative .drawer-chrome { grid-area: 1 / 1 / 2 / -1; }
+    .left-narrative .narrative-scroll { grid-area: 2 / 1; }
+    .game-shell .left-narrative .patient-workbench { max-height: none; }
+    .game-shell .drawer-chrome { padding-block: 0; }
+    .game-shell .drawer-handle-area { display: none; }
+    .modal-panel { padding-top: 4px; }
+    .modal-panel .modal-header { padding: 0; margin: 0; }
+    .modal-panel .modal-actions { padding-block: 5px 6px; }
+    .modal-panel .modal-body { padding-block: 6px; }
+    /* Keep orders scrollable on the right instead of stacking the search
+       field, diagnosis, and guidance on top of a one-line results list. */
+    .modal-backdrop .modal-panel:has(> .pharmacy-search) {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        column-gap: 12px;
+        height: 100%;
+    }
+    .modal-panel:has(> .pharmacy-search) > .modal-header { grid-area: 1 / 1; }
+    .modal-panel:has(> .pharmacy-search) > .modal-header h2 { font-size: 14px; }
+    .modal-panel:has(> .pharmacy-search) > .modal-body { grid-area: 1 / 2 / 4 / 3; border-left: 1px solid var(--line); padding-left: 10px; }
+    .modal-panel:has(> .pharmacy-search) > .modal-actions { grid-area: 4 / 1 / 5 / 3; }
+    .modal-panel:has(> .pharmacy-search) > .pharmacy-search { grid-area: 2 / 1; min-width: 0; text-overflow: ellipsis; }
+    .modal-panel .drug-context { display: block; grid-area: 3 / 1; overflow: auto; }
+    .drug-panel .drug-diagnosis { font-size: 13px; margin: 2px 0; }
+    .drug-panel .drug-muted { font-size: 12px; margin: 2px 0; }
+    .modal-panel .pharmacy-search { margin-block: 4px; min-height: 38px; padding-block: 5px; }
+    .drug-group h3 { margin: 0 0 3px; }
+}
+@media (max-width: 1023px) and (max-height: 380px) and (orientation: landscape) {
+    .title-screen { grid-template-rows: 1fr; position: relative; padding-top: 5px; }
+    .title-screen .title-top { position: absolute; top: 12px; left: 5vw; width: 41vw; gap: 6px; }
+    .title-top span { font-size: 12px; gap: 4px; }
+    .title-top span+span { padding: 4px 6px; }
+    .title-main { padding-block: 0; }
+    .title-main .title-nav { gap: 6px; }
+    body[data-scene="select_dept"] .menu-screen.sub-screen {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 92px;
+        grid-template-rows: auto auto;
+        align-content: center;
+        padding-inline: 8px;
+        gap: 10px;
+    }
+    body[data-scene="select_dept"] .dept-grid { grid-area: 1 / 1 / 3 / 2; }
+    body[data-scene="select_dept"] .dept-cell { font-size: 13px; }
+    body[data-scene="select_dept"] .menu-screen > .screen-sticky-title { font-size: 18px; align-self: end; text-wrap: balance; }
+    body[data-scene="select_dept"] .screen-footer-actions { flex-direction: column; align-self: start; gap: 10px; }
+    .game-shell .right-slots .slot-cell { min-height: 56px; padding: 2px; }
+    .game-shell .right-slots .slot-cell.empty-slot { flex-direction: row; }
+    .game-shell .slot-cell .slot-label { display: none; }
+    .game-shell .main-hud, .game-shell.has-active-notifs .main-hud { padding-block: 2px; }
+    .game-shell .slot-section h3 { margin-bottom: 2px; }
+}
+@media (max-width: 1023px) and (max-height: 365px) and (orientation: landscape) {
+    /* Share the drawer title row with the workflow so the fourth action
+       row remains reachable even on a 320px-high screen. */
+    .game-shell .left-narrative .patient-workbench { display: contents; }
+    .game-shell .drawer-bar-name { max-width: 32vw; margin-right: auto; }
+    .game-shell .patient-workbench .workflow-progress-strip {
+        grid-area: 1 / 2;
+        z-index: 1;
+        margin: 3px 60px 3px 4px;
+        padding: 2px 4px;
+        min-width: 0;
+        overflow-x: auto;
+    }
+    .game-shell .workflow-strip-label { display: none; }
+    .game-shell .main-hud #patientActionButtons {
+        grid-area: 2 / 2;
+        align-content: start;
+        padding-block: 4px 6px;
+        overflow-y: auto;
+        min-height: 0;
+    }
+}
+@media (max-width: 1023px) and (max-height: 520px) {
+    #examList { display: flex; flex-direction: column; }
+    #examList > * { flex: none; }
+    #examList .exam-policy-note { order: 1; margin-block: 8px 0; }
+}
+@media (max-width: 1023px) {
+    .keyboard-open .modal-backdrop { padding-block: 4px; }
+    .keyboard-open .modal-panel:has(.pharmacy-search) { height: 100%; }
+    .keyboard-open .modal-panel .drug-context,
+    .keyboard-open .modal-panel :is(.drug-diagnosis, .drug-muted, .exam-policy-note) { display: none; }
+    .keyboard-open .modal-panel .modal-header { padding-block: 0; }
+    .keyboard-open .modal-panel .modal-actions { padding-block: 4px; }
+}
+@media (max-width: 700px) and (max-height: 520px) and (orientation: landscape) {
+    .game-shell .main-hud #patientActionButtons > button { font-size: 12px; overflow-wrap: anywhere; }
+    .game-shell .main-hud #patientActionButtons { padding-inline: 5px; gap: 5px; }
+    .game-shell .notification-band.has-notifications { inset: 0 256px auto 124px; }
+    .game-shell .notification-band .notif-text { display: none; }
+}
