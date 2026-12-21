@@ -2,6 +2,6 @@
   "name": "doctor-simulator",
   "compatibility_date": "2026-12-16",
   "observability": { "enabled": true },
-  "assets": { "directory": "./clinic-in-session-web" },
+  "assets": { "directory": "." },
   "previews": {}
 }

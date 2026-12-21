@@ -18,3 +18,13 @@ playwright-report
 test-results
 tests
 e2e
+legacy/
+tools/
+LICENSE
+frames/
+keyframes/
+lc2/
+*.mp4
+*.wav
+*.zip
+值班医生模拟器-宣传片*
