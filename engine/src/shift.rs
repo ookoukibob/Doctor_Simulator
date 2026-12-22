@@ -659,7 +659,7 @@ impl Game {
                         messages.push((i, "候诊超时离院".to_owned()));
                     }
                 }
-                "active" | "examining" if p.surgery_until == 0 => {
+                "active" | "examining" if p.surgery_until == 0 || p.surgery_preparing => {
                     let mut local = Vec::new();
                     p.progress(dt, rate, limit, allow_critical, &mut local);
                     for m in local {
