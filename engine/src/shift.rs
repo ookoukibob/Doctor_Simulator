@@ -481,15 +481,23 @@ impl Game {
             }
         }
         events.sort_by_key(|e| e.0);
-        let mut schedule = false;
-        for (at, event) in events {
+        while !events.is_empty() {
+            let (at, event) = events.remove(0);
             self.now = at;
             match event {
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
                 Event::Arrival => {
                     if !self.overtime && (!self.exam_overtime || at < self.end) {
                         self.arrival();
-                        schedule = !self.exam_overtime;
+                        if !self.exam_overtime {
+                            // 下一次到达间隔从本次患者实际到达时刻开始计算。
+                            self.schedule_arrival();
+                            if self.next_arrival > 0 && self.next_arrival <= end {
+                                events.push((self.next_arrival, Event::Arrival));
+                                self.next_arrival = 0;
+                                events.sort_by_key(|e| e.0);
+                            }
+                        }
                     }
                 }
                 Event::Surgery(i) => self.settle_surgery(i),
@@ -505,9 +513,6 @@ impl Game {
             }
         }
         self.now = end;
-        if schedule {
-            self.schedule_arrival()
-        }
     }
 
     fn followup(&mut self, i: usize, at: i32) {
@@ -613,7 +618,7 @@ impl Game {
         self.emit("return_urgent", Some(i), message);
     }
 
-    fn tick_patients(&mut self, delta: i32) {
+    fn tick_patients(&mut self, delta: i32, from: i32, surgery_states: &[(i32, bool)]) {
         let rate = match self.difficulty.as_str() {
             "easy" => 0.5,
             "hard" => 1.5,
@@ -627,7 +632,14 @@ impl Game {
             // 同一轮可能有多名患者同时恶化或返院，逐人重新检查名额。
             let allow_critical = self.critical_slot_free();
             let p = &mut self.patients[i];
-            let dt = delta.min(self.now - p.spawn).max(0);
+            let mut dt = delta.min(self.now - p.spawn).max(0);
+            if let Some(&(surgery_until, surgery_preparing)) = surgery_states.get(i) {
+                if surgery_until > 0 && !surgery_preparing {
+                    let paused_from = from.max(p.spawn);
+                    let paused_until = surgery_until.min(self.now);
+                    dt = (dt - (paused_until - paused_from).max(0)).max(0);
+                }
+            }
             match p.status.as_str() {
                 "discharged" => {
                     if self.exam_overtime {
@@ -815,6 +827,11 @@ impl Game {
         if self.check_stress() {
             return;
         }
+        let surgery_states: Vec<_> = self
+            .patients
+            .iter()
+            .map(|p| (p.surgery_until, p.surgery_preparing))
+            .collect();
         self.process_events(standby.then_some(old));
         if self.department != "psychiatry" && self.now < self.end {
             let checkpoint = if self.night() { 1380 } else { 696 };
@@ -840,7 +857,7 @@ impl Game {
                 self.arrival();
             }
         }
-        self.tick_patients(self.now - old);
+        self.tick_patients(self.now - old, old, &surgery_states);
         self.refresh_rating();
         if self.phase != "game" || self.now < self.end {
             return;
