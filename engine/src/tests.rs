@@ -787,6 +787,32 @@ fn overtime_handoff_settles_last_inoperable_bed() {
 }
 
 #[test]
+fn critical_patient_can_die_during_preoperative_preparation() {
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 1020,
+        critical_enabled: true,
+        ..Game::default()
+    };
+    g.spawn(1);
+    g.patients[0].critical = true;
+    g.patients[0].stabilized = false;
+    g.patients[0].countdown = 5;
+    g.patients[0].deterioration = 100.0;
+
+    g.apply(&json!({"kind":"surgery","i":0,"choices":["burr_hole_drainage"]}))
+        .unwrap();
+
+    assert_eq!(g.patients[0].status, "deceased");
+    assert_eq!(g.stats.deaths, 1);
+    assert_eq!(g.patients[0].surgery_until, 0);
+    assert!(!g.patients[0].surgery_preparing);
+    assert!(g.patients[0].surgery_id.is_empty());
+    assert!(g.patients[0].surgery_history.is_empty());
+}
+
+#[test]
 fn easy_never_turns_critical_even_on_the_last_night() {
     let mut g = Game {
         difficulty: "easy".into(),
