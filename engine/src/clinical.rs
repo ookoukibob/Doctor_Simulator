@@ -569,14 +569,23 @@ impl Game {
                 }
                 // 医生只在术前准备阶段耗时，手术本身与其他患者的诊疗并行。
                 p.surgery_until = self.now + 10 + duration;
+                p.surgery_preparing = true;
                 self.advance(10, false);
-                if self.phase == "game" && self.patients[i].surgery_until > 0 {
-                    self.patients[i].surgery_until = self.now + duration;
-                    self.emit(
-                        "surgery_sched",
-                        Some(i),
-                        format!("已预约手术 · 预计 {duration} 分钟后回床"),
-                    );
+                if self.patients[i].surgery_until > 0 {
+                    if self.patients[i].status == "deceased" {
+                        // 术前准备期间患者仍会恶化；死亡后取消尚未开始的手术。
+                        self.patients[i].surgery_until = 0;
+                        self.patients[i].surgery_preparing = false;
+                        self.patients[i].surgery_id.clear();
+                    } else if self.phase == "game" {
+                        self.patients[i].surgery_preparing = false;
+                        self.patients[i].surgery_until = self.now + duration;
+                        self.emit(
+                            "surgery_sched",
+                            Some(i),
+                            format!("已预约手术 · 预计 {duration} 分钟后回床"),
+                        );
+                    }
                 }
                 return Ok(());
             }
@@ -1008,6 +1017,11 @@ impl Game {
         }
         let early = self.now < p.surgery_until;
         p.surgery_until = 0;
+        p.surgery_preparing = false;
+        if p.status == "deceased" {
+            p.surgery_id.clear();
+            return;
+        }
         let plan = surgery_plan(p.data());
         let operation = all_surgeries()
             .iter()
