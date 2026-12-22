@@ -3041,3 +3041,34 @@ fn next_arrival_delay_is_measured_from_the_actual_arrival_time() {
         "next arrival should be scheduled 40–70 minutes after minute 485, got {next_delay}"
     );
 }
+
+
+#[test]
+fn patient_progresses_during_preparation_then_pauses_during_surgery() {
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 1020,
+        critical_enabled: true,
+        ..Game::default()
+    };
+    g.spawn(1);
+    g.patients[0].critical = true;
+    g.patients[0].stabilized = false;
+    g.patients[0].countdown = 100;
+    g.patients[0].deterioration = 100.0;
+
+    g.apply(&json!({"kind":"surgery","i":0,"choices":["burr_hole_drainage"]}))
+        .unwrap();
+
+    assert_eq!(g.now, 490);
+    assert_eq!(g.patients[0].countdown, 90);
+    assert!(!g.patients[0].surgery_preparing);
+    assert!(g.patients[0].surgery_until > g.now);
+
+    g.advance(15, true);
+    assert_eq!(
+        g.patients[0].countdown, 90,
+        "formal surgery should pause patient progression"
+    );
+}
