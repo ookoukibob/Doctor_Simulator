@@ -2985,3 +2985,59 @@ fn tutorial_hints_fund_a_skill_before_discharge_in_every_case() {
         g.apply(&json!({"kind":"upgrade","skill":"insight"})).unwrap();
     }
 }
+
+
+#[test]
+fn surgery_only_pauses_patient_progression_until_its_completion_time() {
+    let case = all_cases()
+        .iter()
+        .position(|c| c["critical"] == true && surgery_plan(c)["correctId"].is_string())
+        .expect("a critical surgical case is required");
+    let department = all_cases()[case]["department"].as_str().unwrap();
+    let surgery_id = surgery_plan(&all_cases()[case])["correctId"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 1020,
+        department: department.into(),
+        next_arrival: 1000,
+        ..Game::default()
+    };
+    g.spawn(case);
+    let patient = &mut g.patients[0];
+    patient.critical = true;
+    patient.countdown = 100;
+    patient.surgery_until = 500;
+    patient.surgery_id = surgery_id;
+    // Mark it as a repeat operation so settlement does not alter the countdown.
+    patient.surgery_done = true;
+
+    g.advance(60, true);
+
+    assert_eq!(g.now, 540);
+    assert_eq!(
+        g.patients[0].countdown, 60,
+        "only the 40 minutes after surgery completion should advance the patient"
+    );
+}
+
+#[test]
+fn next_arrival_delay_is_measured_from_the_actual_arrival_time() {
+    let mut g = care_game(0);
+    g.next_arrival = 485;
+
+    g.advance(15, true);
+
+    assert!(
+        g.patients.iter().any(|p| p.spawn == 485),
+        "the scheduled patient should arrive at minute 485"
+    );
+    let next_delay = g.next_arrival - 485;
+    assert!(
+        (40..=70).contains(&next_delay),
+        "next arrival should be scheduled 40–70 minutes after minute 485, got {next_delay}"
+    );
+}
