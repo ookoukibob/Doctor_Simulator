@@ -580,8 +580,13 @@ impl Game {
                 break;
             }
         }
+        // Keep the exact event timestamp when the shift fails; advancing the clock
+        // to the requested end would make the failure appear later than it occurred.
+        if self.phase != "game" {
+            return;
+        }
         self.now = end;
-        if self.phase == "game" && end > progressed_to {
+        if end > progressed_to {
             let surgery_states: Vec<_> = self.patients.iter()
                 .map(|p| (p.surgery_until, p.surgery_preparing))
                 .collect();
