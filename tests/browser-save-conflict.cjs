@@ -94,7 +94,7 @@ async function harness(initialSave, skipped = null) {
         await h.dispatch({kind: 'view'});
         const otherTab = JSON.stringify({case_index_version: 1, revision: 1, owner: 'other-tab'});
         h.storage.set(KEY, otherTab);
-        await assert.rejects(h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
+        assert.throws(() => h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
         assert.equal(h.storage.get(KEY), otherTab, 'stale tab must not overwrite newer progress');
     }
 
@@ -104,7 +104,7 @@ async function harness(initialSave, skipped = null) {
         await h.dispatch({kind: 'view'});
         const otherTab = JSON.stringify({case_index_version: 1, revision: 1, owner: 'other-tab'});
         h.storage.set(KEY, otherTab);
-        await assert.rejects(h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
+        assert.throws(() => h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
         assert.equal(h.storage.get(KEY), otherTab);
     }
 
