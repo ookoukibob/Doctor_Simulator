@@ -838,6 +838,7 @@ fn failure_at_an_event_boundary_prevents_same_minute_settlements() {
     g.advance(10, true);
 
     assert_eq!(g.phase, "fail");
+    assert_eq!(g.now, 485, "failure should be recorded at the actual death boundary");
     assert_eq!(g.stats.deaths, 2);
     assert_eq!(g.stats.redundant_surgeries, 0);
     assert!(g.patients[2].surgery_history.is_empty());
