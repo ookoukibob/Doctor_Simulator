@@ -837,7 +837,7 @@ fn critical_transition_starts_countdown_at_its_actual_timeline_minute() {
         patient.countdown = 0;
         if i == 0 {
             patient.pending_exams.push(PendingExam {
-                id: exam_id,
+                id: exam_id.clone(),
                 due_at: 555,
             });
         }
