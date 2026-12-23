@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -31,7 +31,6 @@ jobs:
       - name: Rebuild shipped WebAssembly bundle
         run: python3 engine/build.py
       - name: Verify generated WebAssembly bundle is committed
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: git diff --exit-code -- engine.js
       - name: Check active JavaScript syntax
         run: |
@@ -56,18 +55,6 @@ jobs:
       - name: Run legacy browser end-to-end tests
         working-directory: legacy
         run: npm run test:e2e
-      - name: Commit rebuilt WebAssembly bundle (one-time bootstrap)
-        if: github.event_name == 'push' && github.ref_name == 'fix/rebuild-shipped-wasm-artifact'
-        run: |
-          if git diff --quiet -- engine.js; then
-            echo "engine.js is already current"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add engine.js
-          git commit -m "build: refresh shipped WebAssembly bundle"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
