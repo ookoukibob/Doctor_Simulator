@@ -1193,7 +1193,9 @@ impl Patient {
                 messages.push(format!("{} 已转为危重，需立即处理", self.name));
             }
         }
-        if (self.critical || self.unstable) && !self.ward_plan_complete() {
+        // A patient who only becomes critical at the end of this interval must not
+        // spend the pre-critical interval's time on the critical deterioration timer.
+        if (was_critical || self.unstable) && !self.ward_plan_complete() {
             self.deterioration -= elapsed;
             if self.deterioration <= 0. {
                 // Preserve easy's legacy grace period, without applying the higher
