@@ -3231,3 +3231,108 @@ fn patient_progresses_during_preparation_then_pauses_during_surgery() {
         "formal surgery should pause patient progression"
     );
 }
+
+
+#[test]
+fn failed_event_boundary_does_not_spawn_pressure_arrivals() {
+    let case = all_cases()
+        .iter()
+        .position(|c| c["department"] != "psychiatry" && c["critical"] == true)
+        .expect("a non-psychiatry critical case is required");
+    let department = all_cases()[case]["department"].as_str().unwrap();
+    let mut g = Game {
+        phase: "game".into(),
+        now: 690,
+        end: 1020,
+        level: 8,
+        mode: "campaign".into(),
+        difficulty: "hell".into(),
+        department: department.into(),
+        critical_enabled: true,
+        next_arrival: 2000,
+        ..Game::default()
+    };
+    g.spawn(case);
+    g.spawn(case);
+    for p in &mut g.patients {
+        p.status = "active".into();
+        p.critical = true;
+        p.stabilized = false;
+        p.countdown = 10;
+    }
+
+    g.advance(20, true);
+
+    assert_eq!(g.phase, "fail");
+    assert_eq!(g.now, 700);
+    assert_eq!(g.patients.len(), 2, "post-failure pressure arrivals must not be spawned");
+}
+
+#[test]
+fn followup_created_critical_visit_gets_its_own_deadline() {
+    let case = all_cases()
+        .iter()
+        .position(|c| c["department"] != "psychiatry")
+        .expect("a non-psychiatry case is required");
+    let department = all_cases()[case]["department"].as_str().unwrap();
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 600,
+        level: 1,
+        department: department.into(),
+        critical_enabled: true,
+        next_arrival: 2000,
+        ..Game::default()
+    };
+    g.spawn(case);
+    let p = &mut g.patients[0];
+    p.status = "discharged".into();
+    p.slot.clear();
+    p.severity = 5;
+    p.critical = false;
+    p.followup = 485;
+    p.followup_done = false;
+
+    g.advance(120, true);
+
+    let followup = g.patients.iter().position(|p| p.name.contains("（复诊）"))
+        .expect("the follow-up visit should be created");
+    assert_eq!(g.patients[followup].status, "deceased");
+    assert!(g.notice_log.iter().any(|n| {
+        n.patient == Some(followup)
+            && n.at == 555
+            && n.text.contains("不幸去世")
+    }), "the follow-up death should be recorded at its actual deadline");
+}
+
+#[test]
+fn critical_deterioration_timer_does_not_consume_precritical_time() {
+    let case = all_cases()
+        .iter()
+        .position(|c| c["department"] != "psychiatry"
+            && c["canBecomeCritical"] == true
+            && c["critical"] != true)
+        .expect("a progressive non-critical case is required");
+    let department = all_cases()[case]["department"].as_str().unwrap();
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 600,
+        department: department.into(),
+        critical_enabled: true,
+        next_arrival: 2000,
+        ..Game::default()
+    };
+    g.spawn(case);
+    let p = &mut g.patients[0];
+    p.critical = false;
+    p.stabilized = false;
+    p.progression = 5.0;
+    p.deterioration = 50.0;
+
+    g.advance(5, true);
+
+    assert!(g.patients[0].critical);
+    assert_eq!(g.patients[0].deterioration, 50.0);
+}
