@@ -445,6 +445,7 @@ impl Game {
             WardPlan(usize),
             Exams(usize),
             Followup(usize),
+            PatientDeadline(usize),
         }
         let end = self.now;
         // 一次操作可能跨过多个事件。按各自时点落床，之后只扣患者实际入场后的时间。
@@ -476,14 +477,36 @@ impl Game {
             if p.surgery_until > 0 && p.surgery_until <= end {
                 events.push((p.surgery_until, Event::Surgery(i)));
             }
+            // A countdown reaching zero is itself a timeline event. Splitting here
+            // ensures death is applied before any other event scheduled for that minute.
+            if p.critical
+                && !p.stabilized
+                && p.countdown > 0
+                && (p.surgery_until == 0 || p.surgery_preparing)
+            {
+                let death_at = self.now - (self.now - end) + p.countdown;
+                if death_at <= end {
+                    events.push((death_at, Event::PatientDeadline(i)));
+                }
+            }
             if p.status == "discharged" && !p.followup_done && p.followup > 0 && p.followup <= end {
                 events.push((p.followup, Event::Followup(i)));
             }
         }
         events.sort_by_key(|e| e.0);
+        let mut progressed_to = self.now.min(end);
+        // Patient state must be advanced to each event boundary before that event
+        // is settled. Otherwise an exam/operation can settle against stale state.
         while !events.is_empty() {
             let (at, event) = events.remove(0);
             self.now = at;
+            if at > progressed_to {
+                let surgery_states: Vec<_> = self.patients.iter()
+                    .map(|p| (p.surgery_until, p.surgery_preparing))
+                    .collect();
+                self.tick_patients(at - progressed_to, progressed_to, &surgery_states);
+                progressed_to = at;
+            }
             match event {
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
                 Event::Arrival => {
@@ -510,9 +533,19 @@ impl Game {
                         self.followup(i, at)
                     }
                 }
+                Event::PatientDeadline(_) => {}
+            }
+            if self.phase != "game" {
+                break;
             }
         }
         self.now = end;
+        if self.phase == "game" && end > progressed_to {
+            let surgery_states: Vec<_> = self.patients.iter()
+                .map(|p| (p.surgery_until, p.surgery_preparing))
+                .collect();
+            self.tick_patients(end - progressed_to, progressed_to, &surgery_states);
+        }
     }
 
     fn followup(&mut self, i: usize, at: i32) {
@@ -857,7 +890,6 @@ impl Game {
                 self.arrival();
             }
         }
-        self.tick_patients(self.now - old, old, &surgery_states);
         self.refresh_rating();
         if self.phase != "game" || self.now < self.end {
             return;
