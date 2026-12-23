@@ -482,7 +482,7 @@ impl Game {
             if p.critical
                 && !p.stabilized
                 && p.countdown > 0
-                && p.status == "active"
+                && matches!(p.status.as_str(), "active" | "examining")
                 && (p.surgery_until == 0 || p.surgery_preparing)
             {
                 let death_at = p.spawn.max(from) + p.countdown;
@@ -507,12 +507,33 @@ impl Game {
                     .collect();
                 self.tick_patients(at - progressed_to, progressed_to, &surgery_states);
                 progressed_to = at;
+                // Death/failure is resolved at the boundary before any event at that minute.
+                if self.phase != "game" {
+                    break;
+                }
             }
             match event {
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
                 Event::Arrival => {
                     if !self.overtime && (!self.exam_overtime || at < self.end) {
                         self.arrival();
+                        // Arrivals created during this interval must participate in the
+                        // same event timeline, including their own critical deadline.
+                        let i = self.patients.len().saturating_sub(1);
+                        if let Some(p) = self.patients.get(i) {
+                            if p.critical
+                                && !p.stabilized
+                                && p.countdown > 0
+                                && matches!(p.status.as_str(), "active" | "examining")
+                                && (p.surgery_until == 0 || p.surgery_preparing)
+                            {
+                                let death_at = p.spawn.max(at) + p.countdown;
+                                if death_at <= end {
+                                    events.push((death_at, Event::PatientDeadline));
+                                    events.sort_by_key(|e| e.0);
+                                }
+                            }
+                        }
                         if !self.exam_overtime {
                             // 下一次到达间隔从本次患者实际到达时刻开始计算。
                             self.schedule_arrival();
@@ -524,7 +545,24 @@ impl Game {
                         }
                     }
                 }
-                Event::Surgery(i) => self.settle_surgery(i),
+                Event::Surgery(i) => {
+                    self.settle_surgery(i);
+                    // A failed/redundant operation may leave the patient critical.
+                    // Their countdown resumes from the operation's completion time.
+                    if let Some(p) = self.patients.get(i) {
+                        if p.critical
+                            && !p.stabilized
+                            && p.countdown > 0
+                            && matches!(p.status.as_str(), "active" | "examining")
+                        {
+                            let death_at = at + p.countdown;
+                            if death_at <= end {
+                                events.push((death_at, Event::PatientDeadline));
+                                events.sort_by_key(|e| e.0);
+                            }
+                        }
+                    }
+                },
                 Event::WardPlan(i) => self.settle_ward_plan(i),
                 Event::Exams(i) => self.settle_exams(i),
                 Event::Followup(i) => {
@@ -707,7 +745,7 @@ impl Game {
                         messages.push((i, "候诊超时离院".to_owned()));
                     }
                 }
-                "active" if p.surgery_until == 0 || p.surgery_preparing => {
+                "active" | "examining" if p.surgery_until == 0 || p.surgery_preparing => {
                     let mut local = Vec::new();
                     p.progress(dt, rate, limit, allow_critical, &mut local);
                     for m in local {
