@@ -2035,7 +2035,9 @@ mod tests {
             assert_eq!(p.status, "active");
             assert_eq!(p.slot, origin);
             assert_eq!(p.admitted, origin.starts_with("wd-"));
-            assert_eq!(p.countdown, if critical { 54 } else { 0 });
+            // The timeline advances the patient to the exam-result boundary first,
+            // so the full 10-minute interval counts before the patient returns.
+            assert_eq!(p.countdown, if critical { 50 } else { 0 });
             assert!(g.notice_log.iter().any(|n| n.kind == "lab"
                 && n.at == 484
                 && n.slot == p.slot
