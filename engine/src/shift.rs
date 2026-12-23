@@ -526,7 +526,7 @@ impl Game {
                 let surgery_states: Vec<_> = self.patients.iter()
                     .map(|p| (p.surgery_until, p.surgery_preparing))
                     .collect();
-                self.tick_patients(delta, progressed_to, &surgery_states);
+                self.tick_patients(delta, progressed_to, &surgery_states, at == end);
                 progressed_to = at;
                 // A patient who becomes critical at this boundary starts their
                 // countdown here, not at the beginning of the enclosing time slice.
@@ -611,7 +611,27 @@ impl Game {
                     } else if !self.patients[i].followup_done
                         && self.patients[i].monitor["active"] != true
                     {
-                        self.followup(i, at)
+                        let before = self.patients.len();
+                        self.followup(i, at);
+                        // Follow-up can create a new critical visit during this advance.
+                        // Give it its own deadline instead of letting the End boundary
+                        // discover its death late.
+                        if self.patients.len() > before {
+                            let new_i = self.patients.len() - 1;
+                            let p = &self.patients[new_i];
+                            if p.critical
+                                && !p.stabilized
+                                && p.countdown > 0
+                                && matches!(p.status.as_str(), "active" | "examining")
+                                && (p.surgery_until == 0 || p.surgery_preparing)
+                            {
+                                let death_at = at + p.countdown;
+                                if death_at <= end {
+                                    events.push((death_at, Event::PatientDeadline));
+                                    events.sort_by_key(|e| e.0);
+                                }
+                            }
+                        }
                     }
                 }
                 Event::PatientDeadline | Event::CriticalTransition(_) | Event::End => {}
@@ -630,7 +650,7 @@ impl Game {
             let surgery_states: Vec<_> = self.patients.iter()
                 .map(|p| (p.surgery_until, p.surgery_preparing))
                 .collect();
-            self.tick_patients(end - progressed_to, progressed_to, &surgery_states);
+            self.tick_patients(end - progressed_to, progressed_to, &surgery_states, true);
         }
     }
 
@@ -773,7 +793,7 @@ impl Game {
         self.emit("return_urgent", Some(i), message);
     }
 
-    fn tick_patients(&mut self, delta: i32, from: i32, surgery_states: &[(i32, bool)]) {
+    fn tick_patients(&mut self, delta: i32, from: i32, surgery_states: &[(i32, bool)], roll_waiting_departure: bool) {
         let rate = match self.difficulty.as_str() {
             "easy" => 0.5,
             "hard" => 1.5,
@@ -818,6 +838,7 @@ impl Game {
                         && !p.exam_returning
                         && !p.critical
                         && p.severity < 3
+                        && roll_waiting_departure
                         && rand::thread_rng().gen_bool(0.18)
                     {
                         p.status = "left".into();
@@ -982,6 +1003,12 @@ impl Game {
             return;
         }
         self.process_events(standby.then_some(old), old);
+        if self.phase != "game" {
+            // A failure can now occur at an internal event boundary. Do not run
+            // post-advance scripted/random arrivals after the shift has failed.
+            self.refresh_rating();
+            return;
+        }
         if self.department != "psychiatry" && self.now < self.end {
             let checkpoint = if self.night() { 1380 } else { 696 };
             if self.pressure_shift()
