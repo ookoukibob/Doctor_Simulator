@@ -1702,16 +1702,20 @@ mod tests {
             ..Game::default()
         };
         g.doctor.adjust(80, 0, 0, 0); // stress 90
-        g.spawn(1);
-        g.patients[0].critical = true;
-        g.patients[0].stabilized = false;
-        g.patients[0].countdown = 10;
+        for _ in 0..2 {
+            g.spawn(1);
+            let p = g.patients.last_mut().unwrap();
+            p.critical = true;
+            p.stabilized = false;
+            p.countdown = 10;
+        }
 
         g.advance(20, false);
 
+        assert_eq!(g.phase, "fail");
         assert_eq!(g.now, 1030);
         assert_eq!(g.doctor.stress, 93, "10 minutes add two work units and one night-fatigue unit");
-        assert_eq!(g.stats.deaths, 1);
+        assert_eq!(g.stats.deaths, 2);
     }
 
 }
