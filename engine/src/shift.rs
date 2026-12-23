@@ -445,7 +445,7 @@ impl Game {
             WardPlan(usize),
             Exams(usize),
             Followup(usize),
-            PatientDeadline(usize),
+            PatientDeadline,
         }
         let end = self.now;
         // 一次操作可能跨过多个事件。按各自时点落床，之后只扣患者实际入场后的时间。
@@ -482,12 +482,12 @@ impl Game {
             if p.critical
                 && !p.stabilized
                 && p.countdown > 0
-                && matches!(p.status.as_str(), "active" | "examining")
+                && p.status == "active"
                 && (p.surgery_until == 0 || p.surgery_preparing)
             {
                 let death_at = p.spawn.max(from) + p.countdown;
                 if death_at <= end {
-                    events.push((death_at, Event::PatientDeadline(i)));
+                    events.push((death_at, Event::PatientDeadline));
                 }
             }
             if p.status == "discharged" && !p.followup_done && p.followup > 0 && p.followup <= end {
@@ -536,7 +536,7 @@ impl Game {
                         self.followup(i, at)
                     }
                 }
-                Event::PatientDeadline(_) => {}
+                Event::PatientDeadline => {}
             }
             if self.phase != "game" {
                 break;
@@ -707,7 +707,7 @@ impl Game {
                         messages.push((i, "候诊超时离院".to_owned()));
                     }
                 }
-                "active" | "examining" if p.surgery_until == 0 || p.surgery_preparing => {
+                "active" if p.surgery_until == 0 || p.surgery_preparing => {
                     let mut local = Vec::new();
                     p.progress(dt, rate, limit, allow_critical, &mut local);
                     for m in local {
