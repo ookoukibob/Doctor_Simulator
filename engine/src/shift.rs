@@ -437,7 +437,7 @@ impl Game {
         }
     }
 
-    fn process_events(&mut self, rest_from: Option<i32>, from: i32) {
+    fn process_events(&mut self, rest_from: Option<i32>, from: i32, activity: doctor::Activity) {
         enum Event {
             Rest,
             Arrival,
@@ -501,6 +501,11 @@ impl Game {
         events.push((end, Event::End));
         events.sort_by_key(|e| e.0);
         let mut progressed_to = from.min(end);
+        let work = matches!(&activity, doctor::Activity::Work);
+        let night_work = self.night() && work;
+        let mut work_elapsed = 0;
+        let mut applied_work_units = 0;
+        let mut applied_night_units = 0;
         // Patient state must be advanced to each event boundary before that event
         // is settled. Otherwise an exam/operation can settle against stale state.
         while !events.is_empty() {
@@ -516,6 +521,27 @@ impl Game {
                     }
                 }
                 self.now = at;
+                // Account for work only up to this event boundary. Cumulative units
+                // preserve the legacy 5-minute/10-minute rounding when an advance
+                // is split by clinical events.
+                if work {
+                    work_elapsed += delta;
+                    let work_units = work_elapsed / 5;
+                    if work_units > applied_work_units {
+                        self.doctor.elapse((work_units - applied_work_units) * 5, doctor::Activity::Work);
+                        applied_work_units = work_units;
+                    }
+                    if night_work {
+                        let night_units = work_elapsed / 10;
+                        if night_units > applied_night_units {
+                            self.doctor.night_fatigue((night_units - applied_night_units) * 10);
+                            applied_night_units = night_units;
+                        }
+                    }
+                    if self.check_stress() {
+                        break;
+                    }
+                }
                 let countdown_active_before: Vec<_> = self.patients.iter().map(|p| {
                     p.critical
                         && !p.stabilized
@@ -992,17 +1018,10 @@ impl Game {
         if self.now >= self.end && !standby && !self.overtime_settled && self.rescuing() {
             self.overtime = true;
         }
-        if !standby {
-            let night_work = self.night() && matches!(activity, doctor::Activity::Work);
-            self.doctor.elapse(self.now - old, activity);
-            if night_work {
-                self.doctor.night_fatigue(self.now - old);
-            }
-        }
         if self.check_stress() {
             return;
         }
-        self.process_events(standby.then_some(old), old);
+        self.process_events(standby.then_some(old), old, activity);
         if self.phase != "game" {
             // A failure can now occur at an internal event boundary. Do not run
             // post-advance scripted/random arrivals after the shift has failed.
@@ -1635,4 +1654,64 @@ mod tests {
         assert!(g.patients[1].critical);
         assert!(!g.patients[2].critical);
     }
+
+    #[test]
+    fn doctor_fatigue_stops_at_the_actual_patient_failure_boundary() {
+        let mut g = day();
+        g.doctor.adjust(88, 0, 0, 0); // stress 98
+        for _ in 0..2 {
+            g.spawn(1);
+            let p = g.patients.last_mut().unwrap();
+            p.critical = true;
+            p.stabilized = false;
+            p.countdown = 5;
+        }
+
+        g.advance(10, false);
+
+        assert_eq!(g.phase, "fail");
+        assert_eq!(g.now, 485, "failure should be resolved at the actual event boundary");
+        assert_eq!(g.stats.deaths, 2);
+        assert_eq!(g.doctor.stress, 99, "only five minutes of work elapsed before failure");
+    }
+
+    #[test]
+    fn doctor_exhaustion_precedes_patient_events_at_the_same_minute() {
+        let mut g = day();
+        g.doctor.adjust(89, 0, 0, 0); // stress 99
+        g.spawn(1);
+        g.patients[0].critical = true;
+        g.patients[0].stabilized = false;
+        g.patients[0].countdown = 5;
+
+        g.advance(10, false);
+
+        assert_eq!(g.phase, "fail");
+        assert_eq!(g.now, 485);
+        assert_eq!(g.doctor.stress, 100);
+        assert_eq!(g.stats.deaths, 0, "doctor exhaustion wins a same-minute tie");
+        assert_eq!(g.patients[0].countdown, 5);
+    }
+
+    #[test]
+    fn night_fatigue_uses_elapsed_work_only_through_event_boundaries() {
+        let mut g = Game {
+            level: 2,
+            now: 1020,
+            end: 1920,
+            ..Game::default()
+        };
+        g.doctor.adjust(80, 0, 0, 0); // stress 90
+        g.spawn(1);
+        g.patients[0].critical = true;
+        g.patients[0].stabilized = false;
+        g.patients[0].countdown = 10;
+
+        g.advance(20, false);
+
+        assert_eq!(g.now, 1030);
+        assert_eq!(g.doctor.stress, 93, "10 minutes add two work units and one night-fatigue unit");
+        assert_eq!(g.stats.deaths, 1);
+    }
+
 }
