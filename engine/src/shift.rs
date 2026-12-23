@@ -1672,7 +1672,7 @@ mod tests {
         assert_eq!(g.phase, "fail");
         assert_eq!(g.now, 485, "failure should be resolved at the actual event boundary");
         assert_eq!(g.stats.deaths, 2);
-        assert_eq!(g.doctor.stress, 99, "only five minutes of work elapsed before failure");
+        assert_eq!(serde_json::to_value(&g.doctor).unwrap()["stress"], 99, "only five minutes of work elapsed before failure");
     }
 
     #[test]
@@ -1688,7 +1688,7 @@ mod tests {
 
         assert_eq!(g.phase, "fail");
         assert_eq!(g.now, 485);
-        assert_eq!(g.doctor.stress, 100);
+        assert_eq!(serde_json::to_value(&g.doctor).unwrap()["stress"], 100);
         assert_eq!(g.stats.deaths, 0, "doctor exhaustion wins a same-minute tie");
         assert_eq!(g.patients[0].countdown, 5);
     }
@@ -1714,7 +1714,7 @@ mod tests {
 
         assert_eq!(g.phase, "fail");
         assert_eq!(g.now, 1030);
-        assert_eq!(g.doctor.stress, 93, "10 minutes add two work units and one night-fatigue unit");
+        assert_eq!(serde_json::to_value(&g.doctor).unwrap()["stress"], 93, "10 minutes add two work units and one night-fatigue unit");
         assert_eq!(g.stats.deaths, 2);
     }
 
