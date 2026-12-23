@@ -648,7 +648,7 @@ impl Game {
             {
                 return None;
             }
-            let available = delta.min((self.now - p.spawn).max(0));
+            let available = delta.min((from + delta - p.spawn).max(0));
             if available <= 0 {
                 return None;
             }
@@ -656,7 +656,7 @@ impl Game {
             let diagnosis_factor = if p.correct == Some(false) { 1.25 } else { 1.0 };
             let per_minute = rate * penalty * diagnosis_factor;
             let offset = if p.progression <= 0.0 {
-                0
+                1
             } else {
                 (p.progression / per_minute).ceil() as i32
             };
