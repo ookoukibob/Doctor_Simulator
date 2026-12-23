@@ -889,10 +889,9 @@ impl Game {
         if self.overtime {
             self.assign_waiting();
             let capped = self.now >= self.end + 60;
-            let no_operable = !self
-                .patients
-                .iter()
-                .any(|p| p.status == "active" && p.surgery_until == 0);
+            let no_operable = !self.patients.iter().any(|p| {
+                p.status == "active" && (p.surgery_until == 0 || p.surgery_preparing)
+            });
             if capped || no_operable {
                 if capped
                     && !self.overtime_settled
@@ -1596,7 +1595,9 @@ mod tests {
         g.patients[2].prevented = true;
         g.advance(20, false);
         assert!(g.patients[0].critical);
-        assert_eq!(g.patients[0].countdown, 50);
+        // The patient turns critical after 18 of the 20 minutes, so only
+        // the remaining two minutes consume the new 70-minute countdown.
+        assert_eq!(g.patients[0].countdown, 68);
         assert!(!g.patients[1].critical);
         g.advance(20, false);
         assert!(!g.patients[1].critical);
