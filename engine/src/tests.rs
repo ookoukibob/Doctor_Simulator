@@ -787,6 +787,33 @@ fn overtime_handoff_settles_last_inoperable_bed() {
 }
 
 #[test]
+fn patient_progression_is_applied_before_same_minute_exam_settlement() {
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 1020,
+        critical_enabled: true,
+        ..Game::default()
+    };
+    g.spawn(1);
+    let exam_id = checks_for(&g.department)[0]["id"].as_str().unwrap().to_owned();
+    let patient = &mut g.patients[0];
+    patient.status = "examining".into();
+    patient.slot.clear();
+    patient.critical = true;
+    patient.stabilized = false;
+    patient.countdown = 5;
+    patient.pending_exams.push(PendingExam { id: exam_id, due_at: 485 });
+
+    g.advance(10, true);
+
+    assert_eq!(g.patients[0].status, "deceased");
+    assert_eq!(g.stats.deaths, 1);
+    assert!(g.patients[0].exams.is_empty(), "an exam must not settle after the patient has died");
+    assert!(g.patients[0].pending_exams.is_empty());
+}
+
+#[test]
 fn critical_patient_can_die_during_preoperative_preparation() {
     let mut g = Game {
         phase: "game".into(),
