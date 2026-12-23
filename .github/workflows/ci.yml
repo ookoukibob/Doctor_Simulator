@@ -26,6 +26,10 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Validate all active specialty data
         run: python3 tools/validate_specialties.py
+      - name: Verify simulated lab data is reproducible
+        run: |
+          python3 tools/build_simulated_labs.py
+          git diff --exit-code -- database/simulated-labs.json
       - name: Run active Rust engine regressions
         run: cargo test --locked --manifest-path engine/Cargo.toml --lib
       - name: Rebuild shipped WebAssembly bundle
@@ -36,6 +40,10 @@ jobs:
         run: |
           find . -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -n 1 node --check
           node --check tests/web.cjs
+          node --check tests/lab-guide.cjs
+          node --check tests/tutorial.cjs
+      - name: Check active lab guide regressions
+        run: node tests/lab-guide.cjs
       - name: Check browser save conflict regression
         run: node tests/browser-save-conflict.cjs
       - name: Check shipped WebAssembly bridge
@@ -54,6 +62,8 @@ jobs:
         run: npm run check
       - name: Run active browser end-to-end tests
         run: NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
+      - name: Run active tutorial browser regressions
+        run: NODE_PATH="$PWD/legacy/node_modules" node tests/tutorial.cjs
       - name: Run legacy browser end-to-end tests
         working-directory: legacy
         run: npm run test:e2e
