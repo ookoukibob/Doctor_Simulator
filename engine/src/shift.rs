@@ -446,6 +446,8 @@ impl Game {
             Exams(usize),
             Followup(usize),
             PatientDeadline,
+            CriticalTransition(usize),
+            End,
         }
         let end = self.now;
         // 一次操作可能跨过多个事件。按各自时点落床，之后只扣患者实际入场后的时间。
@@ -494,23 +496,55 @@ impl Game {
                 events.push((p.followup, Event::Followup(i)));
             }
         }
+        // An explicit end boundary makes mid-interval state transitions observable
+        // even when no clinical event was otherwise scheduled in this advance.
+        events.push((end, Event::End));
         events.sort_by_key(|e| e.0);
         let mut progressed_to = from.min(end);
         // Patient state must be advanced to each event boundary before that event
         // is settled. Otherwise an exam/operation can settle against stale state.
         while !events.is_empty() {
             let (at, event) = events.remove(0);
-            self.now = at;
             if at > progressed_to {
+                let delta = at - progressed_to;
+                if let Some((transition_at, i)) = self.next_critical_transition(progressed_to, delta) {
+                    if transition_at < at {
+                        events.push((at, event));
+                        events.push((transition_at, Event::CriticalTransition(i)));
+                        events.sort_by_key(|e| e.0);
+                        continue;
+                    }
+                }
+                self.now = at;
+                let critical_before: Vec<_> = self.patients.iter().map(|p| p.critical).collect();
                 let surgery_states: Vec<_> = self.patients.iter()
                     .map(|p| (p.surgery_until, p.surgery_preparing))
                     .collect();
-                self.tick_patients(at - progressed_to, progressed_to, &surgery_states);
+                self.tick_patients(delta, progressed_to, &surgery_states);
                 progressed_to = at;
+                // A patient who becomes critical at this boundary starts their
+                // countdown here, not at the beginning of the enclosing time slice.
+                for (i, p) in self.patients.iter().enumerate() {
+                    if !critical_before.get(i).copied().unwrap_or(false)
+                        && p.critical
+                        && !p.stabilized
+                        && p.countdown > 0
+                        && matches!(p.status.as_str(), "active" | "examining")
+                        && (p.surgery_until == 0 || p.surgery_preparing)
+                    {
+                        let death_at = at + p.countdown;
+                        if death_at <= end {
+                            events.push((death_at, Event::PatientDeadline));
+                        }
+                    }
+                }
+                events.sort_by_key(|e| e.0);
                 // Death/failure is resolved at the boundary before any event at that minute.
                 if self.phase != "game" {
                     break;
                 }
+            } else {
+                self.now = at;
             }
             match event {
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
@@ -574,7 +608,7 @@ impl Game {
                         self.followup(i, at)
                     }
                 }
-                Event::PatientDeadline => {}
+                Event::PatientDeadline | Event::CriticalTransition(_) | Event::End => {}
             }
             if self.phase != "game" {
                 break;
@@ -592,6 +626,42 @@ impl Game {
                 .collect();
             self.tick_patients(end - progressed_to, progressed_to, &surgery_states);
         }
+    }
+
+    fn next_critical_transition(&self, from: i32, delta: i32) -> Option<(i32, usize)> {
+        if delta < 0 || !self.critical_slot_free() {
+            return None;
+        }
+        let rate = match self.difficulty.as_str() {
+            "easy" => 0.5,
+            "hard" => 1.5,
+            "hell" => 2.0,
+            _ => 1.0,
+        };
+        self.patients.iter().enumerate().filter_map(|(i, p)| {
+            if p.critical
+                || p.stabilized
+                || p.prevented
+                || p.data()["canBecomeCritical"] != true
+                || !matches!(p.status.as_str(), "active" | "examining")
+                || (p.surgery_until > 0 && !p.surgery_preparing)
+            {
+                return None;
+            }
+            let available = delta.min((self.now - p.spawn).max(0));
+            if available <= 0 {
+                return None;
+            }
+            let penalty = if p.outcome == "worsened" { 1.6 } else { 1.0 };
+            let diagnosis_factor = if p.correct == Some(false) { 1.25 } else { 1.0 };
+            let per_minute = rate * penalty * diagnosis_factor;
+            let offset = if p.progression <= 0.0 {
+                0
+            } else {
+                (p.progression / per_minute).ceil() as i32
+            };
+            (offset <= available).then_some((from + offset, i))
+        }).min_by_key(|(at, i)| (*at, *i))
     }
 
     fn followup(&mut self, i: usize, at: i32) {
@@ -1031,7 +1101,13 @@ impl Game {
         }
         for i in 0..self.patients.len() {
             self.patients[i].pending_exams.clear();
-            if self.patients[i].surgery_until > 0 {
+            if self.patients[i].surgery_preparing {
+                // The operation has not started yet; a shift handoff must not
+                // record an unfinished preparation as a completed operation.
+                self.patients[i].surgery_until = 0;
+                self.patients[i].surgery_preparing = false;
+                self.patients[i].surgery_id.clear();
+            } else if self.patients[i].surgery_until > 0 {
                 self.settle_surgery(i)
             }
         }
@@ -1060,6 +1136,7 @@ impl Patient {
         messages: &mut Vec<String>,
     ) {
         let elapsed = minutes as f64 * rate;
+        let was_critical = self.critical;
         let c = self.data();
         if allow_critical
             && !self.critical
@@ -1113,7 +1190,7 @@ impl Patient {
                 }
             }
         }
-        if self.critical && !self.stabilized && self.countdown > 0 {
+        if was_critical && self.critical && !self.stabilized && self.countdown > 0 {
             let old = self.countdown;
             self.countdown -= minutes;
             if self.countdown <= 0 {
