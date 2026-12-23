@@ -814,7 +814,7 @@ fn preoperative_preparation_is_cancelled_when_shift_ends_before_it_completes() {
 fn critical_transition_starts_countdown_at_its_actual_timeline_minute() {
     let case = all_cases()
         .iter()
-        .position(|c| c["canBecomeCritical"] == true && c["critical"] != true)
+        .position(|c| c["department"] != "psychiatry" && c["canBecomeCritical"] == true && c["critical"] != true)
         .expect("a non-critical progressive case is required");
     let department = all_cases()[case]["department"].as_str().unwrap();
     let mut g = Game {
