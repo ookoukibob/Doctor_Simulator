@@ -513,6 +513,7 @@ impl Game {
         events.push((end, Event::End));
         events.sort_by_key(|e| e.0);
         let mut progressed_to = from.min(end);
+        let mut doctor_progressed_to = from.min(end);
         let work = matches!(&activity, doctor::Activity::Work);
         let night_work = self.night() && work;
         let mut work_elapsed = 0;
@@ -522,6 +523,34 @@ impl Game {
         // is settled. Otherwise an exam/operation can settle against stale state.
         while !events.is_empty() {
             let (at, event) = events.remove(0);
+            if work && at > doctor_progressed_to {
+                let delta = at - doctor_progressed_to;
+                self.now = at;
+                work_elapsed += delta;
+                let work_units = work_elapsed / 5;
+                if work_units > applied_work_units {
+                    self.doctor.elapse((work_units - applied_work_units) * 5, doctor::Activity::Work);
+                    applied_work_units = work_units;
+                }
+                if night_work {
+                    let night_units = work_elapsed / 10;
+                    if night_units > applied_night_units {
+                        self.doctor.night_fatigue((night_units - applied_night_units) * 10);
+                        applied_night_units = night_units;
+                    }
+                }
+                doctor_progressed_to = at;
+                if self.check_stress() {
+                    break;
+                }
+            }
+            // A fatigue-only boundary must not split patient progression. Otherwise
+            // deterioration grace periods would be consumed differently by one long
+            // advance versus several five-minute work ticks.
+            if matches!(&event, Event::DoctorWork) {
+                self.now = at;
+                continue;
+            }
             if at > progressed_to {
                 let delta = at - progressed_to;
                 if let Some((transition_at, i)) = self.next_critical_transition(progressed_to, delta) {
@@ -533,27 +562,6 @@ impl Game {
                     }
                 }
                 self.now = at;
-                // Account for work only up to this event boundary. Cumulative units
-                // preserve the legacy 5-minute/10-minute rounding when an advance
-                // is split by clinical events.
-                if work {
-                    work_elapsed += delta;
-                    let work_units = work_elapsed / 5;
-                    if work_units > applied_work_units {
-                        self.doctor.elapse((work_units - applied_work_units) * 5, doctor::Activity::Work);
-                        applied_work_units = work_units;
-                    }
-                    if night_work {
-                        let night_units = work_elapsed / 10;
-                        if night_units > applied_night_units {
-                            self.doctor.night_fatigue((night_units - applied_night_units) * 10);
-                            applied_night_units = night_units;
-                        }
-                    }
-                    if self.check_stress() {
-                        break;
-                    }
-                }
                 let countdown_active_before: Vec<_> = self.patients.iter().map(|p| {
                     p.critical
                         && !p.stabilized
