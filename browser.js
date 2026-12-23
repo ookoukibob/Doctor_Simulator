@@ -11,6 +11,8 @@ async function createClinicEngine() {
     const decoder = new TextDecoder();
     let engine, response;
     let originalSave = null;
+    let saveBaseline = null;
+    let backupPending = false;
     let backupKey = `${key}.before-case-index-v1.bak`;
     let restoreWarning;
     let saveError;
@@ -36,17 +38,19 @@ async function createClinicEngine() {
             },
             persist(ptr, length) {
                 try {
-                    if (originalSave !== null) {
-                        if (localStorage.getItem(key) !== originalSave) {
-                            saveError = '存档已在其他页面更新，请刷新后继续。';
-                            return false;
-                        }
-                        if (localStorage.getItem(backupKey) !== originalSave) {
-                            localStorage.setItem(backupKey, originalSave);
-                        }
+                    if (localStorage.getItem(key) !== saveBaseline) {
+                        saveError = '存档已在其他页面更新，请刷新后继续。';
+                        return false;
                     }
-                    localStorage.setItem(key, read(ptr, length));
+                    if (backupPending && originalSave !== null &&
+                        localStorage.getItem(backupKey) !== originalSave) {
+                        localStorage.setItem(backupKey, originalSave);
+                    }
+                    const nextSave = read(ptr, length);
+                    localStorage.setItem(key, nextSave);
+                    saveBaseline = nextSave;
                     originalSave = null;
+                    backupPending = false;
                     return true;
                 } catch {
                     return false;
@@ -59,17 +63,20 @@ async function createClinicEngine() {
     });
     engine = instance.exports;
     const saved = localStorage.getItem(key);
+    saveBaseline = saved;
     if (saved !== null) {
         write(saved);
         const restored = engine.restore();
         if (!restored) {
             // Leave the original untouched on reload, including when storage is full.
             originalSave = saved;
+            backupPending = true;
             backupKey = `${key}.${Date.now()}.bak`;
             restoreWarning = '无法恢复进度，原存档已保留。' + response.error +
                 '。如开始新游戏，会先备份原存档。';
         } else if (response.skipped !== null) {
             originalSave = saved;
+            backupPending = true;
             if (response.skipped > 0) {
                 restoreWarning = `已跳过 ${response.skipped} 条无效的图鉴、变体或近期病例记录。下次保存时会备份原存档。`;
             }
