@@ -125,6 +125,8 @@ struct Patient {
     helpful_extras: i32,
     consulted: bool,
     surgery_until: i32,
+    #[serde(default)]
+    surgery_preparing: bool,
     surgery_id: String,
     surgery_done: bool,
     wrong_surgeries: i32,
