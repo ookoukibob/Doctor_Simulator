@@ -590,6 +590,12 @@ impl Game {
                         if self.overtime {
                             self.finish_empty_overtime();
                         }
+                    } else if self.patients[i].surgery_preparing {
+                        // A global failure during preparation must not leave a pending
+                        // operation attached to a shift that can no longer resume.
+                        self.patients[i].surgery_until = 0;
+                        self.patients[i].surgery_preparing = false;
+                        self.patients[i].surgery_id.clear();
                     }
                 }
                 return Ok(());
