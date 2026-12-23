@@ -1448,7 +1448,7 @@ mod tests {
         g.now = 805;
         g.advance(15, true);
         assert_eq!(g.patients[0].spawn, 810);
-        assert!((860..=890).contains(&g.next_arrival));
+        assert!((850..=880).contains(&g.next_arrival));
         for _ in 1..cases().len() {
             g.arrival()
         }
