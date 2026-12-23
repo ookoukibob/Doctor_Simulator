@@ -585,6 +585,11 @@ impl Game {
                             Some(i),
                             format!("已预约手术 · 预计 {duration} 分钟后回床"),
                         );
+                        // If this was the last outstanding task in rescue overtime,
+                        // hand off only after preparation has completed and surgery has begun.
+                        if self.overtime {
+                            self.finish_empty_overtime();
+                        }
                     }
                 }
                 return Ok(());
