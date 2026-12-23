@@ -482,9 +482,10 @@ impl Game {
             if p.critical
                 && !p.stabilized
                 && p.countdown > 0
+                && matches!(p.status.as_str(), "active" | "examining")
                 && (p.surgery_until == 0 || p.surgery_preparing)
             {
-                let death_at = from + p.countdown;
+                let death_at = p.spawn.max(from) + p.countdown;
                 if death_at <= end {
                     events.push((death_at, Event::PatientDeadline(i)));
                 }
@@ -529,7 +530,9 @@ impl Game {
                 Event::Followup(i) => {
                     if self.overtime || (self.exam_overtime && at >= self.end) {
                         self.patients[i].followup_done = true
-                    } else if self.patients[i].monitor["active"] != true {
+                    } else if !self.patients[i].followup_done
+                        && self.patients[i].monitor["active"] != true
+                    {
                         self.followup(i, at)
                     }
                 }
