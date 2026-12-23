@@ -516,7 +516,13 @@ impl Game {
                     }
                 }
                 self.now = at;
-                let critical_before: Vec<_> = self.patients.iter().map(|p| p.critical).collect();
+                let countdown_active_before: Vec<_> = self.patients.iter().map(|p| {
+                    p.critical
+                        && !p.stabilized
+                        && p.countdown > 0
+                        && matches!(p.status.as_str(), "active" | "examining")
+                        && (p.surgery_until == 0 || p.surgery_preparing)
+                }).collect();
                 let surgery_states: Vec<_> = self.patients.iter()
                     .map(|p| (p.surgery_until, p.surgery_preparing))
                     .collect();
@@ -525,7 +531,7 @@ impl Game {
                 // A patient who becomes critical at this boundary starts their
                 // countdown here, not at the beginning of the enclosing time slice.
                 for (i, p) in self.patients.iter().enumerate() {
-                    if !critical_before.get(i).copied().unwrap_or(false)
+                    if !countdown_active_before.get(i).copied().unwrap_or(false)
                         && p.critical
                         && !p.stabilized
                         && p.countdown > 0
