@@ -20,10 +20,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - name: Validate all active specialty data
         run: python3 tools/validate_specialties.py
       - name: Run active Rust engine regressions
         run: cargo test --locked --manifest-path engine/Cargo.toml --lib
+      - name: Rebuild shipped WebAssembly bundle
+        run: python3 engine/build.py
+      - name: Verify generated WebAssembly bundle is committed
+        run: git diff --exit-code -- engine.js
       - name: Check active JavaScript syntax
         run: |
           find . -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -n 1 node --check
