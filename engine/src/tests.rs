@@ -783,6 +783,9 @@ fn overtime_handoff_settles_last_inoperable_bed() {
         .unwrap();
     assert_eq!(g.phase, "handoff");
     assert_eq!(g.stats.wrong_surgeries, 1);
+    assert_eq!(g.patients[0].surgery_history.len(), 1);
+    assert_eq!(g.patients[0].surgery_history[0]["earlyAtHandoff"], true);
+    assert!(!g.patients[0].surgery_preparing);
     assert_eq!(g.unlocked, 2);
 }
 
