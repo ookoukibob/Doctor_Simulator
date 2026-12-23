@@ -798,8 +798,7 @@ fn patient_progression_is_applied_before_same_minute_exam_settlement() {
     g.spawn(1);
     let exam_id = checks_for(&g.department)[0]["id"].as_str().unwrap().to_owned();
     let patient = &mut g.patients[0];
-    patient.status = "examining".into();
-    patient.slot.clear();
+    patient.status = "active".into();
     patient.critical = true;
     patient.stabilized = false;
     patient.countdown = 5;
