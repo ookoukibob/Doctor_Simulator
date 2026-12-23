@@ -447,6 +447,7 @@ impl Game {
             Followup(usize),
             PatientDeadline,
             CriticalTransition(usize),
+            DoctorWork,
             End,
         }
         let end = self.now;
@@ -459,6 +460,13 @@ impl Game {
             }
             if end - start < 5 {
                 events.push((end, Event::Rest));
+            }
+        }
+        if matches!(&activity, doctor::Activity::Work) {
+            // Work fatigue accrues in five-minute quanta; make each quantum an
+            // explicit event so exhaustion is timestamped even without a clinical event.
+            for at in (from.saturating_add(5)..=end).step_by(5) {
+                events.push((at, Event::DoctorWork));
             }
         }
         if self.next_arrival > 0 && self.next_arrival <= end {
@@ -660,7 +668,7 @@ impl Game {
                         }
                     }
                 }
-                Event::PatientDeadline | Event::CriticalTransition(_) | Event::End => {}
+                Event::PatientDeadline | Event::CriticalTransition(_) | Event::DoctorWork | Event::End => {}
             }
             if self.phase != "game" {
                 break;
@@ -1691,6 +1699,24 @@ mod tests {
         assert_eq!(serde_json::to_value(&g.doctor).unwrap()["stress"], 100);
         assert_eq!(g.stats.deaths, 0, "doctor exhaustion wins a same-minute tie");
         assert_eq!(g.patients[0].countdown, 5);
+    }
+
+
+    #[test]
+    fn doctor_exhaustion_is_timestamped_at_the_five_minute_work_boundary() {
+        let mut g = day();
+        g.doctor.adjust(89, 0, 0, 0); // stress 99
+        g.spawn(1);
+        g.patients[0].critical = true;
+        g.patients[0].stabilized = false;
+        g.patients[0].countdown = 8;
+
+        g.advance(10, false);
+
+        assert_eq!(g.phase, "fail");
+        assert_eq!(g.now, 485, "fatigue should be applied at minute five, not at the requested end");
+        assert_eq!(g.stats.deaths, 0);
+        assert_eq!(g.patients[0].countdown, 8);
     }
 
     #[test]
