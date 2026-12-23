@@ -798,7 +798,8 @@ fn patient_progression_is_applied_before_same_minute_exam_settlement() {
     g.spawn(1);
     let exam_id = checks_for(&g.department)[0]["id"].as_str().unwrap().to_owned();
     let patient = &mut g.patients[0];
-    patient.status = "active".into();
+    // Match the real state while a patient has outstanding test results.
+    patient.status = "examining".into();
     patient.critical = true;
     patient.stabilized = false;
     patient.countdown = 5;
@@ -810,6 +811,60 @@ fn patient_progression_is_applied_before_same_minute_exam_settlement() {
     assert_eq!(g.stats.deaths, 1);
     assert!(g.patients[0].exams.is_empty(), "an exam must not settle after the patient has died");
     assert!(g.patients[0].pending_exams.is_empty());
+}
+
+#[test]
+fn failure_at_an_event_boundary_prevents_same_minute_settlements() {
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 1020,
+        critical_enabled: true,
+        ..Game::default()
+    };
+    for _ in 0..3 {
+        g.spawn(1);
+    }
+    for patient in &mut g.patients[..2] {
+        patient.critical = true;
+        patient.stabilized = false;
+        patient.countdown = 5;
+    }
+    let third = &mut g.patients[2];
+    third.surgery_until = 485;
+    third.surgery_id = all_surgeries()[0]["id"].as_str().unwrap().to_owned();
+    third.surgery_done = true;
+
+    g.advance(10, true);
+
+    assert_eq!(g.phase, "fail");
+    assert_eq!(g.stats.deaths, 2);
+    assert_eq!(g.stats.redundant_surgeries, 0);
+    assert!(g.patients[2].surgery_history.is_empty());
+}
+
+#[test]
+fn critical_countdown_resumes_after_surgery_completion_in_the_same_advance() {
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 1020,
+        critical_enabled: true,
+        ..Game::default()
+    };
+    g.spawn(1);
+    let patient = &mut g.patients[0];
+    patient.critical = true;
+    patient.stabilized = false;
+    patient.countdown = 5;
+    patient.surgery_until = 500;
+    patient.surgery_id = all_surgeries()[0]["id"].as_str().unwrap().to_owned();
+    patient.surgery_done = true;
+
+    g.advance(30, true);
+
+    assert_eq!(g.patients[0].status, "deceased");
+    assert_eq!(g.stats.deaths, 1);
 }
 
 #[test]
