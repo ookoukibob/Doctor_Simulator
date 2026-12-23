@@ -787,6 +787,80 @@ fn overtime_handoff_settles_last_inoperable_bed() {
 }
 
 #[test]
+fn preoperative_preparation_is_cancelled_when_shift_ends_before_it_completes() {
+    let mut g = Game {
+        phase: "game".into(),
+        now: 1015,
+        end: 1020,
+        critical_enabled: true,
+        ..Game::default()
+    };
+    g.spawn(1);
+
+    g.apply(&json!({"kind":"surgery","i":0,"choices":["burr_hole_drainage"]}))
+        .unwrap();
+
+    assert_eq!(g.phase, "handoff");
+    assert_eq!(g.now, 1020);
+    assert_eq!(g.patients[0].surgery_until, 0);
+    assert!(!g.patients[0].surgery_preparing);
+    assert!(g.patients[0].surgery_id.is_empty());
+    assert!(g.patients[0].surgery_history.is_empty());
+    assert_eq!(g.stats.wrong_surgeries, 0);
+    assert_eq!(g.stats.redundant_surgeries, 0);
+}
+
+#[test]
+fn critical_transition_starts_countdown_at_its_actual_timeline_minute() {
+    let case = all_cases()
+        .iter()
+        .position(|c| c["canBecomeCritical"] == true && c["critical"] != true)
+        .expect("a non-critical progressive case is required");
+    let department = all_cases()[case]["department"].as_str().unwrap();
+    let mut g = Game {
+        phase: "game".into(),
+        now: 480,
+        end: 600,
+        department: department.into(),
+        critical_enabled: true,
+        next_arrival: 2000,
+        ..Game::default()
+    };
+    g.spawn(case);
+    g.spawn(case);
+    let exam_id = checks_for(&g.department)[0]["id"].as_str().unwrap().to_owned();
+    for (i, patient) in g.patients.iter_mut().enumerate() {
+        patient.critical = false;
+        patient.stabilized = false;
+        patient.prevented = false;
+        patient.progression = 5.0;
+        patient.countdown = 0;
+        if i == 0 {
+            patient.pending_exams.push(PendingExam {
+                id: exam_id,
+                due_at: 555,
+            });
+        }
+    }
+
+    g.advance(10, true);
+
+    assert_eq!(g.now, 490);
+    assert!(g.patients.iter().all(|p| p.critical));
+    assert!(g.patients.iter().all(|p| p.countdown == 65),
+        "the 5 minutes before becoming critical must not consume the 70-minute countdown");
+
+    g.advance(70, true);
+
+    assert_eq!(g.phase, "fail");
+    assert_eq!(g.now, 555, "both deaths should be resolved at the exact deadline");
+    assert_eq!(g.stats.deaths, 2);
+    assert!(g.patients[0].exams.is_empty(),
+        "the same-minute exam must not settle after the patient dies");
+    assert!(g.patients[0].pending_exams.is_empty());
+}
+
+#[test]
 fn patient_progression_is_applied_before_same_minute_exam_settlement() {
     let mut g = Game {
         phase: "game".into(),
