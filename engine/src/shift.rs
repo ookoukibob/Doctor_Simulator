@@ -437,7 +437,7 @@ impl Game {
         }
     }
 
-    fn process_events(&mut self, rest_from: Option<i32>) {
+    fn process_events(&mut self, rest_from: Option<i32>, from: i32) {
         enum Event {
             Rest,
             Arrival,
@@ -484,7 +484,7 @@ impl Game {
                 && p.countdown > 0
                 && (p.surgery_until == 0 || p.surgery_preparing)
             {
-                let death_at = self.now - (self.now - end) + p.countdown;
+                let death_at = from + p.countdown;
                 if death_at <= end {
                     events.push((death_at, Event::PatientDeadline(i)));
                 }
@@ -494,7 +494,7 @@ impl Game {
             }
         }
         events.sort_by_key(|e| e.0);
-        let mut progressed_to = self.now.min(end);
+        let mut progressed_to = from.min(end);
         // Patient state must be advanced to each event boundary before that event
         // is settled. Otherwise an exam/operation can settle against stale state.
         while !events.is_empty() {
@@ -860,12 +860,7 @@ impl Game {
         if self.check_stress() {
             return;
         }
-        let surgery_states: Vec<_> = self
-            .patients
-            .iter()
-            .map(|p| (p.surgery_until, p.surgery_preparing))
-            .collect();
-        self.process_events(standby.then_some(old));
+        self.process_events(standby.then_some(old), old);
         if self.department != "psychiatry" && self.now < self.end {
             let checkpoint = if self.night() { 1380 } else { 696 };
             if self.pressure_shift()
