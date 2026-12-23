@@ -448,6 +448,7 @@ impl Game {
             PatientDeadline,
             CriticalTransition(usize),
             DoctorWork,
+            Diagnosis(bool),
             End,
         }
         let end = self.now;
@@ -468,6 +469,9 @@ impl Game {
             for at in (from.saturating_add(5)..=end).step_by(5) {
                 events.push((at, Event::DoctorWork));
             }
+        }
+        if let doctor::Activity::Diagnosis { correct } = &activity {
+            events.push((end, Event::Diagnosis(*correct)));
         }
         if self.next_arrival > 0 && self.next_arrival <= end {
             events.push((self.next_arrival, Event::Arrival));
@@ -588,6 +592,10 @@ impl Game {
             }
             match event {
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
+                Event::Diagnosis(correct) => {
+                    self.doctor.elapse(0, doctor::Activity::Diagnosis { correct });
+                    self.check_stress();
+                }
                 Event::Arrival => {
                     if !self.overtime && (!self.exam_overtime || at < self.end) {
                         self.arrival();
@@ -1722,6 +1730,7 @@ mod tests {
     #[test]
     fn night_fatigue_uses_elapsed_work_only_through_event_boundaries() {
         let mut g = Game {
+            phase: "game".into(),
             level: 2,
             now: 1020,
             end: 1920,
