@@ -2021,8 +2021,7 @@ mod tests {
     fn clinical_every_case_can_be_treated_through_the_action_api() {
         for difficulty in ["easy", "normal"] {
             for (case, c) in cases().iter().enumerate() {
-            // Both timelines charge the four minutes before the exam result boundary.
-            assert_eq!(p.countdown, if critical { 50 } else { 0 });
+                let mut g = game();
                 g.difficulty = difficulty.into();
                 g.patients.clear();
                 g.spawn(case);
@@ -2173,6 +2172,7 @@ mod tests {
             assert_eq!(p.status, "active");
             assert_eq!(p.slot, origin);
             assert_eq!(p.admitted, origin.starts_with("wd-"));
+            assert_eq!(p.countdown, if critical { 50 } else { 0 }); // includes four minutes in testing
             assert!(g.notice_log.iter().any(|n| n.kind == "lab"
                 && n.at == 484
                 && n.slot == p.slot
