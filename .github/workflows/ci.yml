@@ -23,6 +23,7 @@ jobs:
       - name: Set up Rust and WebAssembly target
         uses: dtolnay/rust-toolchain@stable
         with:
+          toolchain: 1.100.1
           targets: wasm32-unknown-unknown
       - name: Validate all active specialty data
         run: python3 tools/validate_specialties.py
