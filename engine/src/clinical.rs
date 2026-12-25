@@ -93,7 +93,10 @@ impl Patient {
     }
 
     pub(super) fn can_carry(&self) -> bool {
-        self.data()["reassessment"].is_object()
+        let surgery_in_progress = self.status == "active"
+            && self.surgery_until > 0
+            && !self.surgery_id.is_empty();
+        let reassessment_pending = self.data()["reassessment"].is_object()
             && self.reassessment_result.is_null()
             && !self.carried
             && self.status == "active"
@@ -103,7 +106,8 @@ impl Patient {
             && !self.unstable
             && self.correct == Some(true)
             && !self.treated_wrong_dx
-            && self.report.is_null()
+            && self.report.is_null();
+        surgery_in_progress || reassessment_pending
     }
 
     pub(super) fn reassessment_requirements(&self) -> Vec<&'static str> {
@@ -2084,14 +2088,22 @@ mod tests {
         act(&mut g, "surgery", &["burr_hole_drainage"]);
         g.advance(40, false);
         act(&mut g, "surgery", &["burr_hole_drainage"]);
+        let history_before_handoff = g.patients[0].surgery_history.len();
+        let remaining = g.patients[0].surgery_until - g.now;
+        assert!(remaining > 0);
         g.finish(true);
+        assert_eq!(g.patients[0].surgery_history.len(), history_before_handoff);
+        assert_eq!(g.patients[0].surgery_until, remaining);
+        assert_eq!(g.patients[0].surgery_id, "burr_hole_drainage");
+        g.continue_shift();
+        assert_eq!(g.patients[0].surgery_until, g.now + remaining);
+        g.advance(remaining, false);
         let history = &g.patients[0].surgery_history;
         assert_eq!(history.len(), 2);
         assert_eq!(history[0]["completedAt"], "09:00");
         assert_eq!(history[0]["earlyAtHandoff"], false);
         assert_eq!(history[0]["kind"], "unindicated");
-        assert_eq!(history[1]["completedAt"], "09:15");
-        assert_eq!(history[1]["earlyAtHandoff"], true);
+        assert_eq!(history[1]["earlyAtHandoff"], false);
         assert!(history[1]["summary"].as_str().unwrap().contains("-60"));
     }
 
