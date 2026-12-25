@@ -136,3 +136,80 @@ fn unsupported_and_ward_feedback_persist_with_safe_old_save_default() {
     assert_eq!(feedback(&g)["kind"],"reassessment");
     assert!(feedback(&g)["text"].as_str().unwrap().contains("本病例无需留观"));
 }
+
+// Independent successful actions must not erase warnings about submitted orders.
+#[test]
+fn settled_order_warning_survives_reconfirmed_diagnosis_and_correct_surgery() {
+    let mut g = new_game("gs_appendicitis_01");
+    diagnosis(&mut g);
+    act(&mut g,"drug",&["ceftriaxone","metronidazole","ns_iv","omeprazole"]);
+    act(&mut g,"device",&["surgical_tray","monitor_multi","infusion_pump"]);
+    let f = feedback(&g);
+    let score = g.patients[0].settled_score;
+    let drugs = g.patients[0].settled_drugs.clone();
+    let devices = g.patients[0].settled_devices.clone();
+    assert_eq!(f["kind"],"treatment");
+    diagnosis(&mut g);
+    assert_eq!(feedback(&g),f,"same diagnosis does not change the already settled risky prescription");
+    assert_eq!(g.patients[0].settled_score,score);
+    assert_eq!(g.patients[0].settled_drugs,drugs);
+    assert_eq!(g.patients[0].settled_devices,devices);
+    let surgery = surgery_plan(g.patients[0].data())["correctId"].as_str().unwrap();
+    act(&mut g,"surgery",&[surgery]);
+    assert_eq!(feedback(&g),f);
+    g.advance(180,false);
+    assert!(g.patients[0].surgery_done);
+    assert_eq!(feedback(&g),f,"a correct surgery does not resolve the prescription warning");
+}
+
+#[test]
+fn ward_monitoring_warning_survives_correct_consult_until_monitoring_is_retried() {
+    let mut g = new_game("psy_acute_toxic_delirium_huang");
+    diagnosis(&mut g);
+    act(&mut g,"device",&["monitor_multi"]);
+    let f=feedback(&g);
+    assert_eq!(f["kind"],"ward");
+    let dept = g.patients[0].data()["wardConsultDeptIds"][0].as_str().unwrap();
+    act(&mut g,"consult",&[dept]);
+    assert!(g.patients[0].consulted);
+    assert_eq!(feedback(&g),f,"consult does not complete the initial monitoring");
+    act(&mut g,"device",&["monitor_multi","bp_monitor","pulse_oximeter"]);
+    assert!(feedback(&g).is_null());
+}
+
+#[test]
+fn completed_monitoring_extra_warning_survives_referral_and_reassessment() {
+    let mut g = new_game("exp_psy_acute_hypona_rowing");
+    diagnosis(&mut g);
+    act(&mut g,"device",&["monitor_multi","glucometer","ecg_machine"]);
+    let f=feedback(&g);
+    assert_eq!(f["kind"],"treatment");
+    assert!(f["text"].as_str().unwrap().contains("额外"));
+    assert!(!f["text"].as_str().unwrap().contains("仍需评估转介"), "persist only the lasting warning, not a transient prerequisite");
+    act(&mut g,"care",&["assessment"]);
+    assert_eq!(g.patients[0].outcome,"improved");
+    assert_eq!(g.patients[0].settled_score,45);
+    assert_eq!(feedback(&g),f,"completed referral doesn't undo extra settled monitoring order");
+    if !g.patients[0].slot.starts_with("wd-") { act(&mut g,"admit",&[]); }
+    act(&mut g,"interview",&[]);
+    act(&mut g,"exam",&["cmp","plasma_osmo"]);
+    g.advance(60,false);
+    assert!(g.patients[0].reassessment_requirements().is_empty());
+    let right=g.patients[0].data()["reassessment"]["options"].as_array().unwrap()
+        .iter().find(|r|r["points"]==10).unwrap()["id"].as_str().unwrap();
+    act(&mut g,"reassess",&[right]);
+    assert_eq!(g.patients[0].reassessment_result["points"],10);
+    assert_eq!(feedback(&g),f);
+}
+
+#[test]
+fn incomplete_orders_report_extra_instruments_without_leaking_missing_names() {
+    let mut g=new_game("gs_appendicitis_01");
+    diagnosis(&mut g);
+    act(&mut g,"drug",&["ceftriaxone"]);
+    act(&mut g,"device",&["infusion_pump"]);
+    let f=feedback(&g);
+    let text=f["text"].as_str().unwrap();
+    assert!(text.contains("缺少必需") && text.contains("额外仪器 1 项"),"{text}");
+    assert!(!text.contains("多参数监护仪（心电监护）"));
+}

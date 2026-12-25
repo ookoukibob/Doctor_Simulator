@@ -17,6 +17,14 @@ fn number(value: &V) -> i32 {
 }
 
 impl Patient {
+    // One latest corrective message per visit, but a successful unrelated action
+    // is not evidence that the outstanding correction was resolved.
+    fn clear_feedback(&mut self, kind: ClinicalFeedbackKind) {
+        if self.clinical_feedback.as_ref().is_some_and(|feedback| feedback.kind == kind) {
+            self.clinical_feedback = None;
+        }
+    }
+
     // 专科方案是可选的复核情境。读档后依据现有接诊记录重新判断，无需新存档字段。
     pub(super) fn medication_ready(&self) -> bool {
         self.medication_missing().is_empty()
@@ -295,9 +303,10 @@ impl Game {
                 }
                 p.referral = option["label"].as_str().unwrap_or_default().into();
                 if option["correct"] == true {
-                    p.clinical_feedback = None;
+                    p.clear_feedback(ClinicalFeedbackKind::Referral);
                     // 走非药物路线时只结算本次评估，不把之前的失败医嘱当作有效处方。
                     if p.treatment_tier != "monitoring" {
+                        p.clear_feedback(ClinicalFeedbackKind::Treatment);
                         p.settled_devices.clear();
                     }
                     p.outcome = "improved".into();
@@ -357,7 +366,7 @@ impl Game {
                 if points < 10 {
                     self.corrective(i, ClinicalFeedbackKind::Reassessment, text);
                 } else {
-                    p.clinical_feedback = None;
+                    p.clear_feedback(ClinicalFeedbackKind::Reassessment);
                     self.emit("change", Some(i), text);
                 }
                 5
@@ -387,11 +396,16 @@ impl Game {
                     }
                     None => {}
                 }
-                p.clinical_feedback = None;
+                p.clear_feedback(ClinicalFeedbackKind::Diagnosis);
                 let changed = p.diagnosis != id;
                 p.diagnosis = id.into();
                 // 改诊断后清掉尚未结算的旧医嘱；已结算的治疗不撤回。
                 if changed && p.outcome != "improved" {
+                    // A completed device monitoring order is retained, including
+                    // its extra-order warning. Only an unresolved order is invalidated.
+                    if p.treatment_tier != "monitoring" {
+                        p.clear_feedback(ClinicalFeedbackKind::Treatment);
+                    }
                     p.drugs.clear();
                     p.devices.clear();
                     p.drugs_confirmed = false;
@@ -439,7 +453,7 @@ impl Game {
                 if *target == dept {
                     self.stats.consults += 1;
                     p.consulted = true;
-                    p.clinical_feedback = None;
+                    p.clear_feedback(ClinicalFeedbackKind::Consult);
                     p.stabilized = true;
                     self.emit(
                         "change",
@@ -485,7 +499,7 @@ impl Game {
                 if duration == 0 {
                     return Err("至少选择一项留观处置".into());
                 }
-                p.clinical_feedback = None;
+                p.clear_feedback(ClinicalFeedbackKind::Ward);
                 p.ward_plan_due_at = self.now + duration;
                 p.ward_plan_orders = choices;
                 self.emit(
@@ -522,7 +536,7 @@ impl Game {
                             p.settled_devices = choices;
                             p.settled_score = treatment_score(p).0;
                             if unexpected == 0 {
-                                p.clinical_feedback = None;
+                                p.clear_feedback(ClinicalFeedbackKind::Ward);
                                 self.emit("change", Some(i), "首诊监护已完成，仍需留观治疗。".into());
                             } else {
                                 self.corrective(i, ClinicalFeedbackKind::Ward, format!(
@@ -552,7 +566,7 @@ impl Game {
                                 p.consulted = true;
                                 self.stats.consults += 1;
                             }
-                            p.clinical_feedback = None;
+                            p.clear_feedback(ClinicalFeedbackKind::Consult);
                             self.emit("change", Some(i), "会诊意见已记录；仍需在留观处置中选择实际方案。".into());
                         } else {
                             p.ward_penalize(1);
@@ -598,7 +612,7 @@ impl Game {
                     p.devices_confirmed = true;
                 }
                 p.referral.clear();
-                p.clinical_feedback = None;
+                p.clear_feedback(ClinicalFeedbackKind::Treatment);
                 self.evaluate_orders(i);
                 if kind == "drug" {
                     5
@@ -619,7 +633,7 @@ impl Game {
                     .find(|s| s["id"] == id)
                     .ok_or("术式不可用")?;
                 let duration = number(&s["durationMin"]).max(15);
-                p.clinical_feedback = None;
+                p.clear_feedback(ClinicalFeedbackKind::Surgery);
                 p.surgery_id = id.into();
                 if surgery_plan(c).is_null() {
                     self.doctor.surgery(&mut self.coins, self.now, p);
@@ -843,10 +857,15 @@ impl Game {
             p.settled_score = treatment_score(p).0;
             let base = format!("{}。", device_stage_feedback(c));
             if extra_devices > 0 {
-                self.corrective(i, ClinicalFeedbackKind::Treatment,
-                    format!("{base}{}", order_warnings(0, 0, extra_devices)));
+                // The extra-order warning stays relevant even after the later
+                // referral. Do not persist the transient "still needs referral" text.
+                let warning = order_warnings(0, 0, extra_devices);
+                p.clinical_feedback = Some(ClinicalFeedback {
+                    kind: ClinicalFeedbackKind::Treatment, text: warning.clone(), hint_text: None,
+                });
+                self.emit("change", Some(i), format!("{base}{warning}"));
             } else {
-                p.clinical_feedback = None;
+                p.clear_feedback(ClinicalFeedbackKind::Treatment);
                 self.emit("change", Some(i), base);
             }
             return;
@@ -923,6 +942,7 @@ impl Game {
             corrective = true;
             let decoy = ids(c, "decoyDrugIds").iter().any(|id| p.drugs.contains(id))
                 || ids(c, "decoyDeviceIds").iter().any(|id| p.devices.contains(id));
+            let extra_warning = if decoy { String::new() } else { order_warnings(0, 0, extra_devices) };
             let clue = if decoy {
                 "处方包含不适用或存在风险的药物/仪器，请核对禁忌与适应症。".to_owned()
             } else {
@@ -932,10 +952,10 @@ impl Game {
                     drug_plan.is_some(),
                     &devices,
                     false,
-                )
+                ) + &extra_warning
             };
             let hint_clue = if !decoy {
-                let named = incomplete_order_clue(p, &plans, drug_plan.is_some(), &devices, true);
+                let named = incomplete_order_clue(p, &plans, drug_plan.is_some(), &devices, true) + &extra_warning;
                 (named != clue).then_some(named)
             } else { None };
             let is_partial = !decoy && harmful(p) == 0
@@ -997,7 +1017,8 @@ impl Game {
         if corrective {
             self.emit_clinical_feedback(i, ClinicalFeedbackKind::Treatment, result, hint_result, "change");
         } else {
-            p.clinical_feedback = None;
+            p.clear_feedback(ClinicalFeedbackKind::Treatment);
+            p.clear_feedback(ClinicalFeedbackKind::Referral);
             self.emit("change", Some(i), result);
         }
     }
@@ -1077,7 +1098,7 @@ impl Game {
             text.push_str("；所选留观用药未取得有效分。");
         }
         if complete {
-            self.patients[i].clinical_feedback = None;
+            self.patients[i].clear_feedback(ClinicalFeedbackKind::Ward);
             self.emit("change", Some(i), text);
         } else {
             self.corrective(i, ClinicalFeedbackKind::Ward, text);
@@ -1165,7 +1186,7 @@ impl Game {
             "completedAt":completed,"earlyAtHandoff":early
         }));
         if kind == "success" {
-            p.clinical_feedback = None;
+            p.clear_feedback(ClinicalFeedbackKind::Surgery);
             self.emit("surgery_ok", Some(i), summary);
         } else {
             self.emit_clinical_feedback(i, ClinicalFeedbackKind::Surgery, summary, None, "surgery_warn");

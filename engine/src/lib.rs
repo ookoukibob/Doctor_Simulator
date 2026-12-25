@@ -51,7 +51,7 @@ struct Notice {
 }
 
 // Corrective feedback belongs to this visit, not to a transient notification or bed.
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum ClinicalFeedbackKind {
     Diagnosis,
