@@ -34,6 +34,10 @@ jobs:
           node tests/medication-wasm.cjs
           node tests/timing-wasm.cjs
           node tests/playtest-wasm.cjs
+          node tests/catalog-treatment-feedback.cjs
+          node tests/feedback-coverage-wasm.cjs
+          node tests/ordinary-feedback-matrix.cjs
+          node tests/alternate-feedback-matrix.cjs
           node tests/treatment-routes.cjs --expect-fixed
       - name: Install test dependencies
         working-directory: legacy
@@ -51,6 +55,7 @@ jobs:
         run: |
           NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/medication.cjs
+          NODE_PATH="$PWD/legacy/node_modules" node tests/clinical-feedback.cjs
           NODE_PATH="$PWD/legacy/node_modules" node tests/tutorial.cjs
       - name: Run legacy browser end-to-end tests
         working-directory: legacy

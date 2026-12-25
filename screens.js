@@ -1644,7 +1644,7 @@ function renderShiftReviewScreen(container) {
             ? effectivePatientOrders(p)
             : { drugs: p.drugsUsed || [], devices: p.devicesUsed || [] };
         const outcomeText = (typeof formatTreatmentFeedback === 'function' && formatTreatmentFeedback(p)) || '未结算治疗';
-        const drugsList = finalDrugs.filter(id => id !== 'no_drug').map(id => nameOf(DRUGS, id)).join('、') || (finalDrugs.includes('no_drug') ? '无需用药' : '无');
+        const drugsList = finalDrugs.filter(id => id !== 'no_drug').map(id => nameOf(DRUGS, id)).join('、') || (finalDrugs.includes('no_drug') ? '暂不开药' : '无');
         const devicesList = finalDevices.map(id => nameOf(DEVICES, id)).join('、') || '无';
         const recExamIds = new Set((c.exams || []).map(e => e.id));
         const examPolicy = new Map((p.options.exam || []).map(e => [e.id, e]));

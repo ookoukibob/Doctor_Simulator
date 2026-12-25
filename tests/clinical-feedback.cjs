@@ -57,6 +57,14 @@ async function run(browser,width,height){
         await seed('gs_appendicitis_01');
         await order('drug',[...c.correctDrugIds,'omeprazole']);await order('device',[...c.correctDeviceIds,'infusion_pump']);
         assert.equal((await state()).outcome,'improved');await readCorrection(/风险.*额外/);
+        const warned=await state();
+        await click('#btnDiag');await click('[data-diag-id="'+c.correctDiagnosisId+'"]');await click('#diagConfirm');await settle();
+        const reconfirmed=await state();
+        assert.equal(reconfirmed.settled_score,warned.settled_score);
+        assert.equal(reconfirmed.harmful,warned.harmful);
+        assert.deepEqual(reconfirmed.clinical_feedback,warned.clinical_feedback);
+        await readCorrection(/风险.*额外/);
+        await reload();await readCorrection(/风险.*额外/);
 
         const referral=await seed('ext_general_surgery_perianal_fistula');
         const wrong=referral.carePlan.find(x=>!x.correct),right=referral.carePlan.find(x=>x.correct);
