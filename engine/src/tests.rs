@@ -3097,3 +3097,85 @@ fn old_stuck_overtime_save_can_resume() {
     g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
     assert!(g.now > 1020);
 }
+
+fn male_appendicitis_game() -> Game {
+    let ix = all_cases()
+        .iter()
+        .position(|c| c["id"] == "gs_appendicitis_01")
+        .unwrap();
+    let mut g = Game {
+        phase: "game".into(),
+        department: "general_surgery".into(),
+        difficulty: "hard".into(),
+        now: 480,
+        end: 1020,
+        next_arrival: 1000,
+        ..Game::default()
+    };
+    g.settings["hintsEnabled"] = true.into();
+    g.spawn(ix);
+    assert_eq!(g.patients[0].data()["sex"], "male");
+    g
+}
+
+#[test]
+fn male_appendicitis_recommends_only_cbc_and_abdominal_ultrasound() {
+    let g = male_appendicitis_game();
+    let c = g.patients[0].data();
+    let options = g.options(&g.patients[0]);
+    let exams = options["exam"].as_array().unwrap();
+    let mut recommended: Vec<_> = exams
+        .iter()
+        .filter(|e| e["hint"] == true)
+        .map(|e| e["id"].as_str().unwrap())
+        .collect();
+    recommended.sort_unstable();
+    assert_eq!(recommended, ["cbc", "us_abd"]);
+    assert!(!is_recommended_exam(c, "hcg"));
+    assert!(exams.iter().any(|e| e["id"] == "hcg" && e["hint"] == false));
+}
+
+#[test]
+fn male_appendicitis_recommended_pair_earns_full_exam_score() {
+    let mut g = male_appendicitis_game();
+    g.apply(&care_action("exam", json!(["cbc", "us_abd"]))).unwrap();
+    g.advance(30, false);
+    assert_eq!(g.patients[0].exams.len(), 2);
+    assert_eq!(g.coins, 12);
+
+    g.apply(&care_action("discharge", json!([]))).unwrap();
+    let exams = g.patients[0].report["breakdown"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["key"] == "exams")
+        .unwrap();
+    assert_eq!(exams["score"], 20);
+    assert_eq!(exams["max"], 20);
+    assert_eq!(exams["detail"], "完成 2/2 项推荐检查");
+}
+
+#[test]
+fn male_appendicitis_optional_hcg_reports_no_sample_without_reward() {
+    let mut g = male_appendicitis_game();
+    let expected = "【游戏模拟化验】本病例设定为男性；该项目在本病例中不适用，未采样，无检验结果。";
+    let coins = g.coins;
+    g.apply(&care_action("exam", json!(["hcg"]))).unwrap();
+    g.advance(30, false);
+    let result = g.patients[0]
+        .exams
+        .iter()
+        .find(|row| row["id"] == "hcg")
+        .unwrap();
+    assert_eq!(result["result"], expected);
+    assert_eq!(g.coins, coins, "Unperformed optional HCG must not earn a recommended-exam reward");
+    g.apply(&care_action("discharge", json!([]))).unwrap();
+    let exams = g.patients[0].report["breakdown"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["key"] == "exams")
+        .unwrap();
+    assert_eq!(exams["score"], 0);
+    assert_eq!(exams["detail"], "完成 0/2 项推荐检查");
+}
