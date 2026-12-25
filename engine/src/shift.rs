@@ -547,8 +547,8 @@ impl Game {
             events.push((checkpoint, Event::PressureCheckpoint));
         }
         events.sort_by_key(|e| e.0);
-        let mut schedule = false;
-        for (due, event) in events {
+        while !events.is_empty() {
+            let (due, event) = events.remove(0);
             // Old saves can contain overdue events. Settle them in their original order
             // at the current clock, without rewinding or aging the same minutes twice.
             let at = due.max(self.now);
@@ -567,7 +567,16 @@ impl Game {
                 Event::Arrival => {
                     if !self.overtime && at < self.end {
                         self.arrival();
-                        schedule = !self.exam_overtime;
+                        if !self.exam_overtime {
+                            // Schedule from the actual arrival timestamp, not the end of
+                            // a long action that happened to contain this arrival.
+                            self.schedule_arrival();
+                            if self.next_arrival > 0 && self.next_arrival <= end {
+                                events.push((self.next_arrival, Event::Arrival));
+                                self.next_arrival = 0;
+                                events.sort_by_key(|e| e.0);
+                            }
+                        }
                     }
                 }
                 Event::Surgery(i) => self.settle_surgery(i),
@@ -587,9 +596,6 @@ impl Game {
             }
         }
         self.advance_patients_to(end, work_from);
-        if schedule && self.phase == "game" && self.now < self.end {
-            self.schedule_arrival()
-        }
     }
 
     fn try_followup(&mut self, i: usize) {
@@ -1864,7 +1870,7 @@ mod tests {
         g.now = 805;
         g.advance(15, true);
         assert_eq!(g.patients[0].spawn, 810);
-        assert!((860..=890).contains(&g.next_arrival));
+        assert!((850..=880).contains(&g.next_arrival));
         for _ in 1..cases().len() {
             g.arrival()
         }
@@ -1894,6 +1900,88 @@ mod tests {
         g.advance(40, false);
         assert!(g.patients[1].critical);
         assert!(!g.patients[2].critical);
+    }
+
+    #[test]
+    fn doctor_fatigue_stops_at_the_actual_patient_failure_boundary() {
+        let mut g = day();
+        g.doctor.adjust(88, 0, 0, 0); // stress 98
+        for _ in 0..2 {
+            g.spawn(1);
+            let p = g.patients.last_mut().unwrap();
+            p.critical = true;
+            p.stabilized = false;
+            p.countdown = 5;
+        }
+
+        g.advance(10, false);
+
+        assert_eq!(g.phase, "fail");
+        assert_eq!(g.now, 485, "failure should be resolved at the actual event boundary");
+        assert_eq!(g.stats.deaths, 2);
+        assert_eq!(serde_json::to_value(&g.doctor).unwrap()["stress"], 99, "only five minutes of work elapsed before failure");
+    }
+
+    #[test]
+    fn doctor_exhaustion_precedes_patient_events_at_the_same_minute() {
+        let mut g = day();
+        g.doctor.adjust(89, 0, 0, 0); // stress 99
+        g.spawn(1);
+        g.patients[0].critical = true;
+        g.patients[0].stabilized = false;
+        g.patients[0].countdown = 5;
+
+        g.advance(10, false);
+
+        assert_eq!(g.phase, "fail");
+        assert_eq!(g.now, 485);
+        assert_eq!(serde_json::to_value(&g.doctor).unwrap()["stress"], 100);
+        assert_eq!(g.stats.deaths, 0, "doctor exhaustion wins a same-minute tie");
+        assert_eq!(g.patients[0].countdown, 5);
+    }
+
+
+    #[test]
+    fn doctor_exhaustion_is_timestamped_at_the_five_minute_work_boundary() {
+        let mut g = day();
+        g.doctor.adjust(89, 0, 0, 0); // stress 99
+        g.spawn(1);
+        g.patients[0].critical = true;
+        g.patients[0].stabilized = false;
+        g.patients[0].countdown = 8;
+
+        g.advance(10, false);
+
+        assert_eq!(g.phase, "fail");
+        assert_eq!(g.now, 485, "fatigue should be applied at minute five, not at the requested end");
+        assert_eq!(g.stats.deaths, 0);
+        assert_eq!(g.patients[0].countdown, 8);
+    }
+
+    #[test]
+    fn night_fatigue_uses_elapsed_work_only_through_event_boundaries() {
+        let mut g = Game {
+            phase: "game".into(),
+            level: 2,
+            now: 1020,
+            end: 1920,
+            ..Game::default()
+        };
+        g.doctor.adjust(80, 0, 0, 0); // stress 90
+        for _ in 0..2 {
+            g.spawn(1);
+            let p = g.patients.last_mut().unwrap();
+            p.critical = true;
+            p.stabilized = false;
+            p.countdown = 10;
+        }
+
+        g.advance(20, false);
+
+        assert_eq!(g.phase, "fail");
+        assert_eq!(g.now, 1030);
+        assert_eq!(serde_json::to_value(&g.doctor).unwrap()["stress"], 93, "10 minutes add two work units and one night-fatigue unit");
+        assert_eq!(g.stats.deaths, 2);
     }
 }
 
