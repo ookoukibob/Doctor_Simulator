@@ -636,9 +636,10 @@ impl Game {
                         if self.overtime {
                             self.finish_empty_overtime();
                         }
-                    } else if self.patients[i].surgery_preparing {
+                    } else if self.patients[i].surgery_preparing && self.phase != "handoff" {
                         // A global failure during preparation must not leave a pending
                         // operation attached to a shift that can no longer resume.
+                        // A normal handoff is different: the next shift resumes preparation.
                         self.patients[i].surgery_until = 0;
                         self.patients[i].surgery_preparing = false;
                         self.patients[i].surgery_id.clear();
