@@ -111,20 +111,22 @@ impl Game {
     }
 
     pub(crate) fn start_shift(&mut self) {
-        self.open_shift(None);
+        self.open_shift(Vec::new());
     }
 
     pub(crate) fn continue_shift(&mut self) {
-        // 只有正常交班的「下一班」继承一张留观床。重试和新开局不继承。
+        // Normal handoff carries every eligible reassessment or in-progress surgery.
+        // Retry and a fresh start still call start_shift and carry nothing.
         let handoff = self
             .patients
             .iter()
-            .find(|p| p.data()["department"] == self.department && p.can_carry())
-            .cloned();
+            .filter(|p| p.data()["department"] == self.department && p.can_carry())
+            .cloned()
+            .collect();
         self.open_shift(handoff);
     }
 
-    fn open_shift(&mut self, handoff: Option<Patient>) {
+    fn open_shift(&mut self, handoff: Vec<Patient>) {
         self.phase = "game".into();
         (self.now, self.end) = if self.night() {
             (1020, 1920)
@@ -176,12 +178,19 @@ impl Game {
                 self.spawn(index);
             }
         }
-        if let Some(mut p) = handoff {
-            // 首诊和监护已结算，保留回报与访谈，不再占用新班危重名额。
-            p.carried = true;
-            p.prior_success = true;
-            p.critical = false;
-            p.countdown = 0;
+        for mut p in handoff {
+            let surgery_handoff = p.surgery_until > 0 && !p.surgery_id.is_empty();
+            if !surgery_handoff {
+                // 首诊和监护已结算，保留回报与访谈，不再占用新班危重名额。
+                p.carried = true;
+                p.prior_success = true;
+                p.critical = false;
+                p.countdown = 0;
+            } else {
+                // finish() stores the remaining duration, not the previous shift's
+                // absolute timestamp. Rebase it onto this shift's clinical clock.
+                p.surgery_until = self.now.saturating_add(p.surgery_until);
+            }
             p.spawn = self.now;
             p.exam_followthrough = false;
             p.exam_returning = false;
@@ -189,7 +198,11 @@ impl Game {
             self.emit(
                 "change",
                 Some(self.patients.len() - 1),
-                "上班留观交接 · 继续复评".into(),
+                if surgery_handoff {
+                    "上班手术交接 · 继续术中流程".into()
+                } else {
+                    "上班留观交接 · 继续复评".into()
+                },
             );
         }
         for _ in self.patients.len()..count {
@@ -1124,6 +1137,8 @@ impl Game {
             let capped = self.now >= self.end + 60;
             let no_operable = !self.patients.iter().any(|p| {
                 p.status == "active" && (p.surgery_until == 0 || p.surgery_preparing)
+            }) && !self.patients.iter().any(|p| {
+                p.status == "active" && p.surgery_until > 0 && !p.surgery_preparing
             });
             if capped || no_operable {
                 if capped
@@ -1307,14 +1322,11 @@ impl Game {
         }
         for i in 0..self.patients.len() {
             self.patients[i].pending_exams.clear();
-            if self.patients[i].surgery_preparing {
-                // The operation has not started yet; handoff must not record
-                // an unfinished preparation as a completed operation.
-                self.patients[i].surgery_until = 0;
-                self.patients[i].surgery_preparing = false;
-                self.patients[i].surgery_id.clear();
-            } else if self.patients[i].surgery_until > 0 {
-                self.settle_surgery(i)
+            if self.patients[i].surgery_until > 0 {
+                // Preserve preparation and operating states across handoff. Store
+                // a duration here; open_shift rebases it onto the next shift clock.
+                self.patients[i].surgery_until =
+                    self.patients[i].surgery_until.saturating_sub(self.now).max(1);
             }
         }
         self.early = early;
