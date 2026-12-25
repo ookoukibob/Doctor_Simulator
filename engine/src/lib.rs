@@ -50,6 +50,29 @@ struct Notice {
     text: String,
 }
 
+// Corrective feedback belongs to this visit, not to a transient notification or bed.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum ClinicalFeedbackKind {
+    Diagnosis,
+    Treatment,
+    Referral,
+    Reassessment,
+    Ward,
+    Consult,
+    Surgery,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct ClinicalFeedback {
+    kind: ClinicalFeedbackKind,
+    // The base wording never contains answer names. The richer variant is optional
+    // and may only be shown when the player currently enables hints.
+    text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    hint_text: Option<String>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 struct Patient {
     case: usize,
@@ -98,6 +121,8 @@ struct Patient {
     exam_followthrough: bool,
     diagnosis: String,
     correct: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    clinical_feedback: Option<ClinicalFeedback>,
     drugs: Vec<String>,
     devices: Vec<String>,
     #[serde(default)]

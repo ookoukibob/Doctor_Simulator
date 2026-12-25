@@ -1782,11 +1782,10 @@ window.matchMedia('(max-width: 1023px)').addEventListener('change', () => {
 // On narrow screens the open chart hides the notification strip. Keep the latest
 // corrective message readable until the relevant order is corrected.
 function clinicalCorrection(p) {
-    if (p.diagnosisCorrect !== false && !['partial','worsened'].includes(p.outcome)) return '';
-    const entry = snapshot.notice_log.findLast(n => n.kind === 'change' && String(n.patient) === p.uid &&
-        (p.diagnosisCorrect === false ? n.text.startsWith('诊断存疑') :
-            /处方包含|药物方向可行|尚未覆盖核心|核心病因不符|转介方向不符/.test(n.text)));
-    return entry ? '<div class="clinical-correction" role="status">' + escapeHtml(entry.text) + '</div>' : '';
+    const entry = p.clinical_feedback;
+    if (!entry?.text) return '';
+    const text = gameState.settings.hintsEnabled && entry.hint_text ? entry.hint_text : entry.text;
+    return '<div class="clinical-correction" role="status">' + escapeHtml(text) + '</div>';
 }
 
 function renderGameHUD() {

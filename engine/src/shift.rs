@@ -697,6 +697,7 @@ impl Game {
             .map(str::to_owned)
             .unwrap_or_else(|| format!("F{}", p.severity));
         p.status = if slot.is_some() { "active" } else { "waiting" }.into();
+        p.clinical_feedback = None;
         p.slot = slot.unwrap_or_default();
         p.followup_done = true;
         p.followup = 0;
