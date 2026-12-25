@@ -482,6 +482,9 @@ impl Game {
             Handoff,
             Rest,
             DoctorWork,
+            PatientDeadline,
+            CriticalTransition(usize),
+            End,
             Arrival,
             Surgery(usize),
             WardPlan(usize),
@@ -530,6 +533,17 @@ impl Game {
             if p.surgery_until > 0 && p.surgery_until <= end {
                 events.push((p.surgery_until, Event::Surgery(i)));
             }
+            if p.critical
+                && !p.stabilized
+                && p.countdown > 0
+                && matches!(p.status.as_str(), "active" | "examining")
+                && (p.surgery_until == 0 || p.surgery_preparing)
+            {
+                let death_at = p.spawn.max(start) + p.countdown;
+                if death_at <= end {
+                    events.push((death_at, Event::PatientDeadline));
+                }
+            }
             if p.status == "discharged" && !p.followup_done && p.followup > 0 && p.followup <= end {
                 events.push((p.followup, Event::Followup(i)));
             }
@@ -551,6 +565,7 @@ impl Game {
         {
             events.push((checkpoint, Event::PressureCheckpoint));
         }
+        events.push((end, Event::End));
         events.sort_by_key(|e| e.0);
         let mut patient_progressed_to = start;
         let mut doctor_progressed_to = start;
@@ -590,11 +605,43 @@ impl Game {
                 continue;
             }
             if at > patient_progressed_to {
+                if let Some((transition_at, i)) =
+                    self.next_critical_transition(patient_progressed_to, at - patient_progressed_to)
+                {
+                    if transition_at < at {
+                        events.push((at, event));
+                        events.push((transition_at, Event::CriticalTransition(i)));
+                        events.sort_by_key(|e| e.0);
+                        continue;
+                    }
+                }
+                let countdown_active_before: Vec<_> = self.patients.iter().map(|p| {
+                    p.critical
+                        && !p.stabilized
+                        && p.countdown > 0
+                        && matches!(p.status.as_str(), "active" | "examining")
+                        && (p.surgery_until == 0 || p.surgery_preparing)
+                }).collect();
                 self.advance_patients_to(patient_progressed_to, at);
                 if self.phase != "game" {
                     return;
                 }
                 patient_progressed_to = at;
+                for (i, p) in self.patients.iter().enumerate() {
+                    if !countdown_active_before.get(i).copied().unwrap_or(false)
+                        && p.critical
+                        && !p.stabilized
+                        && p.countdown > 0
+                        && matches!(p.status.as_str(), "active" | "examining")
+                        && (p.surgery_until == 0 || p.surgery_preparing)
+                    {
+                        let death_at = at + p.countdown;
+                        if death_at <= end {
+                            events.push((death_at, Event::PatientDeadline));
+                        }
+                    }
+                }
+                events.sort_by_key(|e| e.0);
             } else {
                 self.now = at;
             }
@@ -606,10 +653,25 @@ impl Game {
                     }
                 }
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
-                Event::DoctorWork => unreachable!("work-only event is handled before patient progression"),
+                Event::DoctorWork | Event::PatientDeadline | Event::CriticalTransition(_) | Event::End => {}
                 Event::Arrival => {
                     if !self.overtime && at < self.end {
                         self.arrival();
+                        let i = self.patients.len().saturating_sub(1);
+                        if let Some(p) = self.patients.get(i) {
+                            if p.critical
+                                && !p.stabilized
+                                && p.countdown > 0
+                                && matches!(p.status.as_str(), "active" | "examining")
+                                && (p.surgery_until == 0 || p.surgery_preparing)
+                            {
+                                let death_at = p.spawn.max(at) + p.countdown;
+                                if death_at <= end {
+                                    events.push((death_at, Event::PatientDeadline));
+                                    events.sort_by_key(|e| e.0);
+                                }
+                            }
+                        }
                         if !self.exam_overtime {
                             // Schedule from the actual arrival timestamp, not the end of
                             // a long action that happened to contain this arrival.
@@ -622,13 +684,56 @@ impl Game {
                         }
                     }
                 }
-                Event::Surgery(i) => self.settle_surgery(i),
+                Event::Surgery(i) => {
+                    self.settle_surgery(i);
+                    if let Some(p) = self.patients.get(i) {
+                        if p.critical
+                            && !p.stabilized
+                            && p.countdown > 0
+                            && matches!(p.status.as_str(), "active" | "examining")
+                        {
+                            let death_at = at + p.countdown;
+                            if death_at <= end {
+                                events.push((death_at, Event::PatientDeadline));
+                                events.sort_by_key(|e| e.0);
+                            }
+                        }
+                    }
+                },
                 Event::WardPlan(i) => self.settle_ward_plan(i),
                 Event::Exams(i) => self.settle_exams(i, due),
-                Event::Followup(i) => self.try_followup(i),
+                Event::Followup(i) => {
+                    let before = self.patients.len();
+                    self.try_followup(i);
+                    if self.patients.len() > before {
+                        let new_i = self.patients.len() - 1;
+                        let p = &self.patients[new_i];
+                        if p.critical && !p.stabilized && p.countdown > 0
+                            && matches!(p.status.as_str(), "active" | "examining")
+                            && (p.surgery_until == 0 || p.surgery_preparing)
+                        {
+                            let death_at = at + p.countdown;
+                            if death_at <= end {
+                                events.push((death_at, Event::PatientDeadline));
+                                events.sort_by_key(|e| e.0);
+                            }
+                        }
+                    }
+                },
                 Event::Monitor(i) if !self.exam_overtime => {
                     self.tick_discharged(i, at - start);
                     self.try_followup(i);
+                    if let Some(p) = self.patients.get(i) {
+                        if p.critical && !p.stabilized && p.countdown > 0
+                            && matches!(p.status.as_str(), "active" | "examining")
+                        {
+                            let death_at = at + p.countdown;
+                            if death_at <= end {
+                                events.push((death_at, Event::PatientDeadline));
+                                events.sort_by_key(|e| e.0);
+                            }
+                        }
+                    }
                 }
                 Event::Monitor(_) => {}
                 Event::PressureCheckpoint => {
@@ -641,6 +746,42 @@ impl Game {
         if self.phase == "game" && end > patient_progressed_to {
             self.advance_patients_to(patient_progressed_to, end);
         }
+    }
+
+    fn next_critical_transition(&self, from: i32, delta: i32) -> Option<(i32, usize)> {
+        if delta < 0 || !self.critical_slot_free() {
+            return None;
+        }
+        let rate = match self.difficulty.as_str() {
+            "easy" => 0.5,
+            "hard" => 1.5,
+            "hell" => 2.0,
+            _ => 1.0,
+        };
+        self.patients.iter().enumerate().filter_map(|(i, p)| {
+            if p.critical
+                || p.stabilized
+                || p.prevented
+                || p.data()["canBecomeCritical"] != true
+                || !matches!(p.status.as_str(), "active" | "examining")
+                || (p.surgery_until > 0 && !p.surgery_preparing)
+            {
+                return None;
+            }
+            let available = delta.min((from + delta - p.spawn).max(0));
+            if available <= 0 {
+                return None;
+            }
+            let penalty = if p.outcome == "worsened" { 1.6 } else { 1.0 };
+            let diagnosis_factor = if p.correct == Some(false) { 1.25 } else { 1.0 };
+            let per_minute = rate * penalty * diagnosis_factor;
+            let offset = if p.progression <= 0.0 {
+                1
+            } else {
+                (p.progression / per_minute).ceil() as i32
+            };
+            (offset <= available).then_some((from + offset, i))
+        }).min_by_key(|(at, i)| (*at, *i))
     }
 
     fn try_followup(&mut self, i: usize) {
