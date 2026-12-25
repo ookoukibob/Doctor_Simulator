@@ -624,11 +624,11 @@ fn hard_and_hell_support_new_shifts_timing_and_save_reload() {
             assert_eq!(g.patients.iter().filter(|p| p.critical).count(), cap);
             // A new deterioration cycle is measured in baseline units, not scaled a second time.
             g.patients[0].deterioration = 1.;
-            g.advance(5, false);
-            assert_eq!(g.patients[0].deterioration, 35.);
-            g.advance(5, false);
+            g.advance(5, false); // 10 actual minutes: reset at minute one, then consume nine.
             let rate = if difficulty == "hard" { 1.5 } else { 2. };
-            assert_eq!(g.patients[0].deterioration, 35. - 10. * rate);
+            assert_eq!(g.patients[0].deterioration, 35. - 9. * rate);
+            g.advance(5, false); // Hell crosses a second threshold at minute 19.
+            assert_eq!(g.patients[0].deterioration, if difficulty == "hard" { 6.5 } else { 33. });
         }
     }
 }
