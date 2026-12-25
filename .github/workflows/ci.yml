@@ -33,6 +33,7 @@ jobs:
           node tests/cardiology-smoke.cjs
           node tests/medication-wasm.cjs
           node tests/timing-wasm.cjs
+          node tests/playtest-wasm.cjs
           node tests/treatment-routes.cjs --expect-fixed
       - name: Install test dependencies
         working-directory: legacy
