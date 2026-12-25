@@ -265,6 +265,10 @@ function getPatientWorkflowGuidance(p, navigation = p && medicationNavigation(p)
 
     const surgeryPlan = p.options.surgery ? surgeryPresentation(p) : { hasSurgicalIndication: false };
     const treatDone = p.options.wardPlan ? p.options.wardPlan.complete : p.outcome === 'improved';
+    // The status shortcut explains where ward medication lives, while the
+    // workflow should still lead to initial monitoring before ward orders.
+    const treatActionId = navigation.actionId === 'btnWardPlan' && !p.stabilized && p.options.treatment.canOrderDevice
+        ? 'btnDevice' : navigation.actionId || null;
     const steps = [
         { key: 'physical', label: '查体', actionId: 'btnPhysicalExam', done: Boolean(p.hasSeenPhysicalExam) },
         {
@@ -274,7 +278,7 @@ function getPatientWorkflowGuidance(p, navigation = p && medicationNavigation(p)
             done: examDone
         },
         { key: 'diag', label: '诊断', actionId: 'btnDiag', done: diagDone },
-        { key: 'treat', label: '治疗', actionId: navigation.actionId || null, done: treatDone }
+        { key: 'treat', label: '治疗', actionId: treatActionId, done: treatDone }
     ];
 
     // Cross-department consult: show after cross-dept diagnosis (no spoilers), or upfront when hints are ON.

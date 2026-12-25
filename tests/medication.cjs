@@ -123,10 +123,18 @@ async function run(browser, width, height) {
 
         let c = await seed('ext_oncology_lung_adeno');
         assert(await page.locator('#btnDrug').isDisabled());
-        await status(/无普通用药.*评估转介/);
-        await navigate({label:/评估转介/, cancel:'#careCancel'});
+        // Specialty referral requires a confirmed diagnosis, but do not change
+        // the manual referral button or the diagnosis candidates.
+        await navigate({label:/诊断/, cancel:'#diagClose'});
+        assert(await page.locator('#btnCareJump').isEnabled());
+        const wrongSpecialty = await page.evaluate(() => snapshot.options[0].diagnosis.find(d =>
+            d.id !== snapshot.cases[snapshot.patients[0].case].correctDiagnosisId).id);
+        await diagnose(wrongSpecialty, false);
+        await navigate({label:/诊断/, cancel:'#diagClose'});
         await diagnose(c.correctDiagnosisId);
         assert.equal((await state()).treatment.drugBlockReason,'no_route');
+        await status(/无普通用药.*评估转介/);
+        await navigate({label:/评估转介/, cancel:'#careCancel'});
         await click('#medicationNextAction');
         assert.equal(await page.locator('#careForm :checked').count(), 0);
         await click(`#careForm input[value="${c.carePlan.find(x=>x.correct).id}"]`);
@@ -136,12 +144,17 @@ async function run(browser, width, height) {
 
         assert.equal(await next.count(), 0);
 
+        c = await seed('exp_psy_tic_quiet_reading');
+        assert(await page.locator('#btnDrug').isDisabled());
+        await navigate({label:/评估转介/, cancel:'#careCancel'});
+
         c = await seed('card_flutter_cti_01');
         assert(await page.locator('#btnDrug').isDisabled());
         await navigate({label:/仪器/, cancel:'#devClose'});
-        await diagnose(c.correctDiagnosisId);
-        await devices(c);
+        await devices(c); // Devices remain available even before diagnosis.
         assert.equal((await state()).patient.treatment_tier, 'monitoring');
+        await navigate({label:/诊断/, cancel:'#diagClose'});
+        await diagnose(c.correctDiagnosisId);
         await navigate({label:/评估转介/, cancel:'#careCancel'});
 
         c = await seed('exp_psy_adhd_lost_handoffs');
@@ -221,7 +234,17 @@ async function run(browser, width, height) {
         assert.equal((await state()).treatment.drugBlockReason,'ward_plan');
         await status(/留观处置.*开立/);
         await navigate({label:/留观处置/, cancel:'#wardPlanCancel'});
+        const treatmentPill = page.locator('.workflow-pill').filter({hasText:'治疗'});
+        assert.equal(await treatmentPill.getAttribute('data-focus-action'), 'btnDevice',
+            'ward workflow should point to initial monitoring before ward orders');
+        const beforePill = await unchanged();
+        await click('.workflow-pill[data-focus-action="btnDevice"]');
+        await settle();
+        assert.equal(await page.locator('.modal-panel').count(), 0);
+        assert.deepEqual(await unchanged(), beforePill);
         await devices(c);
+        assert.equal(await treatmentPill.getAttribute('data-focus-action'), 'btnWardPlan',
+            'ward workflow should point to ward orders after initial monitoring');
         await click('#medicationNextAction');
         for (const choice of c.wardPlan.options.filter(x => x.points === 10 || x.group === 'care' && x.points > 0)) {
             await click(`[data-ward-choice="${choice.id}"]`);
@@ -233,6 +256,22 @@ async function run(browser, width, height) {
         assert.equal(started.patient.ward_order_penalty,0);
         await status(/留观处置执行中/);
         assert.equal(await next.count(), 0);
+
+        // An older first-visit save can say improved without ever completing
+        // the independent ward treatment. Use the engine's wardPlan.complete.
+        const legacyWard = {outcome:'improved', diagnosis:c.correctDiagnosisId, correct:true,
+            stabilized:true, ward_plan_result:null, treated_wrong_dx:false};
+        await seed('psy_acute_toxic_delirium_huang', true, legacyWard);
+        assert.equal((await state()).patient.outcome, 'improved');
+        assert.equal((await state()).treatment.drugBlockReason, 'ward_plan');
+        await navigate({label:/留观处置/, cancel:'#wardPlanCancel'});
+        assert.equal(await treatmentPill.getAttribute('data-focus-action'), 'btnWardPlan');
+        await seed('psy_acute_toxic_delirium_huang', true, {...legacyWard,
+            ward_plan_result:{medication:10, care:10, labels:[], choices:[]}});
+        assert.equal((await state()).treatment.drugBlockReason, 'completed');
+        await status(/治疗已完成/);
+        assert.equal(await next.count(), 0);
+        assert.equal(await treatmentPill.getAttribute('data-focus-action'), null);
 
         await seed('card_hfpef_02', false, {surgery_until:9999});
         await status(/手术/);

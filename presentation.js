@@ -374,7 +374,8 @@ function medicationNavigation(p) {
     if (p.status !== 'active' || reason === 'inactive') return {text:'患者当前不在接诊中，暂不能开药。'};
     if (p.inSurgery || reason === 'surgery') return {text:'手术进行中，暂不能开药。'};
     if (ward?.until || reason === 'ward_in_progress') return {text:'留观处置执行中，暂不能更改医嘱。'};
-    if (ward?.complete || p.outcome === 'improved' || reason === 'completed') return {text:'治疗已完成，无需重复开药。'};
+    // A legacy first-visit outcome is not proof that the independent ward plan is complete.
+    if (ward ? ward.complete : p.outcome === 'improved' || reason === 'completed') return {text:'治疗已完成，无需重复开药。'};
 
     if (ward || reason === 'ward_plan') {
         return {text:'本病例的药物请在「留观处置」中开立。', actionId:'btnWardPlan', label:'打开留观处置'};
@@ -391,7 +392,15 @@ function medicationNavigation(p) {
         if (policy.canOrderDevice && !(p.treatmentTier === 'monitoring' && care)) {
             return {text:'本病例无普通用药方案，可在「仪器」中处置。', actionId:'btnDevice', label:'打开仪器'};
         }
-        if (care) return {text:'本病例无普通用药方案，可继续「评估转介」。', actionId:'btnCareJump', label:'打开评估转介'};
+        if (care) {
+            // All current non-psychiatry catalogs are specialty catalogs; their care
+            // submissions require a confirmed diagnosis. Psychiatry does not impose it.
+            if (p.caseData.department !== 'psychiatry' && p.diagnosisCorrect !== true) {
+                const text = '本病例无普通用药方案，请先确认诊断，再评估转介。';
+                return p.carried ? {text} : {text, actionId:'btnDiag', label:'打开诊断'};
+            }
+            return {text:'本病例无普通用药方案，可继续「评估转介」。', actionId:'btnCareJump', label:'打开评估转介'};
+        }
         return {text:'本病例未设置普通用药方案。'};
     }
     const missing = policy.missing || [];
