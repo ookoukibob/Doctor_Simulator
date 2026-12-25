@@ -20,8 +20,8 @@
     },
     {
       "id": "defib",
-      "displayName": "体外除颤仪（除颤仪）",
-      "purpose": "心室颤动等电除颤与抢救",
+      "displayName": "体外除颤/复律仪（除颤仪）",
+      "purpose": "游戏按病例区分除颤和同步复律场景，不代表两种模式可以互换。",
       "category": "急救",
       "pinyinInitials": "ccwy",
       "timeCost": 15,
@@ -56,9 +56,9 @@
     },
     {
       "id": "suction",
-      "displayName": "负压吸引器（吸痰器）",
-      "purpose": "清除气道分泌物",
-      "category": "呼吸",
+      "displayName": "负压吸引装置（吸痰/胃肠减压）",
+      "purpose": "游戏内抽象表示病例所需的气道吸引或胃肠减压设备，不代表实际操作方式相同。",
+      "category": "操作",
       "pinyinInitials": "fyxyq",
       "timeCost": 10,
       "harmful": false
@@ -155,8 +155,8 @@
     },
     {
       "id": "surgical_tray",
-      "displayName": "急诊清创缝合包",
-      "purpose": "清创、简单缝合",
+      "displayName": "外科操作器械包（手术准备/清创缝合及引流）",
+      "purpose": "游戏内抽象表示手术准备、清创缝合或切开引流的器械准备；不代表已实施操作或手术。",
       "category": "操作",
       "pinyinInitials": "qcfh",
       "timeCost": 20,
@@ -202,7 +202,7 @@
       "id": "bp_monitor",
       "displayName": "电子血压计",
       "purpose": "测量血压",
-      "category": "检查",
+      "category": "监护",
       "pinyinInitials": "xyji",
       "timeCost": 5,
       "harmful": false
@@ -211,7 +211,7 @@
       "id": "pulse_oximeter",
       "displayName": "指脉氧仪（血氧仪）",
       "purpose": "无创血氧饱和度",
-      "category": "检查",
+      "category": "监护",
       "pinyinInitials": "xyy",
       "timeCost": 5,
       "harmful": false
@@ -236,8 +236,8 @@
     },
     {
       "id": "isolation_kit",
-      "displayName": "保护性隔离用物",
-      "purpose": "粒缺患者保护性隔离【审】",
+      "displayName": "隔离防护用物（保护性隔离/感染隔离）",
+      "purpose": "游戏内抽象表示病例的保护性隔离或感染隔离用物，不将两类隔离视为相同的实际流程。",
       "category": "操作",
       "pinyinInitials": "bhxgl",
       "timeCost": 10,

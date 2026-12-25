@@ -841,13 +841,13 @@ impl Game {
             p.settled_devices = std::mem::take(&mut p.devices);
             p.devices_confirmed = false;
             p.settled_score = treatment_score(p).0;
-            let base = "已完成监护稳定，仍需评估转介。";
+            let base = format!("{}。", device_stage_feedback(c));
             if extra_devices > 0 {
                 self.corrective(i, ClinicalFeedbackKind::Treatment,
                     format!("{base}{}", order_warnings(0, 0, extra_devices)));
             } else {
                 p.clinical_feedback = None;
-                self.emit("change", Some(i), base.into());
+                self.emit("change", Some(i), base);
             }
             return;
         }
@@ -910,16 +910,7 @@ impl Game {
             let (tx_pts, _) = treatment_score(p);
             p.settled_score = tx_pts;
             reward = Some(extra_drugs + extra_devices);
-            let base = if wrong_dx {
-                format!("对症改善（非病因治疗：诊断未确认/有误，治疗分折减 15，计 {tx_pts}/45）")
-            } else if plan.penalty > 0 {
-                format!(
-                    "病因治疗好转（次选方案 {tx_pts}/45，较一线 -{}）",
-                    plan.penalty
-                )
-            } else {
-                format!("病因治疗好转（{tx_pts}/45）")
-            };
+            let base = completed_treatment_feedback(p, plan.penalty, tx_pts);
             // Keep existing outcome and score; risk and unnecessary choices are
             // important even when the required combination was present.
             let risky_devices = ids(c, "decoyDeviceIds");
@@ -1284,6 +1275,52 @@ fn harmful(p: &Patient) -> i32 {
         + p.devices.iter().filter(|d| devices.contains(d)).count()) as i32
 }
 
+// Keep the existing treatment tiers and scores; this classifies display text only.
+fn device_stage_feedback(c: &V) -> &'static str {
+    let required = ids(c, "correctDeviceIds");
+    let (mut monitor, mut other) = (false, false);
+    for id in required {
+        if devices().iter().any(|d| d["id"] == id && d["category"] == "监护") {
+            monitor = true;
+        } else {
+            other = true;
+        }
+    }
+    match (monitor, other) {
+        (true, false) => "已完成监护稳定，仍需评估转介",
+        (true, true) => "已完成监护与其他仪器处置，仍需评估转介",
+        _ => "已完成辅助仪器处置（检查/支持/操作等），仍需评估转介",
+    }
+}
+
+fn no_drug_feedback(c: &V) -> bool {
+    c["correctDrugIds"].as_array().is_some_and(|ids| ids.len() == 1 && ids[0] == "no_drug")
+}
+
+fn device_only_feedback(c: &V) -> bool {
+    !regimens::has_medication_route(c)
+        && !ids(c, "correctDeviceIds").is_empty()
+        && !c["carePlan"].as_array().is_some_and(|plans| !plans.is_empty())
+        && !c["wardPlan"].is_object()
+}
+
+fn completed_treatment_feedback(p: &Patient, penalty: i32, tx_pts: i32) -> String {
+    let dx_note = if p.treated_wrong_dx { "；诊断未确认/有误，治疗分折减 15" } else { "" };
+    if no_drug_feedback(p.data()) {
+        format!("暂不开药方案已选（游戏计分 {tx_pts}/45{dx_note}），仍按本关流程完善检查与专科评估")
+    } else if p.data()["treatmentFeedbackKind"] == "support" {
+        format!("支持处置完成（游戏阶段，非病因治疗，计 {tx_pts}/45{dx_note}），仍按本关交接要求处理")
+    } else if device_only_feedback(p.data()) {
+        format!("仪器处置完成（游戏阶段，计 {tx_pts}/45{dx_note}）")
+    } else if p.treated_wrong_dx {
+        format!("对症改善（非病因治疗：诊断未确认/有误，治疗分折减 15，计 {tx_pts}/45）")
+    } else if penalty > 0 {
+        format!("病因治疗好转（次选方案 {tx_pts}/45，较一线 -{penalty}）")
+    } else {
+        format!("病因治疗好转（{tx_pts}/45）")
+    }
+}
+
 fn treatment_score(p: &Patient) -> (i32, &'static str) {
     if p.data()["wardPlan"].is_object() {
         let monitor = if p.ward_monitor_ready() { 25 } else { 0 };
@@ -1295,7 +1332,7 @@ fn treatment_score(p: &Patient) -> (i32, &'static str) {
         );
     }
     if p.outcome == "partial" && p.treatment_tier == "monitoring" {
-        return (25, "已完成监护稳定，仍需评估转介");
+        return (25, device_stage_feedback(p.data()));
     }
     if p.outcome == "improved" {
         let tier_penalty = if p.treatment_tier == "secondary" {
@@ -1311,7 +1348,31 @@ fn treatment_score(p: &Patient) -> (i32, &'static str) {
         } else {
             20
         };
-        let label = if p.treated_wrong_dx {
+        let label = if no_drug_feedback(p.data()) {
+            if p.treated_wrong_dx {
+                "暂不开药方案 · 诊断未确认/有误（基础分折减 -15）；后续检查与评估仍按本关流程"
+            } else if deduction > 0 {
+                "暂不开药方案 · 含多余/不适用医嘱；后续检查与专科评估仍按本关流程"
+            } else {
+                "暂不开药方案 · 后续检查与专科评估仍按本关流程"
+            }
+        } else if p.data()["treatmentFeedbackKind"] == "support" {
+            if p.treated_wrong_dx {
+                "支持处置 · 非病因治疗（诊断未确认/有误，基础分折减 -15）"
+            } else if deduction > 0 {
+                "支持处置 · 游戏阶段方案已完成（非病因治疗；含多余/不适用医嘱）"
+            } else {
+                "支持处置 · 游戏阶段方案已完成（非病因治疗）"
+            }
+        } else if device_only_feedback(p.data()) {
+            if p.treated_wrong_dx {
+                "仪器处置 · 游戏阶段方案已完成（诊断未确认/有误，基础分折减 -15）"
+            } else if deduction > 0 {
+                "仪器处置 · 游戏阶段方案已完成（含多余/不适用医嘱）"
+            } else {
+                "仪器处置 · 游戏阶段方案已完成"
+            }
+        } else if p.treated_wrong_dx {
             "对症改善（非病因治疗：诊断未确认/有误，基础分折减 -15，不计入病因治疗正确）"
         } else {
             match (tier_penalty > 0, deduction > 0, helpful_bonus > 0) {
@@ -2248,3 +2309,6 @@ mod treatment_feedback_tests;
 
 #[cfg(test)]
 mod feedback_state_tests;
+
+#[cfg(test)]
+mod catalog_feedback_tests;

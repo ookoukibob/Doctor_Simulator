@@ -452,13 +452,24 @@ function formatTreatmentFeedback(p) {
         ? `已完成评估转介：${p.referral}`
         : `已选转介：${p.referral}。尚未完成评估，可重新选择。`;
     if (p.outcome === 'improved') {
-        const { drugs, devices } = effectivePatientOrders(p);
-        const noDrugCase = drugs.every(id => id === 'no_drug')
-            && devices.length === 0
-            && (p.caseData?.correctDrugIds || []).includes('no_drug');
-        if (noDrugCase) return '已完成（无需药物治疗）';
+        const authored = p.caseData?.correctDrugIds || [];
+        const noDrugCase = authored.length === 1 && authored[0] === 'no_drug';
         const txPts = p.lastCompletenessReport?.breakdown?.[0]?.score ?? p.settledScore;
         const scoreTag = txPts > 0 ? ` ${txPts}/45` : '';
+        const dxNote = p.treatedWrongDx ? '；诊断未确认/有误，治疗分折减 15' : '';
+        if (noDrugCase) {
+            return `暂不开药方案已选（游戏计分${scoreTag}${dxNote}），仍按本关流程完善检查与专科评估`;
+        }
+        if (p.caseData?.treatmentFeedbackKind === 'support') {
+            return `支持处置完成（游戏阶段，非病因治疗${scoreTag}${dxNote}），仍按本关交接要求处理`;
+        }
+        const c = p.caseData || {};
+        const hasDrugRoute = p.options?.treatment?.hasDrugRoute ?? [
+            c.correctDrugIds, c.effectiveDrugIds, c.secondaryDrugIds, c.effectiveRegimens
+        ].some(ids => ids?.length);
+        if (!hasDrugRoute && c.correctDeviceIds?.length && !c.carePlan?.length && !c.wardPlan) {
+            return `仪器处置完成（游戏阶段${scoreTag}${dxNote}）`;
+        }
         if (p.treatedWrongDx) {
             return `对症改善（非病因治疗：诊断未确认/有误，折减 -15，不计入病因治疗${scoreTag}）`;
         }
@@ -468,7 +479,16 @@ function formatTreatmentFeedback(p) {
         return `病因治疗好转（一线/等效方案${scoreTag}）`;
     }
     if (p.options.wardPlan && p.outcome === 'partial' && p.stabilized) return '首诊监护已完成，仍需完成留观治疗';
-    if (p.outcome === 'partial' && p.treatmentTier === 'monitoring') return '已完成监护稳定，仍需评估转介（25/45）';
+    if (p.outcome === 'partial' && p.treatmentTier === 'monitoring') {
+        const required = p.caseData?.correctDeviceIds || [];
+        const classifications = required.map(id => DEVICES.find(d => d.id === id)?.category);
+        const monitor = classifications.includes('监护');
+        const other = classifications.some(category => category !== '监护');
+        const stage = monitor
+            ? (other ? '已完成监护与其他仪器处置' : '已完成监护稳定')
+            : '已完成辅助仪器处置（检查/支持/操作等）';
+        return `${stage}，仍需评估转介（25/45）`;
+    }
     if (p.outcome === 'partial') return '治疗不完整：已包含部分有效药物/仪器，但未构成完整方案';
     if (p.outcome === 'worsened') return '治疗后病情加重';
     return '';
