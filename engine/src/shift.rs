@@ -911,10 +911,9 @@ impl Game {
         if self.overtime {
             self.assign_waiting();
             let capped = self.now >= self.end + 60;
-            let no_operable = !self
-                .patients
-                .iter()
-                .any(|p| p.status == "active" && p.surgery_until == 0);
+            let no_operable = !self.patients.iter().any(|p| {
+                p.status == "active" && (p.surgery_until == 0 || p.surgery_preparing)
+            });
             if capped || no_operable {
                 if capped
                     && !self.overtime_settled
@@ -1097,7 +1096,13 @@ impl Game {
         }
         for i in 0..self.patients.len() {
             self.patients[i].pending_exams.clear();
-            if self.patients[i].surgery_until > 0 {
+            if self.patients[i].surgery_preparing {
+                // The operation has not started yet; handoff must not record
+                // an unfinished preparation as a completed operation.
+                self.patients[i].surgery_until = 0;
+                self.patients[i].surgery_preparing = false;
+                self.patients[i].surgery_id.clear();
+            } else if self.patients[i].surgery_until > 0 {
                 self.settle_surgery(i)
             }
         }
