@@ -1995,7 +1995,7 @@ function renderGameHUD() {
       }).join('') || '<li class="exam-queue-empty">暂无检查中的患者</li>'}</ul>
       ${referring.length ? `<h3 id="referralQueueHeading">转介中 <small>${referring.length} 人</small></h3>
       <ul class="examining-patient-list" id="referringPatientList" tabindex="0" aria-labelledby="referralQueueHeading">
-        ${referring.map(patient => `<li data-referring-patient="${escapeHtml(patient.uid)}"><span>${escapeHtml(patient.name)}</span><span>预计 ${formatTime(patient.pending_referral.due_at)} 返回</span></li>`).join('')}
+        ${referring.map(patient => `<li data-referring-patient="${escapeHtml(patient.uid)}"><span>${escapeHtml(patient.name)}</span><span>预计 ${formatTime(patient.pending_referral.due_at)} 完成</span></li>`).join('')}
       </ul>` : ''}
     </section>
     ${compact ? '</div>' : ''}

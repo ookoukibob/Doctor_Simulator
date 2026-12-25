@@ -798,9 +798,15 @@ impl Game {
                 }
                 if p.status == "waiting" {
                     p.wait += 1;
+                    // A referral return is still the patient's current course of care;
+                    // waiting for the original bed must not pause its clinical clock.
+                    if !p.referral_returning {
+                        continue;
+                    }
+                } else if !matches!(p.status.as_str(), "active" | "examining" | "referring") {
                     continue;
                 }
-                if !matches!(p.status.as_str(), "active" | "examining" | "referring") || p.surgery_until != 0 {
+                if p.surgery_until != 0 {
                     continue;
                 }
                 let was_critical = p.critical;

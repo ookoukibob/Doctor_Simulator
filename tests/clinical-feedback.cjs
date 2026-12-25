@@ -76,8 +76,9 @@ async function run(browser,width,height){
             await click('#careConfirm');await settle();
             const away=await state();assert.equal(away.status,'referring');
             assert.equal(away.slot,'');assert.equal(before,await page.evaluate(()=>snapshot.now));
+            assert(away.clinical_feedback == null, 'accepted referral replaces earlier referral correction');
             const row=page.locator('[data-referring-patient="0"]');
-            assert(await row.isVisible());assert.match(await row.innerText(),/预计.*返回/);
+            assert(await row.isVisible());assert.match(await row.innerText(),/预计.*完成/);
             const due=away.pending_referral.due_at;
             await page.reload();await click('#btnContinue');await page.waitForSelector('[data-referring-patient]');
             assert.equal((await state()).pending_referral.due_at,due);

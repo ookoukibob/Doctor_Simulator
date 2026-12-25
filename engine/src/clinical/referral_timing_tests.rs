@@ -61,7 +61,20 @@ fn wrong_referral_waits_and_can_be_retried_after_return() {
         g.patients[0].clinical_feedback.as_ref().unwrap().kind,
         ClinicalFeedbackKind::Referral
     );
+    let previous = serde_json::to_value(&g.patients[0].clinical_feedback).unwrap();
+    assert!(order(&mut g, "invented").is_err());
+    assert_eq!(
+        serde_json::to_value(&g.patients[0].clinical_feedback).unwrap(),
+        previous
+    );
     order(&mut g, "assessment").unwrap();
+    assert!(
+        g.patients[0].clinical_feedback.is_none(),
+        "accepted retry supersedes old referral warning"
+    );
+    assert_eq!(g.stats.correct_treatments, 0);
+    let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+    assert!(g.patients[0].clinical_feedback.is_none());
     g.advance(10, true);
     assert_eq!(g.stats.correct_treatments, 1);
     assert_eq!(g.stats.wrong_treatments, 1);
@@ -185,4 +198,94 @@ fn outpatient_referral_waits_for_original_type_despite_empty_general_wards() {
     g.patients[1].slot.clear();
     g.assign_waiting();
     assert_eq!(g.patients[0].slot, "op-01");
+}
+
+fn full_ward_referral(assessment: &str) -> Game {
+    let mut g = game();
+    let seed = g.patients[0].clone();
+    g.patients[0].critical = true;
+    g.patients[0].stabilized = false;
+    g.patients[0].countdown = 20;
+    order(&mut g, assessment).unwrap();
+    for bed in 1..=6 {
+        let mut p = seed.clone();
+        p.slot = format!("wd-{bed:02}");
+        g.patients.push(p);
+    }
+    g.advance(10, true);
+    assert_eq!(g.now, 490);
+    assert_eq!(g.patients[0].status, "waiting");
+    assert!(g.patients[0].referral_returning);
+    g
+}
+
+#[test]
+fn wrong_referral_cannot_freeze_critical_countdown_while_waiting_for_bed() {
+    let mut g = full_ward_referral("choice_a");
+    assert_eq!(g.stats.wrong_treatments, 1);
+    assert_eq!(g.patients[0].countdown, 10);
+    let deterioration = g.patients[0].deterioration;
+    g.advance(5, true);
+    assert_eq!(g.patients[0].countdown, 5);
+    assert_eq!(g.patients[0].deterioration, deterioration - 5.);
+    assert_eq!(g.patients[0].wait, 5);
+    g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+    assert_eq!(g.stats.deaths, 1);
+    assert_eq!(g.stats.wrong_treatments, 1);
+    assert_eq!(g.stats.correct_treatments, 0);
+    assert_eq!(g.patients[0].status, "deceased");
+    assert!(!g.patients[0].referral_returning);
+    assert!(g.patients[0].pending_referral.is_none());
+    assert!(g
+        .notice_log
+        .iter()
+        .any(|n| n.text.contains("不幸去世") && n.at == 500));
+    g.patients[1].status = "discharged".into();
+    g.patients[1].slot.clear();
+    g.assign_waiting();
+    assert!(g.patients[0].slot.is_empty());
+    assert_eq!(g.free_slot(true, false).as_deref(), Some("wd-01"));
+}
+
+#[test]
+fn stabilized_referral_survives_wait_for_bed_without_duplicate_reward() {
+    let mut g = full_ward_referral("assessment");
+    assert!(g.patients[0].stabilized);
+    assert_eq!(g.patients[0].countdown, 0);
+    let coins = g.coins;
+    g.apply(&json!({"kind":"standby","minutes":30})).unwrap();
+    assert_eq!(g.stats.deaths, 0);
+    assert_eq!(g.stats.correct_treatments, 1);
+    assert_eq!(g.coins, coins);
+    assert_eq!(g.patients[0].status, "waiting");
+    g.patients[1].status = "discharged".into();
+    g.patients[1].slot.clear();
+    g.assign_waiting();
+    assert_eq!(g.patients[0].slot, "wd-01");
+    assert_eq!(g.patients[0].status, "active");
+    assert_eq!(g.stats.correct_treatments, 1);
+    assert_eq!(g.coins, coins);
+}
+
+#[test]
+fn ordinary_and_exam_return_waiting_keep_their_previous_progression_rule() {
+    for exam_returning in [false, true] {
+        let mut g = full_ward_referral("choice_a");
+        let p = &mut g.patients[0];
+        p.referral_returning = false;
+        p.exam_returning = exam_returning;
+        p.exam_from_ward = true;
+        // Waiting ordinary/returning examinations retain their old countdown behavior.
+        // Fill OP as well; an ordinary waiting psychiatry patient otherwise gets OP.
+        let seed = g.patients[1].clone();
+        for bed in 1..=g.outpatient_capacity() {
+            let mut p = seed.clone();
+            p.slot = format!("op-{bed:02}");
+            g.patients.push(p);
+        }
+        g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+        assert_eq!(g.patients[0].status, "waiting");
+        assert_eq!(g.patients[0].countdown, 10);
+        assert_eq!(g.stats.deaths, 0);
+    }
 }

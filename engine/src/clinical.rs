@@ -310,6 +310,7 @@ impl Game {
                 }
                 let id = option["id"].as_str().unwrap().to_owned();
                 let due_at = self.now + self.minutes(10);
+                self.patients[i].clear_feedback(ClinicalFeedbackKind::Referral);
                 self.patients[i].pending_referral = Some(PendingReferral { id, due_at });
                 self.leave_for_service(i, "referring");
                 self.emit("referral", Some(i), "已开具转介，患者离床前往评估".into());

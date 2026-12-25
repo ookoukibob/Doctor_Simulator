@@ -189,6 +189,7 @@ fn completed_monitoring_extra_warning_survives_referral_and_reassessment() {
     assert!(f["text"].as_str().unwrap().contains("额外"));
     assert!(!f["text"].as_str().unwrap().contains("仍需评估转介"), "persist only the lasting warning, not a transient prerequisite");
     act(&mut g,"care",&["assessment"]);
+    assert_eq!(feedback(&g),f,"pending referral doesn't undo unrelated monitoring warning");
     g.advance(10, true);
     assert_eq!(g.patients[0].outcome,"improved");
     assert_eq!(g.patients[0].settled_score,45);
