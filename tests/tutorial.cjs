@@ -79,10 +79,15 @@ async function tutorial(browser, width, height, dept, fixture) {
         await click('[data-diag-id].hint-highlight');
         await click('#diagConfirm');
         await step('core_treatment');
+        let referralWaitSeen = false;
         for (let i = 0; i < 12 && await page.locator('[data-step="core_treatment"]').count(); i++) {
             const selector = await page.evaluate(() => tutorialStep().selector);
             assert(selector, 'treatment route');
             if (await page.locator('#btnTutorialWait').count()) {
+                if (await page.evaluate(() => gameState.patients[tutorialState.patientId]?.status === 'referring')) {
+                    await page.getByText(/正在转介评估/).waitFor({state:'visible'});
+                    referralWaitSeen = true;
+                }
                 await click('#btnTutorialWait');
                 await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
                 continue;
@@ -104,6 +109,7 @@ async function tutorial(browser, width, height, dept, fixture) {
             }
             await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
         }
+        if (fixture === 'ext_general_surgery_perianal_fistula') assert(referralWaitSeen, 'referral tutorial must guide the player through waiting for the return');
         await step('surgery_exit');
         const balance = await page.evaluate(() => snapshot.coins);
         assert(balance >= 60);
@@ -203,7 +209,7 @@ async function feedback(browser) {
     const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
     try {
         await feedback(browser);
-        const results = await Promise.allSettled([[1366,768,'general_surgery'],[390,844,'psychiatry'],
+        const results = await Promise.allSettled([[1366,768,'general_surgery','ext_general_surgery_perianal_fistula'],[390,844,'psychiatry'],
             [320,568,'cardiology'],[844,390,'psychiatry'],
             [320,568,'cardiology','ext_cardiology_chestwall_pain'],
             [390,844,'psychiatry','psy_acute_toxic_delirium_huang']].map(args => tutorial(browser,...args)));
