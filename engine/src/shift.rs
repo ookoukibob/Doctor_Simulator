@@ -569,6 +569,7 @@ impl Game {
         events.sort_by_key(|e| e.0);
         let mut patient_progressed_to = start;
         let mut doctor_progressed_to = start;
+        let mut event_cursor = start;
         let mut work_elapsed = 0;
         let mut applied_work_units = 0;
         let mut applied_night_units = 0;
@@ -577,7 +578,19 @@ impl Game {
             let (due, event) = events.remove(0);
             // Old saves can contain overdue events. Settle them in their original order
             // at the current clock, without rewinding or aging the same minutes twice.
-            let at = due.max(self.now);
+            let at = due.max(event_cursor);
+            if at > patient_progressed_to {
+                if let Some((transition_at, i)) =
+                    self.next_critical_transition(patient_progressed_to, at - patient_progressed_to)
+                {
+                    if transition_at < at {
+                        events.push((at, event));
+                        events.push((transition_at, Event::CriticalTransition(i)));
+                        events.sort_by_key(|e| e.0);
+                        continue;
+                    }
+                }
+            }
             if work && at > doctor_progressed_to {
                 self.now = at;
                 work_elapsed += at - doctor_progressed_to;
@@ -594,27 +607,21 @@ impl Game {
                     }
                 }
                 doctor_progressed_to = at;
+                event_cursor = at;
                 if self.check_stress() {
                     break;
                 }
             }
             // Fatigue-only boundaries do not split patient progression. A doctor
             // who becomes exhausted here fails before patients settle this interval.
+            if !work || at <= doctor_progressed_to {
+                event_cursor = at;
+            }
             if matches!(&event, Event::DoctorWork) {
                 self.now = at;
                 continue;
             }
             if at > patient_progressed_to {
-                if let Some((transition_at, i)) =
-                    self.next_critical_transition(patient_progressed_to, at - patient_progressed_to)
-                {
-                    if transition_at < at {
-                        events.push((at, event));
-                        events.push((transition_at, Event::CriticalTransition(i)));
-                        events.sort_by_key(|e| e.0);
-                        continue;
-                    }
-                }
                 let countdown_active_before: Vec<_> = self.patients.iter().map(|p| {
                     p.critical
                         && !p.stabilized
