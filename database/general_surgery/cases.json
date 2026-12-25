@@ -44,12 +44,6 @@
         "displayName": "腹部超声检查（腹部 US）",
         "timeCost": 20,
         "result": "【游戏模拟检查】阑尾增粗"
-      },
-      {
-        "id": "hcg",
-        "displayName": "人绒毛膜促性腺激素（HCG）",
-        "timeCost": 10,
-        "result": "【游戏模拟化验】本病例设定为男性；该项目在本病例中不适用，未采样，无检验结果。"
       }
     ],
     "diagnosisOptions": [

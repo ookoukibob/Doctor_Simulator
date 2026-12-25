@@ -711,7 +711,7 @@ impl Game {
         Ok(())
     }
 
-    pub(crate) fn settle_exams(&mut self, i: usize) {
+    pub(crate) fn settle_exams(&mut self, i: usize, due_at: i32) {
         let p = &mut self.patients[i];
         if !matches!(p.status.as_str(), "active" | "waiting" | "examining") {
             p.pending_exams.clear();
@@ -720,7 +720,7 @@ impl Game {
         }
         let mut due = Vec::new();
         p.pending_exams.retain(|exam| {
-            if exam.due_at <= self.now {
+            if exam.due_at <= due_at {
                 due.push(exam.clone());
                 false
             } else {
@@ -791,7 +791,6 @@ impl Game {
     }
 
     fn evaluate_orders(&mut self, i: usize) {
-        let countdown = self.death_limit();
         let p = &mut self.patients[i];
         let c = p.data();
         let plans = regimens::scored_plans(p);
@@ -802,11 +801,11 @@ impl Game {
             return;
         }
         let extra_devices = p.devices.iter().filter(|d| !devices.contains(d)).count() as i32;
-        let complete = plans
+        let drug_plan = plans
             .iter()
             .filter(|plan| plan.drugs.iter().all(|id| p.drugs.contains(id)))
-            .min_by_key(|plan| (plan.penalty, std::cmp::Reverse(plan.drugs.len())))
-            .filter(|_| devices.iter().all(|id| p.devices.contains(id)));
+            .min_by_key(|plan| (plan.penalty, std::cmp::Reverse(plan.drugs.len())));
+        let complete = drug_plan.filter(|_| devices.iter().all(|id| p.devices.contains(id)));
         // In care-only cases, devices stabilize the patient but cannot replace the care plan.
         if !devices.is_empty()
             && !regimens::has_medication_route(c)
@@ -900,15 +899,16 @@ impl Game {
         } else {
             let decoy = ids(c, "decoyDrugIds").iter().any(|id| p.drugs.contains(id))
                 || ids(c, "decoyDeviceIds").iter().any(|id| p.devices.contains(id));
-            let monitored = devices.iter().all(|id| p.devices.contains(id));
             let clue = if decoy {
-                "处方包含不适用或存在风险的药物/仪器，请核对禁忌与适应症。"
-            } else if !monitored && plans.iter().any(|plan| plan.drugs.iter().any(|id| p.drugs.contains(id))) {
-                "药物方向可行，但缺少必需的床旁监护/支持仪器。"
-            } else if monitored && !devices.is_empty() {
-                "监护已到位，但尚未覆盖核心对因药物，请结合诊断重新配伍。"
+                "处方包含不适用或存在风险的药物/仪器，请核对禁忌与适应症。".to_owned()
             } else {
-                "所选方案与当前核心病因不符，建议重新核对诊断与检查线索。"
+                incomplete_order_clue(
+                    p,
+                    &plans,
+                    drug_plan.is_some(),
+                    &devices,
+                    self.settings["hintsEnabled"] == true,
+                )
             };
             let is_partial = !decoy && harmful(p) == 0
                 && (!p.drugs.is_empty() || !p.devices.is_empty())
@@ -927,12 +927,8 @@ impl Game {
                     && !p.first_wrong_tx_forgiven;
                 p.treatment_tier.clear();
                 p.complexity = (p.complexity - if forgive { 4 } else { 12 }).max(-100);
-                if p.critical {
-                    let cd = if p.countdown > 0 {
-                        p.countdown
-                    } else {
-                        countdown
-                    };
+                if p.critical && p.countdown > 0 {
+                    let cd = p.countdown;
                     p.countdown = cd.min((cd - if forgive { 5 } else { 20 }).max(5));
                 }
                 if forgive {
@@ -1050,7 +1046,7 @@ impl Game {
     }
 
     pub(crate) fn settle_surgery(&mut self, i: usize) {
-        let countdown = self.death_limit();
+        let windows = self.critical_windows();
         let p = &mut self.patients[i];
         if p.surgery_until == 0 {
             return;
@@ -1097,17 +1093,19 @@ impl Game {
             p.wrong_surgeries += 1;
             p.complexity = (p.complexity - 16).max(-100);
             p.severity = tier(p.complexity).max(p.severity + 1).min(5);
+            if p.critical {
+                // Only a previously stabilized patient with a stopped clock starts
+                // a new period. A wrong surgery must never lengthen a live countdown.
+                let cd = if p.stabilized && p.countdown == 0 {
+                    windows.for_case(p.data())
+                } else {
+                    p.countdown
+                };
+                p.countdown = cd.min(cd.saturating_sub(15).max(15));
+            }
             p.stabilized = false;
             p.unstable = true;
             p.face = format!("F{}", p.severity);
-            if p.critical {
-                let cd = if p.countdown > 0 {
-                    p.countdown
-                } else {
-                    countdown
-                };
-                p.countdown = (cd - 15).max(15);
-            }
             if plan.is_null() {
                 (
                     "unindicated",
@@ -1137,6 +1135,84 @@ impl Game {
             summary,
         );
         self.refresh_rating();
+    }
+}
+
+// Describe each incomplete side independently, without changing which combinations
+// qualify as effective or which incomplete submissions incur a penalty.
+fn incomplete_order_clue(
+    p: &Patient,
+    plans: &[regimens::ScoredPlan],
+    drugs_covered: bool,
+    required_devices: &[String],
+    show_hint: bool,
+) -> String {
+    let mut issues = Vec::new();
+    if !drugs_covered && regimens::has_medication_route(p.data()) {
+        // Only a regimen containing every selected drug can be safely described as
+        // needing additions. Never union alternative plans or imply a mixed plan is valid.
+        let compatible = plans
+            .iter()
+            .filter(|plan| p.drugs.iter().all(|id| plan.drugs.contains(id)))
+            .min_by_key(|plan| (plan.penalty, plan.drugs.len()));
+        let mut issue = if compatible.is_some() {
+            "药物方案不完整（核心对因药物或配套用药仍有缺项）".to_owned()
+        } else {
+            "药物方案与有效组合不符（核心对因药物或配套用药），请结合诊断与检查线索重新配伍".to_owned()
+        };
+        if show_hint && p.correct == Some(true) {
+            if let Some(plan) = compatible {
+                let catalog = if p.data()["department"] == "psychiatry" {
+                    drugs()
+                } else {
+                    prescribing_catalog(p.data()["department"].as_str().unwrap())
+                };
+                let missing = plan.drugs.iter().filter(|id| !p.drugs.contains(id));
+                let names: Vec<_> = missing
+                    .filter_map(|id| catalog.iter().find(|d| d["id"] == *id))
+                    .filter_map(|d| d["displayName"].as_str())
+                    .collect();
+                if !names.is_empty() {
+                    issue.push_str(&format!("（当前可补齐的游戏方案缺项：{}）", names.join("、")));
+                }
+            }
+        }
+        issues.push(issue);
+    }
+
+    // Use the catalog's classification: a support/operation item (e.g. a
+    // procedural kit) is not automatically a bedside monitor.
+    let missing: Vec<_> = required_devices
+        .iter()
+        .filter(|id| !p.devices.contains(id))
+        .filter_map(|id| devices().iter().find(|d| d["id"] == *id))
+        .collect();
+    for (monitor, label) in [
+        (true, "缺少必需的监护类仪器"),
+        (false, "缺少必需的其他仪器（支持/操作等）"),
+    ] {
+        let group: Vec<_> = missing
+            .iter()
+            .filter(|d| (d["category"] == "监护") == monitor)
+            .collect();
+        if !group.is_empty() {
+            let mut issue = label.to_owned();
+            if show_hint {
+                let names: Vec<_> = group
+                    .iter()
+                    .filter_map(|d| d["displayName"].as_str())
+                    .collect();
+                if !names.is_empty() {
+                    issue.push_str(&format!("（{}）", names.join("、")));
+                }
+            }
+            issues.push(issue);
+        }
+    }
+    if issues.is_empty() {
+        "所选方案与当前核心病因不符，建议重新核对诊断与检查线索。".into()
+    } else {
+        format!("{}。", issues.join("；"))
     }
 }
 
@@ -2037,6 +2113,7 @@ mod tests {
         g.patients[0].face = "F6".into();
         g.patients[0].needs_admission = true;
         g.patients[0].critical = true;
+        g.patients[0].countdown = 70; // A live normal critical period, not an expired one.
         act(&mut g, "physical", &[]);
         act(&mut g, "exam", &["ecg"]);
         g.advance(30, true);
@@ -2070,7 +2147,7 @@ mod tests {
             assert_eq!(p.status, "active");
             assert_eq!(p.slot, origin);
             assert_eq!(p.admitted, origin.starts_with("wd-"));
-            assert_eq!(p.countdown, if critical { 54 } else { 0 });
+            assert_eq!(p.countdown, if critical { 50 } else { 0 }); // includes four minutes in testing
             assert!(g.notice_log.iter().any(|n| n.kind == "lab"
                 && n.at == 484
                 && n.slot == p.slot
@@ -2104,3 +2181,6 @@ mod tests {
         assert!(g.patients[0].admitted);
     }
 }
+
+#[cfg(test)]
+mod treatment_feedback_tests;

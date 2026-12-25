@@ -526,6 +526,21 @@ body[data-scene] .menu-screen :is(.difficulty-btn,.dept-cell,.shift-route button
     overflow-wrap: anywhere;
 }
 
+.game-shell #medicationNextAction {
+    margin: 0;
+    padding: 2px 5px;
+    min-height: 24px;
+    border: 0;
+    border-radius: 3px;
+    background: #e2f2ef;
+    color: #124448;
+    font: inherit;
+    font-weight: bold;
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
 /* The same seven rows stay in place when an action becomes unavailable. */
 .game-shell .main-hud #patientActionButtons {
     grid-template-columns: repeat(2, minmax(0, 1fr));
