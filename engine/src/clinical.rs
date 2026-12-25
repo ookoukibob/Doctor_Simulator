@@ -711,7 +711,7 @@ impl Game {
         Ok(())
     }
 
-    pub(crate) fn settle_exams(&mut self, i: usize) {
+    pub(crate) fn settle_exams(&mut self, i: usize, due_at: i32) {
         let p = &mut self.patients[i];
         if !matches!(p.status.as_str(), "active" | "waiting" | "examining") {
             p.pending_exams.clear();
@@ -720,7 +720,7 @@ impl Game {
         }
         let mut due = Vec::new();
         p.pending_exams.retain(|exam| {
-            if exam.due_at <= self.now {
+            if exam.due_at <= due_at {
                 due.push(exam.clone());
                 false
             } else {
