@@ -265,7 +265,9 @@ async function run(browser, width, height) {
         assert.equal((await state()).patient.outcome, 'improved');
         assert.equal((await state()).treatment.drugBlockReason, 'ward_plan');
         await navigate({label:/留观处置/, cancel:'#wardPlanCancel'});
-        assert.equal(await treatmentPill.getAttribute('data-focus-action'), 'btnWardPlan');
+        assert(await page.evaluate(() => snapshot.options[0].wardPlan.missing.includes('完成首诊监护')));
+        assert.equal(await treatmentPill.getAttribute('data-focus-action'), 'btnDevice',
+            'legacy stabilized flag must not bypass missing ward monitoring');
         await seed('psy_acute_toxic_delirium_huang', true, {...legacyWard,
             ward_plan_result:{medication:10, care:10, labels:[], choices:[]}});
         assert.equal((await state()).treatment.drugBlockReason, 'completed');

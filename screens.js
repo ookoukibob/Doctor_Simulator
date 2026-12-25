@@ -267,7 +267,7 @@ function getPatientWorkflowGuidance(p, navigation = p && medicationNavigation(p)
     const treatDone = p.options.wardPlan ? p.options.wardPlan.complete : p.outcome === 'improved';
     // The status shortcut explains where ward medication lives, while the
     // workflow should still lead to initial monitoring before ward orders.
-    const treatActionId = navigation.actionId === 'btnWardPlan' && !p.stabilized && p.options.treatment.canOrderDevice
+    const treatActionId = navigation.actionId === 'btnWardPlan' && p.options.wardPlan?.missing.includes('完成首诊监护') && p.options.treatment.canOrderDevice
         ? 'btnDevice' : navigation.actionId || null;
     const steps = [
         { key: 'physical', label: '查体', actionId: 'btnPhysicalExam', done: Boolean(p.hasSeenPhysicalExam) },
