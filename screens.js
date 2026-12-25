@@ -1925,10 +1925,9 @@ function renderGameHUD() {
     <button class="btn-ghost" id="btnFullChart">${t('hud.fullChart')}</button>
     <button class="btn-ghost${pendingClassFor('btnTransfer')}" id="btnTransfer" ${lockAttr}>${pointerTagFor('btnTransfer')}收治入院/转床</button>
     ${p.options.care ? `<button class="btn-secondary" id="btnCareJump" aria-haspopup="dialog"
-        ${p.outcome === 'improved' && !p.options.careFallback ? 'disabled title="本次处置已完成"' : lockAttr}>评估转介 ›</button>
-    ${p.options.wardPlan
-        ? `<button class="btn-secondary" id="btnWardPlan" aria-haspopup="dialog" ${lockAttr}>留观处置${p.options.wardPlan.complete ? '（已完成）' : ' ›'}</button>`
-        : `<button class="btn-secondary" id="btnReassessment" aria-haspopup="dialog" ${lockAttr}>留观复评${p.reassessment_result ? '（已完成）' : ' ›'}</button>`}` : ''}
+        ${p.outcome === 'improved' && !p.options.careFallback ? 'disabled title="本次处置已完成"' : lockAttr}>评估转介 ›</button>` : ''}
+    ${p.options.wardPlan ? `<button class="btn-secondary" id="btnWardPlan" aria-haspopup="dialog" ${lockAttr}>留观处置${p.options.wardPlan.complete ? '（已完成）' : ' ›'}</button>` : ''}
+    ${p.options.reassessment ? `<button class="btn-secondary" id="btnReassessment" aria-haspopup="dialog" ${lockAttr}>留观复评${p.reassessment_result ? '（已完成）' : ' ›'}</button>` : ''}
     ${exitActionBtn}
   </div>
   </div>

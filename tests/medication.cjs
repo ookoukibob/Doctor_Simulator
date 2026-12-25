@@ -100,7 +100,7 @@ async function run(browser, width, height) {
                     stabilized:false, needs_admission:ward, admitted:ward, countdown:0,
                     progression:0, deterioration:90, severity:1, variant:0, outcome:'',
                     diagnosis:'', correct:null, physical:false, interviewed:false,
-                    exams:ward ? c.exams.filter(e => c.wardPlan.requiredExamIds.includes(e.id)) : [],
+                    exams:ward ? c.exams.filter(e => (c.wardPlan?.requiredExamIds || c.reassessment?.requiredExamIds || []).includes(e.id)) : [],
                     drugs:[], devices:[], drugs_confirmed:false, devices_confirmed:false,
                     settled_drugs:[], settled_devices:[], ward_plan_due_at:0, ward_order_penalty:0, ...extra}];
                 localStorage.setItem(key, JSON.stringify(template));
@@ -121,7 +121,59 @@ async function run(browser, width, height) {
             await settle();
         };
 
-        let c = await seed('ext_oncology_lung_adeno');
+        const inspectObservation = async (button, panel, cancel, text, confirm, ready) => {
+            const before = await unchanged();
+            assert(await page.locator(button).isEnabled());
+            await click(button);
+            await settle();
+            assert(await page.locator(panel).isVisible());
+            assert.match(await page.locator(panel).innerText(), text);
+            assert.equal(await page.locator(confirm).count(), ready ? 1 : 0);
+            assert.deepEqual(await unchanged(), before, 'opening observation must not dispatch any clinical action');
+            await click(cancel);
+            await settle();
+            assert.deepEqual(await unchanged(), before, 'cancelling observation must not change the save');
+        };
+
+        // The ordinary-surgery fistula has a real referral, but no observation plan.
+        let c = await seed('ext_general_surgery_perianal_fistula');
+        assert(await page.locator('#btnCareJump').isEnabled());
+        assert.equal(await page.locator('#btnReassessment, #btnWardPlan').count(), 0,
+            'a referral-only surgical case must not show an inoperative observation button');
+        await diagnose(c.correctDiagnosisId);
+        assert.equal(await page.locator('#btnReassessment, #btnWardPlan').count(), 0,
+            'diagnosis must not create unavailable observation options');
+        await inspectObservation('#btnCareJump', '.care-referral-panel', '#careCancel', /评估转介/, '#careConfirm', true);
+
+        // The psychiatry fallback is still an intentional, selectable engine option.
+        await seed('psy_anxiety_01');
+        assert.equal(await page.evaluate(() => snapshot.options[0].reassessment.fallback), true);
+        assert.equal(await page.locator('#btnWardPlan').count(), 0);
+        await inspectObservation('#btnReassessment', '.reassessment-panel', '#reassessCancel', /安排留观复评/, '#reassessConfirm', true);
+
+        // Authored reassessment remains accessible while waiting for prerequisites.
+        c = await seed('psy_delirium_01');
+        assert.equal(await page.locator('#btnWardPlan').count(), 0);
+        await inspectObservation('#btnReassessment', '.reassessment-panel', '#reassessCancel', /待完成.*确认首诊诊断/, '#reassessConfirm', false);
+        await diagnose(c.correctDiagnosisId);
+        await inspectObservation('#btnReassessment', '.reassessment-panel', '#reassessCancel', /待完成.*完成首诊治疗/, '#reassessConfirm', true);
+
+        // Fulfilled prerequisites allow an explicit submission, and the result can be reopened.
+        c = await seed('psy_delirium_01', true, {outcome:'improved', stabilized:true,
+            diagnosis:c.correctDiagnosisId, correct:true, interviewed:true});
+        assert.deepEqual(await page.evaluate(() => snapshot.options[0].reassessment.missing), []);
+        await inspectObservation('#btnReassessment', '.reassessment-panel', '#reassessCancel', /留观时/, '#reassessConfirm', true);
+        await click('#btnReassessment');
+        assert.equal(await page.locator('#reassessForm :checked').count(), 0);
+        assert(await page.locator('#reassessConfirm').isDisabled());
+        await click(`#reassessForm input[value="${c.reassessment.options.find(x=>x.points===10).id}"]`);
+        await click('#reassessConfirm');
+        await settle();
+        assert.equal((await state()).patient.reassessment_result.points, 10);
+        assert.match(await page.locator('#btnReassessment').innerText(), /已完成/);
+        await inspectObservation('#btnReassessment', '.reassessment-panel', '#reassessCancel', /交班加分 10 \/ 10/, '#reassessConfirm', false);
+
+        c = await seed('ext_oncology_lung_adeno');
         assert(await page.locator('#btnDrug').isDisabled());
         // Specialty referral requires a confirmed diagnosis, but do not change
         // the manual referral button or the diagnosis candidates.
@@ -229,6 +281,8 @@ async function run(browser, width, height) {
         assert.equal((await state()).patient.settled_score,45);
 
         c = await seed('psy_acute_toxic_delirium_huang', true);
+        assert.equal(await page.locator('#btnReassessment').count(), 0);
+        await inspectObservation('#btnWardPlan', '.ward-plan-panel', '#wardPlanCancel', /待完成.*确认首诊诊断/, '#wardPlanConfirm', false);
         await diagnose(c.correctDiagnosisId);
         assert(await page.locator('#btnDrug').isDisabled());
         assert.equal((await state()).treatment.drugBlockReason,'ward_plan');
@@ -274,6 +328,8 @@ async function run(browser, width, height) {
         await status(/治疗已完成/);
         assert.equal(await next.count(), 0);
         assert.equal(await treatmentPill.getAttribute('data-focus-action'), null);
+        assert.match(await page.locator('#btnWardPlan').innerText(), /已完成/);
+        await inspectObservation('#btnWardPlan', '.ward-plan-panel', '#wardPlanCancel', /病情已稳定/, '#wardPlanConfirm', false);
 
         await seed('card_hfpef_02', false, {surgery_until:9999});
         await status(/手术/);
