@@ -38,7 +38,7 @@ jobs:
       - name: Rebuild shipped WebAssembly bundle
         run: python3 engine/build.py
       - name: Verify committed WebAssembly bundle is current
-        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/integration/upstream-2026-12-26'
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/integration/upstream-2026-12-26'
         run: git diff --exit-code -- engine.js
       - name: Check active JavaScript syntax
         run: |
@@ -93,7 +93,7 @@ jobs:
 
   publish-generated-bundle:
     name: Commit generated WebAssembly bundle
-    if: github.event_name == 'push' && github.ref == 'refs/heads/integration/upstream-2026-12-26'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/integration/upstream-2026-12-26')
     needs: verify
     runs-on: ubuntu-latest
     permissions:
