@@ -370,6 +370,7 @@ impl Game {
             }
         }
         // 旧版可能保存了强制双危重开局。保留患者、医嘱和进度，只撤销超出限制的危重状态。
+        let expired = g.expire_current_critical_deadlines();
         let mut available = g.critical_capacity();
         for patient in &mut g.patients {
             if patient.status == "examining" && patient.pending_exams.is_empty() {
@@ -399,6 +400,13 @@ impl Game {
         {
             g.register_exam_followthrough();
             if g.overtime {
+                g.finish_empty_overtime();
+            }
+        }
+        if expired && g.phase == "game" {
+            g.assign_waiting();
+            if g.now >= g.end {
+                g.register_exam_followthrough();
                 g.finish_empty_overtime();
             }
         }
@@ -514,6 +522,16 @@ impl Game {
                 }
             }
             _ => {
+                if self.expire_current_critical_deadlines() {
+                    if self.phase == "game" {
+                        self.assign_waiting();
+                        if self.now >= self.end {
+                            self.register_exam_followthrough();
+                            self.finish_empty_overtime();
+                        }
+                    }
+                    return Ok(());
+                }
                 let i = a["i"].as_u64().ok_or("请选择患者")? as usize;
                 let p = self.patients.get(i).ok_or("患者不存在")?;
                 if p.status == "examining" {

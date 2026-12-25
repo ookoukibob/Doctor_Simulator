@@ -66,16 +66,47 @@ fn normal_critical_scale(candidates: &[usize], night: bool) -> f64 {
     (base_critical * other / (base_other * critical)).clamp(f64::MIN_POSITIVE, 1.)
 }
 
+// Computed once per advance; inspect the template only when a critical period starts.
+pub(super) struct CriticalWindows {
+    base: i32,
+    reviewed_joint: i32,
+}
+impl CriticalWindows {
+    pub(super) fn for_case(&self, case: &V) -> i32 {
+        if self.reviewed_joint > self.base
+            && regimens::requires_review(case)
+            && !case["wardPlan"].is_object()
+            && !ids(case, "correctDeviceIds").is_empty()
+            && regimens::has_medication_route(case)
+        {
+            self.reviewed_joint
+        } else {
+            self.base
+        }
+    }
+}
+
 impl Game {
     fn night(&self) -> bool {
         self.level % 2 == 0
     }
-    pub(super) fn death_limit(&self) -> i32 {
-        match self.difficulty.as_str() {
+    pub(super) fn critical_windows(&self) -> CriticalWindows {
+        let base = match self.difficulty.as_str() {
             "easy" => 90,
             "hard" => 55,
             "hell" => 40,
             _ => 70,
+        };
+        // Settlement is immediate on the second order. Cover the prerequisites and
+        // the longer first order, plus five actual minutes rather than a scaled action.
+        let reviewed_joint = self.minutes(5)
+            + self.minutes(10)
+            + self.minutes(5)
+            + self.minutes(5).max(self.minutes(10))
+            + 5;
+        CriticalWindows {
+            base,
+            reviewed_joint,
         }
     }
 
@@ -310,7 +341,11 @@ impl Game {
             critical,
             needs_admission,
             face: c["initialFace"].as_str().unwrap_or("F0").into(),
-            countdown: if critical { self.death_limit() } else { 0 },
+            countdown: if critical {
+                self.critical_windows().for_case(c)
+            } else {
+                0
+            },
             deterioration: interval,
             progression: if c["canBecomeCritical"] == true {
                 (interval * 0.8).max(20.)
@@ -571,6 +606,7 @@ impl Game {
 
     fn followup(&mut self, i: usize, at: i32) {
         let allow_critical = self.critical_slot_free();
+        let windows = self.critical_windows();
         let p = &mut self.patients[i];
         p.followup_done = true;
         if p.monitor["triggered"] == true {
@@ -603,7 +639,11 @@ impl Game {
             critical,
             deterioration: 50.,
             progression: (p.data()["deteriorationInterval"].as_f64().unwrap_or(50.) * 0.8).max(20.),
-            countdown: if critical { self.death_limit() } else { 0 },
+            countdown: if critical {
+                windows.for_case(p.data())
+            } else {
+                0
+            },
             ..Patient::default()
         };
         self.place(visit, false, false);
@@ -624,7 +664,7 @@ impl Game {
         // 本次离院监测与复诊共用同一患者记录。触发返院时只重置床位、计时和病情。
         let allow_critical = self.critical_slot_free();
         let slot = self.free_slot(false, false);
-        let limit = self.death_limit();
+        let windows = self.critical_windows();
         let p = &mut self.patients[i];
         let m = &p.monitor;
         let base = m["baselineComplexity"]
@@ -646,7 +686,7 @@ impl Game {
         p.critical = allow_critical && (m["currentCritical"] == true || p.severity >= 5);
         p.countdown = 0;
         if p.critical {
-            p.countdown = limit;
+            p.countdown = windows.for_case(p.data());
         } else {
             p.unstable = true;
         }
@@ -672,6 +712,46 @@ impl Game {
         self.emit("return_urgent", Some(i), message);
     }
 
+    // Old saves can contain a live, already expired critical period. Resolve
+    // it at the current clock boundary before a clinical action can settle it.
+    pub(super) fn expire_current_critical_deadlines(&mut self) -> bool {
+        if self.phase != "game" {
+            return false;
+        }
+        let mut expired = false;
+        for i in 0..self.patients.len() {
+            let p = &mut self.patients[i];
+            if !matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                || !p.critical || p.stabilized || p.countdown > 0
+            {
+                continue;
+            }
+            p.status = "deceased".into();
+            p.countdown = 0;
+            p.slot.clear();
+            p.pending_exams.clear();
+            p.exam_batch_done.clear();
+            p.ward_plan_due_at = 0;
+            p.ward_plan_orders.clear();
+            p.surgery_until = 0;
+            self.stats.deaths += 1;
+            if self.mode == "endless" {
+                self.endless_deaths += 1;
+            }
+            expired = true;
+            self.emit("change", Some(i), "不幸去世".into());
+        }
+        if expired {
+            if (self.mode == "endless" && self.endless_deaths >= 3)
+                || (self.mode != "endless" && self.stats.deaths >= 2)
+            {
+                self.phase = "fail".into();
+            }
+            self.refresh_rating();
+        }
+        expired
+    }
+
     // The clinical clock runs in actual game minutes. A minute finishes before
     // any results due on its boundary. Surgery and newly opened critical windows
     // therefore never inherit time that elapsed in the preceding state.
@@ -682,7 +762,7 @@ impl Game {
             "hell" => 2.0,
             _ => 1.0,
         };
-        let limit = self.death_limit();
+        let windows = self.critical_windows();
         let night = self.night();
         while self.now < end {
             self.now += 1;
@@ -715,7 +795,7 @@ impl Game {
                 }
                 let was_critical = p.critical;
                 let mut messages = Vec::new();
-                p.progress_minute(rate, limit, free != Some(0), &mut messages);
+                p.progress_minute(rate, &windows, free != Some(0), &mut messages);
                 if !was_critical && p.critical {
                     if let Some(slots) = &mut free {
                         *slots -= 1;
@@ -1032,12 +1112,12 @@ impl Patient {
     fn progress_minute(
         &mut self,
         rate: f64,
-        limit: i32,
+        windows: &CriticalWindows,
         allow_critical: bool,
         messages: &mut Vec<String>,
     ) {
         let was_unwell = self.critical || self.unstable;
-        let was_counting = self.critical && !self.stabilized && self.countdown > 0;
+        let was_counting = self.critical && !self.stabilized;
         let c = self.data();
         if allow_critical
             && !self.critical
@@ -1058,7 +1138,7 @@ impl Patient {
                 self.severity = 5;
                 self.complexity = (self.complexity - 12).clamp(-100, -91);
                 self.face = "F6".into();
-                self.countdown = limit;
+                self.countdown = windows.for_case(c);
                 messages.push("已转为危重，需立即处理".to_owned());
             }
         }
@@ -1086,14 +1166,11 @@ impl Patient {
                     }
                     messages.push("病情加重".to_owned());
                 }
-                if self.critical && !self.stabilized && self.severity >= 5 && self.countdown <= 0 {
-                    self.countdown = limit;
-                }
             }
         }
         if was_counting {
             let old = self.countdown;
-            self.countdown -= 1;
+            self.countdown = self.countdown.saturating_sub(1).max(0);
             if self.countdown <= 0 {
                 self.status = "deceased".into();
                 self.slot.clear();
@@ -1332,7 +1409,8 @@ mod tests {
         for g in [&long, &split] {
             assert_eq!(g.patients.len(), 1);
             let p = &g.patients[0];
-            assert_eq!((g.now, p.spawn, p.countdown), (720, 696, 16));
+            let start = g.critical_windows().for_case(p.data());
+            assert_eq!((g.now, p.spawn, p.countdown), (720, 696, start - 24));
         }
     }
 
@@ -1816,3 +1894,6 @@ mod tests {
         assert!(!g.patients[2].critical);
     }
 }
+
+#[cfg(test)]
+mod deadline_tests;

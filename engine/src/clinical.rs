@@ -791,7 +791,6 @@ impl Game {
     }
 
     fn evaluate_orders(&mut self, i: usize) {
-        let countdown = self.death_limit();
         let p = &mut self.patients[i];
         let c = p.data();
         let plans = regimens::scored_plans(p);
@@ -927,12 +926,8 @@ impl Game {
                     && !p.first_wrong_tx_forgiven;
                 p.treatment_tier.clear();
                 p.complexity = (p.complexity - if forgive { 4 } else { 12 }).max(-100);
-                if p.critical {
-                    let cd = if p.countdown > 0 {
-                        p.countdown
-                    } else {
-                        countdown
-                    };
+                if p.critical && p.countdown > 0 {
+                    let cd = p.countdown;
                     p.countdown = cd.min((cd - if forgive { 5 } else { 20 }).max(5));
                 }
                 if forgive {
@@ -1050,7 +1045,7 @@ impl Game {
     }
 
     pub(crate) fn settle_surgery(&mut self, i: usize) {
-        let countdown = self.death_limit();
+        let windows = self.critical_windows();
         let p = &mut self.patients[i];
         if p.surgery_until == 0 {
             return;
@@ -1097,17 +1092,19 @@ impl Game {
             p.wrong_surgeries += 1;
             p.complexity = (p.complexity - 16).max(-100);
             p.severity = tier(p.complexity).max(p.severity + 1).min(5);
+            if p.critical {
+                // Only a previously stabilized patient with a stopped clock starts
+                // a new period. A wrong surgery must never lengthen a live countdown.
+                let cd = if p.stabilized && p.countdown == 0 {
+                    windows.for_case(p.data())
+                } else {
+                    p.countdown
+                };
+                p.countdown = cd.min(cd.saturating_sub(15).max(15));
+            }
             p.stabilized = false;
             p.unstable = true;
             p.face = format!("F{}", p.severity);
-            if p.critical {
-                let cd = if p.countdown > 0 {
-                    p.countdown
-                } else {
-                    countdown
-                };
-                p.countdown = (cd - 15).max(15);
-            }
             if plan.is_null() {
                 (
                     "unindicated",
@@ -2037,6 +2034,7 @@ mod tests {
         g.patients[0].face = "F6".into();
         g.patients[0].needs_admission = true;
         g.patients[0].critical = true;
+        g.patients[0].countdown = 70; // A live normal critical period, not an expired one.
         act(&mut g, "physical", &[]);
         act(&mut g, "exam", &["ecg"]);
         g.advance(30, true);
