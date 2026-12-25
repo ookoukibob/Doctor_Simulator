@@ -13,6 +13,8 @@ jobs:
   verify:
     name: Unit tests, browser E2E, and syntax checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,20 +37,35 @@ jobs:
         run: cargo test --locked --manifest-path engine/Cargo.toml --lib
       - name: Rebuild shipped WebAssembly bundle
         run: python3 engine/build.py
+      - name: Commit rebuilt WebAssembly bundle on integration branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/upstream-2026-12-26'
+        run: |
+          if git diff --quiet -- engine.js; then
+            echo "Generated WebAssembly bundle is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine.js
+          git commit -m "build: refresh generated WebAssembly bundle [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Verify generated WebAssembly bundle is committed
         run: git diff --exit-code -- engine.js
       - name: Check active JavaScript syntax
         run: |
           find . -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -n 1 node --check
-          node --check tests/web.cjs
-          node --check tests/lab-guide.cjs
-          node --check tests/tutorial.cjs
+          find tests -maxdepth 1 -type f -name '*.cjs' -print0 | xargs -0 -n 1 node --check
       - name: Check active lab guide regressions
         run: node tests/lab-guide.cjs
       - name: Check browser save conflict regression
         run: node tests/browser-save-conflict.cjs
       - name: Check shipped WebAssembly bridge
-        run: node tests/cardiology-smoke.cjs
+        run: |
+          node tests/cardiology-smoke.cjs
+          node tests/medication-wasm.cjs
+          node tests/timing-wasm.cjs
+          node tests/playtest-wasm.cjs
+          node tests/treatment-routes.cjs --expect-fixed
       - name: Install test dependencies
         working-directory: legacy
         run: npm install --no-package-lock --no-audit --no-fund
@@ -62,9 +79,10 @@ jobs:
         working-directory: legacy
         run: npm run check
       - name: Run active browser end-to-end tests
-        run: NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
-      - name: Run active tutorial browser regressions
-        run: NODE_PATH="$PWD/legacy/node_modules" node tests/tutorial.cjs
+        run: |
+          NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
+          NODE_PATH="$PWD/legacy/node_modules" node tests/medication.cjs
+          NODE_PATH="$PWD/legacy/node_modules" node tests/tutorial.cjs
       - name: Run legacy browser end-to-end tests
         working-directory: legacy
         run: npm run test:e2e

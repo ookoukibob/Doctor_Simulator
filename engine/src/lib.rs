@@ -372,6 +372,7 @@ impl Game {
             }
         }
         // 旧版可能保存了强制双危重开局。保留患者、医嘱和进度，只撤销超出限制的危重状态。
+        let expired = g.expire_current_critical_deadlines();
         let mut available = g.critical_capacity();
         for patient in &mut g.patients {
             if patient.status == "examining" && patient.pending_exams.is_empty() {
@@ -391,6 +392,24 @@ impl Game {
                         *remaining -= 1;
                     }
                 }
+            }
+        }
+        // Repair old saves stranded in rescue overtime after ordering the last exam.
+        if g.phase == "game" && g.now >= g.end && g.patients.iter().any(|p|
+            (p.status == "examining" && !p.pending_exams.is_empty())
+            || (p.status == "waiting" && p.exam_returning)
+            || (p.status == "active" && p.ward_plan_due_at > 0))
+        {
+            g.register_exam_followthrough();
+            if g.overtime {
+                g.finish_empty_overtime();
+            }
+        }
+        if expired && g.phase == "game" {
+            g.assign_waiting();
+            if g.now >= g.end {
+                g.register_exam_followthrough();
+                g.finish_empty_overtime();
             }
         }
         g.check_stress();
@@ -505,6 +524,16 @@ impl Game {
                 }
             }
             _ => {
+                if self.expire_current_critical_deadlines() {
+                    if self.phase == "game" {
+                        self.assign_waiting();
+                        if self.now >= self.end {
+                            self.register_exam_followthrough();
+                            self.finish_empty_overtime();
+                        }
+                    }
+                    return Ok(());
+                }
                 let i = a["i"].as_u64().ok_or("请选择患者")? as usize;
                 let p = self.patients.get(i).ok_or("患者不存在")?;
                 if p.status == "examining" {
@@ -525,6 +554,21 @@ impl Game {
                 let choices = ids(a, "choices");
                 if matches!(kind, "diagnosis" | "drug" | "device" | "exam" | "surgery") {
                     let opts = self.options(p);
+                    if kind == "drug" {
+                        if let Some(reason) = opts["treatment"]["drugBlockReason"].as_str() {
+                            let message = match reason {
+                                "ward_plan" => clinical::WARD_DRUG_REDIRECT.into(),
+                                "no_route" => "本病例没有普通用药治疗路线".into(),
+                                "completed" => "患者已完成有效治疗".into(),
+                                "prerequisites" => format!(
+                                    "用药前请完成：{}",
+                                    p.medication_missing().join("、")
+                                ),
+                                _ => "当前没有可开立的普通用药".into(),
+                            };
+                            return Err(message);
+                        }
+                    }
                     let available = opts[kind].as_array().ok_or("该操作不可用")?;
                     for (n, id) in choices.iter().enumerate() {
                         if choices[..n].contains(id) || !available.iter().any(|v| v["id"] == *id) {

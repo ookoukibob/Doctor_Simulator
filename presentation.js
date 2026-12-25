@@ -365,14 +365,74 @@ function effectivePatientOrders(p) {
     return { drugs, devices };
 }
 
+// Navigation describes existing controls; it never chooses an order or dispatches a clinical action.
+function medicationNavigation(p) {
+    const policy = p.options.treatment || {};
+    const ward = p.options.wardPlan;
+    const reason = policy.drugBlockReason;
+    const care = p.options.care?.length && !p.options.careFallback;
+    if (p.status !== 'active' || reason === 'inactive') return {text:'患者当前不在接诊中，暂不能开药。'};
+    if (p.inSurgery || reason === 'surgery') return {text:'手术进行中，暂不能开药。'};
+    if (ward?.until || reason === 'ward_in_progress') return {text:'留观处置执行中，暂不能更改医嘱。'};
+    // A legacy first-visit outcome is not proof that the independent ward plan is complete.
+    if (ward ? ward.complete : p.outcome === 'improved' || reason === 'completed') return {text:'治疗已完成，无需重复开药。'};
+
+    if (ward || reason === 'ward_plan') {
+        return {text:'本病例的药物请在「留观处置」中开立。', actionId:'btnWardPlan', label:'打开留观处置'};
+    }
+    if (p.drugsConfirmed && policy.canOrderDevice && !p.devicesConfirmed) {
+        return {text:'药物医嘱已记录；确认仪器后结算。', actionId:'btnDevice', label:'打开仪器'};
+    }
+    if (policy.canOrderDrug) {
+        const text = p.devicesConfirmed && !p.drugsConfirmed ? '仪器医嘱已记录；开具药物后结算。' : '';
+        return {text, actionId:'btnDrug', label:'打开用药'};
+    }
+    if (reason === 'no_options') return {text:'当前没有可开立的药物选项。'};
+    if (reason === 'no_route' || !policy.hasDrugRoute) {
+        if (policy.canOrderDevice && !(p.treatmentTier === 'monitoring' && care)) {
+            return {text:'本病例无普通用药方案，可在「仪器」中处置。', actionId:'btnDevice', label:'打开仪器'};
+        }
+        if (care) {
+            // All current non-psychiatry catalogs are specialty catalogs; their care
+            // submissions require a confirmed diagnosis. Psychiatry does not impose it.
+            if (p.caseData.department !== 'psychiatry' && p.diagnosisCorrect !== true) {
+                const text = '本病例无普通用药方案，请先确认诊断，再评估转介。';
+                return p.carried ? {text} : {text, actionId:'btnDiag', label:'打开诊断'};
+            }
+            return {text:'本病例无普通用药方案，可继续「评估转介」。', actionId:'btnCareJump', label:'打开评估转介'};
+        }
+        return {text:'本病例未设置普通用药方案。'};
+    }
+    const missing = policy.missing || [];
+    if (missing.length) {
+        const text = '开药前请完成：' + missing.join('、') + '。';
+        if (!p.carried && (missing.includes('开具诊断') || missing.includes('确认正确诊断'))) {
+            return {text, actionId:'btnDiag', label:'打开诊断'};
+        }
+        if (missing.includes('查体') && !p.hasSeenPhysicalExam) {
+            return {text, actionId:'btnPhysicalExam', label:'定位查体', focusOnly:true};
+        }
+        if (missing.includes('知情人访谈') && !p.interviewed && p.caseData.interview) {
+            return {text, actionId:'btnInterview', label:'定位知情人访谈', focusOnly:true};
+        }
+        return {text};
+    }
+    return {text:'当前没有可开立的药物选项。'};
+}
+
+function medicationStatusText(p) {
+    return medicationNavigation(p).text;
+}
+
 function formatPendingOrderNote(p) {
     if (p.outcome === 'improved') return '';
     const needDrugs = p.options.treatment?.hasDrugRoute;
     const needDevs = (p.caseData?.correctDeviceIds || []).filter(Boolean);
-    const devNames = needDevs.map(id => (DEVICES || []).find(d => d.id === id)?.displayName || id).join('、');
     if (p.drugsConfirmed && needDevs.length > 0 && !p.devicesConfirmed) {
         const drugNames = displayOrders(p.drugsUsed || [], DRUGS);
-        return `已开方（${drugNames}），尚未结算：等待${devNames}`;
+        const devNames = gameState.settings?.hintsEnabled
+            ? needDevs.map(id => (DEVICES || []).find(d => d.id === id)?.displayName || id).join('、') : '';
+        return `已开方（${drugNames}），尚未结算：等待确认仪器${devNames ? `（${devNames}）` : ''}`;
     }
     if (p.devicesConfirmed && needDrugs && !p.drugsConfirmed) {
         return `已启用仪器（${displayOrders(p.devicesUsed || [], DEVICES)}），尚未结算：等待开具药物`;
