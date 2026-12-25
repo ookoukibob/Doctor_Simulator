@@ -782,6 +782,11 @@ impl Game {
                 if night && elapsed % 10 == 0 {
                     self.doctor.night_fatigue(10);
                 }
+                // Doctor exhaustion wins a tie with clinical events at the same
+                // five-minute boundary; do not progress or settle patients afterward.
+                if self.check_stress() {
+                    return;
+                }
             }
             // Capacity for this elapsed minute is shared in patient order. A death
             // frees a place for the next minute, not retroactively for this one.
