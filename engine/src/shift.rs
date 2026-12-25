@@ -622,7 +622,7 @@ impl Game {
                         && matches!(p.status.as_str(), "active" | "examining")
                         && (p.surgery_until == 0 || p.surgery_preparing)
                 }).collect();
-                self.advance_patients_to(patient_progressed_to, at);
+                self.advance_patients_between(patient_progressed_to, at);
                 if self.phase != "game" {
                     return;
                 }
@@ -744,7 +744,7 @@ impl Game {
             }
         }
         if self.phase == "game" && end > patient_progressed_to {
-            self.advance_patients_to(patient_progressed_to, end);
+            self.advance_patients_between(patient_progressed_to, end);
         }
     }
 
@@ -947,7 +947,12 @@ impl Game {
     // The clinical clock runs in actual game minutes. A minute finishes before
     // any results due on its boundary. Surgery and newly opened critical windows
     // therefore never inherit time that elapsed in the preceding state.
-    fn advance_patients_to(&mut self, from: i32, end: i32) {
+    fn advance_patients_to(&mut self, end: i32, _work_from: Option<i32>) {
+        let from = self.now;
+        self.advance_patients_between(from, end);
+    }
+
+    fn advance_patients_between(&mut self, from: i32, end: i32) {
         self.now = from;
         let rate = match self.difficulty.as_str() {
             "easy" => 0.5,
