@@ -424,6 +424,21 @@ impl Game {
         })
     }
 
+    // An already-returned referral must claim an available original-type
+    // bed as soon as the current action frees it, before any time is charged.
+    pub(super) fn assign_available_referral_returns(&mut self) -> bool {
+        if self.phase == "game" && self.patients.iter().any(|p| {
+            p.status == "waiting" && p.referral_returning
+                && (!self.exam_overtime || p.exam_followthrough)
+                && self.free_slot_of_type(p.exam_from_ward).is_some()
+        }) {
+            self.assign_waiting();
+            true
+        } else {
+            false
+        }
+    }
+
     pub(crate) fn assign_waiting(&mut self) {
         // Returning from an off-bed service continues the original visit.
         let mut queue: Vec<_> = self
@@ -966,6 +981,9 @@ impl Game {
         if self.phase != "game" || (standby && self.overtime) {
             return;
         }
+        // Admission, expedited bed transfer, and transfer-out have already
+        // updated bed occupancy; finish their placement before assigning returns.
+        self.assign_available_referral_returns();
         let old = self.now;
         let limit = if self.overtime {
             self.end + 60

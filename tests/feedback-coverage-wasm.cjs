@@ -61,6 +61,10 @@ for(const c of cases)for(const hints of [false,true]){
         const wrong=c.carePlan?.find(x=>x.correct!==true);
         assert(wrong,c.id+' missing wrong referral fixture');
         result=act('care',[wrong.id]);kind='referral';
+        assert.equal(result.patients[0].status,'referring',c.id+' referral did not leave bed');
+        assert(!result.patients[0].clinical_feedback,c.id+' referral reported correction prematurely');
+        for(let i=0;i<4&&result.patients[0].status==='referring';i++)result=act('standby',[],{minutes:15});
+        assert.equal(result.patients[0].status,'active',c.id+' referral did not return');
     }
     const patient=result.patients[0], feedback=patient.clinical_feedback;
     assert(feedback?.text,c.id+' latest correction absent from patient');

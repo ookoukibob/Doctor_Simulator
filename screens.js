@@ -60,7 +60,7 @@ const TUTORIAL_STEPS = [
         selector:'.game-header', mobileDrawer:'close',
         bodyHtml:tutorialBullets(
             '白班 <strong>08:00–17:00</strong>，夜班 <strong>17:00–次日 08:00</strong>。危重患者尚未稳定时可能加班。',
-            '查体、诊断、治疗和待命都会推进时间。开检查不跳时，报告到点返回。')
+            '查体、诊断、治疗和待命都会推进时间。开检查或转介不跳时，到点完成，患者有空床后返回。')
     },
     {
         id:'select_patient', headline:'接诊患者', subtitle:'点亮床位卡片，查看第一位病人',
@@ -1604,6 +1604,7 @@ function renderShiftReviewScreen(container) {
         examining: ['检查中', ''],
         referring: ['转介中', ''],
         left: ['候诊离开', 'is-bad'],
+        deceased: ['死亡', 'is-bad'],
         dead: ['死亡', 'is-bad']
     };
     const nameOf = (list, id) => (list || []).find(item => item.id === id)?.displayName || id;

@@ -84,7 +84,12 @@ async function run(browser,width,height){
             assert.equal((await state()).pending_referral.due_at,due);
             if(touch)await click('#btnMobileMore');await click('#btnStandby15');await settle();
             assert.equal((await state()).status,'active');assert.equal(await row.count(),0);
-            await click('[data-slot="'+(await state()).slot+'"]');await page.waitForSelector('#btnCareJump');
+            // Returning referral notices should reopen the correct patient's bed.
+            const returnNotice=await page.evaluate(()=>gameState.notifications.find(n=>n.type==='referral'&&n.text.includes('已返回续诊'))?.id);
+            assert(returnNotice,'referral return notification missing');
+            await page.evaluate(id=>handleNotifClick(id),returnNotice);
+            assert.equal(await page.evaluate(()=>gameState.selectedPatientId),'0','return notice did not select patient');
+            await page.waitForSelector('#btnCareJump');
         };
         await chooseCare(wrong.id);
         assert.equal((await state()).outcome,'');await readCorrection(/转介方向不符/);

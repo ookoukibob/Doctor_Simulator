@@ -29,7 +29,7 @@ const uniq=x=>[...new Set(x)], contained=(a,b)=>a.every(x=>b.includes(x)), key=a
 function fixture(c,index,hints=false){
  const p={...src,case:index,variant:0,name:'测试患者',age:c.ageRange[0],slot:'wd-01',status:'active',critical:false,unstable:false,stabilized:false,countdown:0,
   complexity:c.initialComplexity,severity:[-15,-30,-50,-70,-90].filter(x=>c.initialComplexity<x).length,
-  face:c.initialFace||'F0',progression:1e6,deterioration:1e6,diagnosis:'',correct:null,physical:true,interviewed:true,needs_admission:true,admitted:true,
+  face:c.initialFace||'F0',progression:1e6,deterioration:1e6,diagnosis:'',correct:null,physical:false,interviewed:true,needs_admission:true,admitted:true,
   outcome:'',drugs:[],devices:[],drugs_confirmed:false,devices_confirmed:false,settled_drugs:[],settled_devices:[],settled_score:0,treatment_tier:'',
   exams:[],pending_exams:[],exam_batch_done:[],exam_returning:false,exam_followthrough:false,surgery_until:0,ward_plan_due_at:0,followup:0,followup_done:false,carried:false,
   spawn:template.now,visit:template.now,first_wrong_tx_forgiven:false,referral:'',harmful:0,extras:0,helpful_extras:0};
@@ -41,7 +41,7 @@ function plansFor(c){
  const rules=deptRules[c.department].filter(r=>r.reviewedForGame&&r.caseId===c.id&&r.diagnosisId===c.correctDiagnosisId);
  const restricted=new Set(rules.flatMap(r=>r.drugIds));
  // Independent expectation over authored game routes; only validated reviewed
- // rules with enough chart-recorded evidence, with the fixture physically reviewed.
+ // rules with enough chart-recorded evidence, with the fixture interviewed, but no physical exam.
  const eligible=rules.filter(r=>[2,3].includes(r.line)&&r.drugIds?.length&&r.drugIds.every(d=>known.has(d)&&!decoys.includes(d)&&d!=='no_drug')&&
   new Set(r.trials.filter(t=>t.evidence?.length&&t.evidence.every(ev=>c.formalChart?.[ev.field]?.includes(ev.excerpt))).map(t=>t.drugId)).size>=r.line-1);
  const plans=[];

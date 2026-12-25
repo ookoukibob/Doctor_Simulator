@@ -590,6 +590,11 @@ function handleNotifClick(notifId) {
         }
         return;
     }
+    if (notif.type === 'referral') {
+        const patient = gameState.patients.find(p => p.uid === notif.patientId);
+        dismissNotification(notifId, patient?.status === 'active');
+        return;
+    }
     if (notif.type === 'admit' || notif.type === 'followup' || notif.type === 'return_urgent' || notif.type === 'surgery_ok' || notif.type === 'surgery_warn') {
         dismissNotification(notifId, true);
         return;

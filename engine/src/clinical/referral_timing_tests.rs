@@ -289,3 +289,73 @@ fn ordinary_and_exam_return_waiting_keep_their_previous_progression_rule() {
         assert_eq!(g.stats.deaths, 0);
     }
 }
+
+#[test]
+fn discharge_assigns_referral_return_to_freed_bed_without_wait_or_time() {
+    let mut g = game();
+    g.patients[0].critical = true;
+    g.patients[0].stabilized = false;
+    g.patients[0].countdown = 15;
+    let mut filler = g.patients[0].clone();
+    filler.critical = false;
+    filler.stabilized = true;
+    order(&mut g, "choice_a").unwrap();
+    for bed in 1..=6 {
+        let mut p = filler.clone();
+        p.slot = format!("wd-{bed:02}");
+        g.patients.push(p);
+    }
+    g.advance(10, true);
+    assert_eq!(g.patients[0].status, "waiting");
+    assert_eq!(g.patients[0].countdown, 5);
+    let at = g.now;
+    g.apply(&json!({"kind":"discharge","i":1})).unwrap();
+    assert_eq!(g.now, at);
+    assert_eq!(g.patients[0].status, "active");
+    assert_eq!(g.patients[0].slot, "wd-01");
+    assert_eq!(g.patients[0].countdown, 5);
+    assert!(!g.patients[0].referral_returning);
+    assert_eq!(g.rating, g.raw_rating().clamp(-100, 100));
+}
+
+#[test]
+fn transfer_and_admission_assign_referral_before_their_elapsed_time() {
+    for (kind, original_ward) in [("transfer", true), ("admit", false), ("expedite", false)] {
+        let mut g = game();
+        g.patients[0].slot = if original_ward {"wd-01"} else {"op-01"}.into();
+        g.patients[0].critical = true;
+        g.patients[0].stabilized = false;
+        g.patients[0].countdown = 50;
+        let mut filler = g.patients[0].clone();
+        filler.critical = false;
+        filler.stabilized = true;
+        order(&mut g, "choice_a").unwrap();
+        let n = if original_ward {6} else {g.outpatient_capacity()};
+        for bed in 1..=n {
+            let mut p = filler.clone();
+            p.slot = format!("{}-{bed:02}", if original_ward {"wd"} else {"op"});
+            g.patients.push(p);
+        }
+        let mut choices = vec![];
+        if kind == "expedite" {
+            choices.push(g.patients.len().to_string());
+            for bed in 1..=6 {
+                let mut p = filler.clone();
+                p.slot = format!("wd-{bed:02}");
+                g.patients.push(p);
+            }
+        }
+        g.advance(10, true);
+        assert_eq!(g.patients[0].status, "waiting");
+        let at = g.now;
+        g.apply(&json!({"kind":kind,"i":1,"choices":choices})).unwrap();
+        if kind == "expedite" {
+            assert_eq!(g.patients[1].slot, "wd-01", "expedited bed must remain reserved");
+        }
+        assert_eq!(g.patients[0].status, "active");
+        assert_eq!(g.patients[0].slot, if original_ward {"wd-01"} else {"op-01"});
+        assert_eq!(g.patients[0].countdown, 25);
+        let returned = g.notice_log.iter().find(|n| n.patient == Some(0) && n.kind == "referral" && n.text.contains("已返回续诊")).unwrap();
+        assert_eq!(returned.at, at, "return was delayed until transfer/admission finished");
+    }
+}

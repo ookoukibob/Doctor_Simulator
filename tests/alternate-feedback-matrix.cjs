@@ -63,7 +63,19 @@ function full(ids,extra=[],record=false){
  noNames(m,ids);assert(p.stabilized);return s;
 }
 function prepCare(){load();if(c.correctDeviceIds?.length)full(c.correctDeviceIds)}
-function doneCare(){prepCare();const s=ok('care',[c.carePlan.find(x=>x.correct).id]);assert.equal(s.patients[0].outcome,'improved');assert.equal(s.patients[0].settled_score,45);return s}
+function settleCare(s){
+ assert(!s.error,s.error);assert.equal(s.patients[0].status,'referring','order should be pending');
+ assert.equal(s.patients[0].slot,'');assert(s.patients[0].pending_referral?.due_at>s.now);
+ assert.notEqual(s.patients[0].outcome,'improved','referral prematurely scored');
+ for(let i=0;i<4&&s.patients[0].status==='referring';i++){
+  s=act('standby',[],{minutes:15});assert(!s.error,s.error);
+ }
+ assert.equal(s.patients[0].status,'active','referral patient did not return');
+ assert.equal(s.patients[0].pending_referral,null);assert(!s.patients[0].referral_returning);
+ return s;
+}
+function completeCare(id){return settleCare(act('care',[id]))}
+function doneCare(){prepCare();const s=completeCare(c.carePlan.find(x=>x.correct).id);assert.equal(s.patients[0].outcome,'improved');assert.equal(s.patients[0].settled_score,45);return s}
 function wait(s,key){for(let i=0;i<10&&s.patients[0][key];i++)s=ok('standby',[],{minutes:60});assert.equal(s.patients[0][key],0);return s}
 function setReady(extra){const g=JSON.parse(save);Object.assign(g.patients[0],extra);restore(g)}
 for(c of target){
@@ -88,21 +100,21 @@ for(c of target){
   for(const dx of ['none','wrong'])test('referral_'+dx+'_diagnosis',()=>{
    load({dx});const before=saves,s=act('care',[valid.id]);
    if(c.department!=='psychiatry'){assert(s.error&&s.error.includes('诊断'));assert.equal(saves,before);return}
-   if(!s.error&&s.patients[0].outcome==='improved')find('psychiatry_referral_without_correct_diagnosis',{dx,m:msg(s),score:s.patients[0].settled_score,correct:s.patients[0].correct});else assert(s.error)
+   if(!s.error){const done=settleCare(s);assert.equal(done.patients[0].outcome,'improved');find('psychiatry_referral_without_correct_diagnosis',{dx,m:msg(done),score:done.patients[0].settled_score,correct:done.patients[0].correct})}else assert(s.error)
   });
   if(req.length)test('referral_without_device',()=>{
    load();const before=saves,s=act('care',[valid.id]);
-   if(c.department==='psychiatry'&&!s.error&&s.patients[0].outcome==='improved')find('psychiatry_referral_bypasses_device',{m:msg(s),score:s.patients[0].settled_score});
+   if(c.department==='psychiatry'&&!s.error){const done=settleCare(s);assert.equal(done.patients[0].outcome,'improved');find('psychiatry_referral_bypasses_device',{m:msg(done),score:done.patients[0].settled_score})}
    else{assert(s.error&&s.error.includes('监护'));assert.equal(saves,before)}
   });
   for(const w of wrongCare)test('wrong_referral',()=>{
-   prepCare();const s=ok('care',[w.id]),m=msg(s);assert.match(m,/转介方向不符/);assert.notEqual(s.patients[0].outcome,'improved');assert.equal(s.stats.correct_treatments,0);assert.equal(s.stats.wrong_treatments,1);assert(s.patients[0].clinical_feedback?.text && s.patients[0].clinical_feedback.kind==='referral','wrong referral not persisted');
+   prepCare();const s=completeCare(w.id),m=msg(s);assert.match(m,/转介方向不符/);assert.notEqual(s.patients[0].outcome,'improved');assert.equal(s.stats.correct_treatments,0);assert.equal(s.stats.wrong_treatments,1);assert(s.patients[0].clinical_feedback?.text && s.patients[0].clinical_feedback.kind==='referral','wrong referral not persisted');
    for(const v of validCare)assert(!m.includes(v.label));
    if(!s.patients[0].clinical_feedback?.text)find('wrong_referral_hidden_by_outcome_gate',{m,outcome:s.patients[0].outcome,choice:w.id});
-   const s2=ok('care',[valid.id]);assert.equal(s2.patients[0].outcome,'improved');assert.equal(s2.patients[0].settled_score,45);assert(s2.patients[0].clinical_feedback==null,'correct referral retained error')
+   const s2=completeCare(valid.id);assert.equal(s2.patients[0].outcome,'improved');assert.equal(s2.patients[0].settled_score,45);assert(s2.patients[0].clinical_feedback==null,'correct referral retained error')
   },{choice:w.id});
   for(const x of validCare)test('correct_referral',()=>{
-   prepCare();const s=ok('care',[x.id]);assert.equal(msg(s),'评估转介完成');assert.equal(s.patients[0].outcome,'improved');assert.equal(s.patients[0].treatment_tier,'referral');assert.equal(s.patients[0].settled_score,45);assert.equal(s.stats.correct_treatments,1);denied('care',[x.id],/重复转介/)
+   prepCare();const s=completeCare(x.id);assert.equal(msg(s),'评估转介完成');assert.equal(s.patients[0].outcome,'improved');assert.equal(s.patients[0].treatment_tier,'referral');assert.equal(s.patients[0].settled_score,45);assert.equal(s.stats.correct_treatments,1);denied('care',[x.id],/重复转介/)
   },{choice:x.id});
  }else if(c.department==='psychiatry')test('unsupported_referral_fallback',()=>{load();const s=ok('care',['unplanned_referral']);assert.match(msg(s),/本病例无需评估转介/);assert.equal(s.stats.completeness_score,-25);assert(!s.patients[0].referral);assert(s.patients[0].clinical_feedback?.text,'unsupported referral warning absent')});
  if(c.reassessment){
@@ -138,6 +150,32 @@ for(c of target){
  }
  if(report.caseCount%100===0)console.log('cases',report.caseCount,'tests',tests,'failures',report.failures.length);
 }
+// Also exercise all 31 cases that offer both ordinary medication and referral.
+// These did not belong to the original 580 nonordinary matrix.
+const mixed=cases.filter(row=>row.carePlan?.length&&!target.includes(row));
+assert.equal(mixed.length,31);
+for(c of mixed){
+ const valid=c.carePlan.find(x=>x.correct);
+ for(const wrong of c.carePlan.filter(x=>!x.correct))test('mixed_wrong_then_referral',()=>{
+  load();const failed=completeCare(wrong.id);
+  assert.equal(failed.stats.wrong_treatments,1);assert.equal(failed.stats.correct_treatments,0);
+  assert.equal(failed.patients[0].clinical_feedback?.kind,'referral');
+  assert.equal(failed.options[0].treatment.hasDrugRoute,true);
+  const done=completeCare(valid.id);
+  assert.equal(done.patients[0].outcome,'improved');assert.equal(done.patients[0].settled_score,45);
+  assert.equal(done.stats.correct_treatments,1);
+  assert.equal(done.options[0].treatment.drugBlockReason,'completed');
+  assert(done.patients[0].clinical_feedback==null,'correct referral retained error');
+  denied('care',[valid.id],/重复转介/);
+ });
+ test('mixed_correct_referral',()=>{
+  load();const done=completeCare(valid.id);
+  assert.equal(done.patients[0].outcome,'improved');assert.equal(done.patients[0].settled_score,45);
+  assert.equal(done.stats.correct_treatments,1);assert.equal(done.options[0].treatment.drugBlockReason,'completed');
+ });
+}
+report.summary.mixedCareCases=mixed.length;
+report.summary.referralCases=cases.filter(row=>row.carePlan?.length).length;
 report.summary.tests=tests;report.summary.pass=passed;report.summary.fail=tests-passed;
 report.summary.findings=Object.fromEntries(Object.entries(report.findings).map(([k,v])=>[k,{attempts:v.length,cases:new Set(v.map(x=>x.id)).size}]));
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));
