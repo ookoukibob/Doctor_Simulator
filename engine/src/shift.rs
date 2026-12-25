@@ -768,7 +768,8 @@ impl Game {
             {
                 return None;
             }
-            let available = delta.min((from + delta - p.spawn).max(0));
+            let progress_start = from.max(p.spawn);
+            let available = (from + delta - progress_start).max(0);
             if available <= 0 {
                 return None;
             }
@@ -780,7 +781,7 @@ impl Game {
             } else {
                 (p.progression / per_minute).ceil() as i32
             };
-            (offset <= available).then_some((from + offset, i))
+            (offset <= available).then_some((progress_start + offset, i))
         }).min_by_key(|(at, i)| (*at, *i))
     }
 
