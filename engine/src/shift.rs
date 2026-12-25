@@ -703,6 +703,31 @@ impl Game {
             .any(|p| p.status == "active" && p.critical && !p.stabilized && p.surgery_until == 0)
     }
 
+    pub(super) fn register_exam_followthrough(&mut self) {
+        if self.phase != "game" || self.now < self.end {
+            return;
+        }
+        let mut count = 0;
+        for p in &mut self.patients {
+            if !p.exam_followthrough && ((p.status == "examining" && !p.pending_exams.is_empty())
+                || (p.status == "waiting" && p.exam_returning)
+                || (p.status == "active" && p.ward_plan_due_at > 0))
+            {
+                p.exam_followthrough = true;
+                count += 1;
+            }
+        }
+        if count > 0 {
+            self.exam_overtime = true;
+            if self.next_arrival >= self.end {
+                self.next_arrival = 0;
+            }
+            self.notify(format!(
+                "延时接诊：等待 {count} 位患者完成检查或留观处置，不再接收新患者"
+            ));
+        }
+    }
+
     // 两种加班各自独立结算：
     // - 检查延时结束不中断仍在进行的抢救；
     // - 抢救达到 60 分钟上限或无可操作患者时照常结算，但不踢走仍在续诊的检查患者。
@@ -780,26 +805,8 @@ impl Game {
             self.end
         };
         self.now = old.saturating_add(self.minutes(minutes)).min(limit);
-        if old <= self.end && self.now >= self.end && !self.exam_overtime {
-            let mut count = 0;
-            for p in &mut self.patients {
-                if (p.status == "examining" && !p.pending_exams.is_empty())
-                    || (p.status == "waiting" && p.exam_returning)
-                    || (p.status == "active" && p.ward_plan_due_at > 0)
-                {
-                    p.exam_followthrough = true;
-                    count += 1;
-                }
-            }
-            if count > 0 {
-                self.exam_overtime = true;
-                if self.next_arrival >= self.end {
-                    self.next_arrival = 0;
-                }
-                self.notify(format!(
-                    "延时接诊：等待 {count} 位患者完成检查或留观处置，不再接收新患者"
-                ));
-            }
+        if self.now >= self.end {
+            self.register_exam_followthrough();
         }
         let before = self.overtime;
         if self.now >= self.end && !standby && !self.overtime_settled && self.rescuing() {

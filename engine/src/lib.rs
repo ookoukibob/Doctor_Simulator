@@ -391,6 +391,17 @@ impl Game {
                 }
             }
         }
+        // Repair old saves stranded in rescue overtime after ordering the last exam.
+        if g.phase == "game" && g.now >= g.end && g.patients.iter().any(|p|
+            (p.status == "examining" && !p.pending_exams.is_empty())
+            || (p.status == "waiting" && p.exam_returning)
+            || (p.status == "active" && p.ward_plan_due_at > 0))
+        {
+            g.register_exam_followthrough();
+            if g.overtime {
+                g.finish_empty_overtime();
+            }
+        }
         g.check_stress();
         Ok(g)
     }

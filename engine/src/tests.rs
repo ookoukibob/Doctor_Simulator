@@ -3055,3 +3055,45 @@ fn tutorial_hints_fund_a_skill_before_discharge_in_every_case() {
         g.apply(&json!({"kind":"upgrade","skill":"insight"})).unwrap();
     }
 }
+
+#[test]
+fn overtime_last_patient_exam_unlocks_wait_and_returns() {
+    let mut g = Game {
+        phase: "game".into(), now: 1015, end: 1020,
+        critical_enabled: true, next_arrival: 2000, ..Game::default()
+    };
+    g.spawn(1);
+    g.patients[0].countdown = 200;
+    g.advance(5, false);
+    assert!(g.overtime);
+    g.apply(&json!({"kind":"exam","i":0,"choices":["tsh"]})).unwrap();
+    assert_eq!(g.patients[0].status, "examining");
+    assert!(g.exam_overtime, "post-shift exam requires follow-through");
+    assert!(!g.overtime, "no operable rescue patient: standby must be available");
+    let due = g.patients[0].pending_exams[0].due_at;
+    while g.now < due {
+        g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+    }
+    assert_eq!(g.patients[0].status, "active");
+    assert_eq!(g.phase, "game");
+    g.apply(&json!({"kind":"discharge","i":0})).unwrap();
+    assert_eq!(g.phase, "handoff");
+}
+
+#[test]
+fn old_stuck_overtime_save_can_resume() {
+    let mut g = Game {
+        phase: "game".into(), now: 1020, end: 1020, overtime: true,
+        critical_enabled: true, next_arrival: 2000, ..Game::default()
+    };
+    g.spawn(1);
+    g.patients[0].countdown = 200;
+    g.apply(&json!({"kind":"exam","i":0,"choices":["tsh"]})).unwrap();
+    // Re-create persisted flags of the old pre-fix browser.
+    g.overtime = true; g.overtime_settled = false;
+    g.exam_overtime = false; g.patients[0].exam_followthrough = false;
+    let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+    assert!(g.exam_overtime && !g.overtime);
+    g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+    assert!(g.now > 1020);
+}

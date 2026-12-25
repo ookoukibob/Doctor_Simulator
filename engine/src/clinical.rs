@@ -699,7 +699,14 @@ impl Game {
             p.status = "examining".into();
             p.slot.clear();
             p.pending_exams.extend(pending);
-            self.assign_waiting();
+            if self.now >= self.end {
+                // An order after scheduled handoff must enter examination follow-through
+                // before the last operable rescue bed disappears.
+                self.register_exam_followthrough();
+                self.finish_empty_overtime();
+            } else {
+                self.assign_waiting();
+            }
         }
         Ok(())
     }
