@@ -119,6 +119,15 @@ pub(crate) fn prescribing_catalog(dept: &str) -> &'static Vec<V> {
     specialty(dept).map_or_else(general_drugs, |s| s.drugs()["items"].as_array().unwrap())
 }
 
+/// Exact duplicate in the game's own catalog, not a general medical equivalence.
+/// Current orders and display catalog use the one ID referenced by the case rules.
+pub(crate) fn canonical_drug_id(id: &str) -> &str {
+    match id {
+        "epoetin_alpha" => "epoetin",
+        _ => id,
+    }
+}
+
 pub(crate) fn specialty_rules() -> impl Iterator<Item = &'static V> {
     specialties().iter().flat_map(|(_, s)| s.drugs()["rules"].as_array().unwrap().iter())
 }
@@ -195,7 +204,10 @@ pub(crate) fn all_drugs() -> &'static [V] {
             .iter()
             .chain(general_drugs())
             .chain(specialties().iter().flat_map(|(_, s)| s.drugs()["items"].as_array().unwrap()))
-            .filter(|d| seen.insert(d["id"].as_str().unwrap()))
+            .filter(|d| {
+                let id = d["id"].as_str().unwrap();
+                canonical_drug_id(id) == id && seen.insert(id)
+            })
             .cloned()
             .collect()
     });

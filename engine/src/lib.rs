@@ -574,7 +574,16 @@ impl Game {
                 if kind == "exam" && self.exam_overtime && !p.exam_followthrough {
                     return Err("延时接诊期间仅处理检查返诊患者的新增检查".into());
                 }
-                let choices = ids(a, "choices");
+                let mut choices = ids(a, "choices");
+                if kind == "drug" {
+                    // Resolve exact legacy aliases before checking the offered
+                    // options and duplicate IDs, so both aliases cannot be ordered.
+                    for id in &mut choices {
+                        if canonical_drug_id(id) != id.as_str() {
+                            *id = canonical_drug_id(id).to_owned();
+                        }
+                    }
+                }
                 if matches!(kind, "diagnosis" | "drug" | "device" | "exam" | "surgery") {
                     let opts = self.options(p);
                     if kind == "drug" {

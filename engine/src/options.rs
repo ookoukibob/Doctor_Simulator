@@ -62,7 +62,11 @@ impl Game {
             let alternatives: Vec<_> = if specialty {
                 regimens::scored_plans(p).into_iter().flat_map(|plan| plan.drugs).collect()
             } else { vec![] };
-            for d in catalog {
+            let offered_catalog = || catalog.iter().filter(|d| {
+                let id = d["id"].as_str().unwrap();
+                canonical_drug_id(id) == id
+            });
+            for d in offered_catalog() {
                 let id = d["id"].as_str().unwrap();
                 let needed = correct.iter().any(|s| s == id);
                 if id == "no_drug" && !needed {
@@ -73,7 +77,7 @@ impl Game {
                 }
             }
             if !full_catalog {
-                for d in catalog {
+                for d in offered_catalog() {
                     if drug.len() >= 6 {
                         break;
                     }
