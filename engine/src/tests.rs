@@ -91,6 +91,7 @@ fn every_imported_case_has_playable_orders_and_surgery_choices() {
                 {
                     g.apply(&care_action("care", json!([correct["id"]])))
                         .unwrap();
+                    g.advance(10, true);
                 }
             }
             assert_eq!(g.patients[0].outcome, "improved", "{}", c["id"]);
@@ -2194,7 +2195,7 @@ fn care_catalog_preserves_existing_cases_and_labels_added_history() {
 }
 
 #[test]
-fn care_referral_is_direct_and_pays_once_without_medication_bonus() {
+fn completed_referral_pays_once_without_medication_bonus() {
     let mut g = care_game(92);
     let good = care_action("care", json!(["school_support"]));
     let interview = care_action("interview", json!([]));
@@ -2205,6 +2206,7 @@ fn care_referral_is_direct_and_pays_once_without_medication_bonus() {
     g = Game::load(&legacy.to_string()).unwrap();
     let mut direct = g.clone();
     direct.apply(&good).unwrap();
+    direct.advance(10, true);
     assert!(!direct.patients[0].interviewed);
     assert_eq!(direct.patients[0].correct, None);
     assert_eq!(direct.patients[0].settled_score, 45);
@@ -2217,6 +2219,7 @@ fn care_referral_is_direct_and_pays_once_without_medication_bonus() {
     assert!(g.apply(&interview).is_err());
     let mut interview_only = g.clone();
     interview_only.apply(&good).unwrap();
+    interview_only.advance(10, true);
     assert_eq!(interview_only.patients[0].correct, None);
 
     g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
@@ -2230,16 +2233,24 @@ fn care_referral_is_direct_and_pays_once_without_medication_bonus() {
         .apply(&care_action("care", json!(["school_support", "sleep"])))
         .is_err());
     g.apply(&care_action("care", json!(["sleep"]))).unwrap();
+    g.advance(10, true);
     assert_eq!(g.stats.wrong_treatments, 1);
     assert_ne!(g.patients[0].outcome, "improved");
     g.apply(&good).unwrap();
+    g.advance(10, true);
     assert_eq!(g.stats.correct_treatments, 1);
     assert_eq!(g.patients[0].settled_score, 45);
-    assert_eq!(g.coins, 44);
+    // Standby has raised morale into the 1.2× band when the result arrives:
+    // 15 prior diagnosis coins + floor((20 treatment + 9 care) × 1.2).
+    assert_eq!(g.coins, 49);
+    let ledger = serde_json::to_value(&g.doctor).unwrap();
+    assert_eq!(ledger["entries"].as_array().unwrap().iter()
+        .filter(|entry| entry["reason"] == "有效处置" && entry["at"] == g.now).count(), 1);
     assert!(!serde_json::to_string(&g.doctor)
         .unwrap()
         .contains("有效用药"));
     assert!(g.apply(&good).is_err());
+    assert_eq!((g.coins, g.stats.correct_treatments), (49, 1));
     assert!(g
         .apply(&care_action("drug", cases()[92]["correctDrugIds"].clone()))
         .is_err());
@@ -2354,6 +2365,7 @@ fn care_switching_paths_keeps_only_the_successful_final_orders() {
     medication
         .apply(&care_action("care", json!(["sleep"])))
         .unwrap();
+    medication.advance(10, true);
     medication
         .apply(&care_action("drug", cases()[92]["correctDrugIds"].clone()))
         .unwrap();
@@ -2366,6 +2378,7 @@ fn care_switching_paths_keeps_only_the_successful_final_orders() {
         referral
             .apply(&care_action("care", json!(["school_support"])))
             .unwrap();
+        referral.advance(10, true);
         referral
             .apply(&care_action("discharge", json!([])))
             .unwrap();
@@ -2572,9 +2585,11 @@ fn each_case_can_complete_its_authored_flow() {
             for alternative in valid {
                 let mut alternative_game = g.clone();
                 action(&mut alternative_game, "care", json!([alternative["id"]]));
+                alternative_game.advance(10, true);
                 assert_eq!(alternative_game.patients[0].outcome, "improved");
             }
             action(&mut g, "care", json!([correct["id"]]));
+            g.advance(10, true);
             assert_eq!(g.patients[0].treatment_tier, "referral", "{}", c["id"]);
             assert!(g.patients[0].settled_drugs.is_empty());
         } else {
@@ -2940,6 +2955,7 @@ fn monitoring_does_not_complete_care_only_cases() {
         let correct = care.iter().find(|row| row["correct"] == true).unwrap();
         g.apply(&care_action("care", json!([correct["id"]])))
             .unwrap();
+        g.advance(10, true);
         assert_eq!(g.patients[0].treatment_tier, "referral");
         assert_eq!(g.patients[0].settled_devices, ids(case, "correctDeviceIds"));
         assert_eq!(g.patients[0].settled_score, 45);
@@ -3073,6 +3089,7 @@ fn tutorial_hints_fund_a_skill_before_discharge_in_every_case() {
             }
         } else if g.patients[0].outcome != "improved" && !regimens::has_medication_route(case) {
             g.apply(&care_action("care", json!([hinted(&options["care"])[0]]))).unwrap();
+            g.advance(10, true);
         }
         assert_eq!(g.patients[0].outcome, "improved", "{}", case["id"]);
         assert_eq!((g.diag_streak, g.tx_streak, g.used_hints), (1, 1, false));

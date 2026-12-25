@@ -1,0 +1,188 @@
+use super::*;
+
+fn game() -> Game {
+    let case = all_cases()
+        .iter()
+        .position(|c| c["id"] == "exp_psy_old_carpenter")
+        .unwrap();
+    let mut g = Game {
+        phase: "game".into(),
+        department: "psychiatry".into(),
+        difficulty: "normal".into(),
+        now: 480,
+        end: 1020,
+        ..Game::default()
+    };
+    g.spawn(case);
+    let p = &mut g.patients[0];
+    p.status = "active".into();
+    p.slot = "wd-01".into();
+    p.admitted = true;
+    p.critical = false;
+    p.progression = 1e5;
+    p.deterioration = 1e5;
+    g
+}
+fn order(g: &mut Game, id: &str) -> Result<(), String> {
+    g.apply(&json!({"kind":"care","i":0,"choices":[id]}))
+}
+#[test]
+fn referral_leaves_now_returns_at_deadline_and_awards_only_once_after_reload() {
+    let mut g = game();
+    order(&mut g, "assessment").unwrap();
+    assert_eq!(g.now, 480);
+    assert_eq!(g.patients[0].status, "referring");
+    assert!(g.patients[0].slot.is_empty());
+    assert_eq!(g.stats.correct_treatments, 0);
+    assert_eq!(g.free_slot(true, false).as_deref(), Some("wd-01"));
+    assert!(order(&mut g, "assessment").is_err());
+    assert!(g.apply(&json!({"kind":"discharge","i":0})).is_err());
+    g.advance(5, true);
+    assert_eq!(g.patients[0].status, "referring");
+    assert_eq!(g.stats.correct_treatments, 0);
+    let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+    g.advance(5, true);
+    assert_eq!(g.patients[0].slot, "wd-01");
+    assert_eq!(g.patients[0].status, "active");
+    assert_eq!(g.patients[0].outcome, "improved");
+    assert_eq!(g.stats.correct_treatments, 1);
+    assert!(order(&mut g, "assessment").is_err());
+    g.advance(15, true);
+    assert_eq!(g.stats.correct_treatments, 1);
+}
+#[test]
+fn wrong_referral_waits_and_can_be_retried_after_return() {
+    let mut g = game();
+    order(&mut g, "choice_a").unwrap();
+    assert_eq!(g.stats.wrong_treatments, 0);
+    g.advance(10, true);
+    assert_eq!(g.stats.wrong_treatments, 1);
+    assert_eq!(
+        g.patients[0].clinical_feedback.as_ref().unwrap().kind,
+        ClinicalFeedbackKind::Referral
+    );
+    order(&mut g, "assessment").unwrap();
+    g.advance(10, true);
+    assert_eq!(g.stats.correct_treatments, 1);
+    assert_eq!(g.stats.wrong_treatments, 1);
+}
+#[test]
+fn referral_death_on_deadline_wins_instead_of_settling() {
+    let mut g = game();
+    g.patients[0].critical = true;
+    g.patients[0].stabilized = false;
+    g.patients[0].countdown = 10;
+    order(&mut g, "assessment").unwrap();
+    g.advance(15, true);
+    assert_eq!(g.patients[0].status, "deceased");
+    assert_eq!(g.stats.deaths, 1);
+    assert_eq!(g.stats.correct_treatments, 0);
+    assert!(serde_json::to_value(&g.patients[0]).unwrap()["pending_referral"].is_null());
+}
+#[test]
+fn referral_followthrough_at_shift_end_keeps_patient_and_wins_waiting_priority() {
+    let mut g = game();
+    g.now = g.end - 5;
+    order(&mut g, "assessment").unwrap();
+    for i in 1..=6 {
+        let mut p = g.patients[0].clone();
+        p.pending_referral = None;
+        p.status = "active".into();
+        p.slot = format!("wd-{i:02}");
+        g.patients.push(p);
+    }
+    g.advance(5, true);
+    assert!(g.exam_overtime);
+    assert_eq!(g.phase, "game");
+    g.advance(5, true);
+    assert_eq!(g.phase, "game");
+    assert_eq!(g.patients[0].status, "waiting");
+    assert_eq!(g.stats.correct_treatments, 1);
+    let mut waiting = g.patients[1].clone();
+    waiting.status = "waiting".into();
+    waiting.slot.clear();
+    waiting.spawn = g.now - 100;
+    g.patients.push(waiting);
+    g.patients[1].status = "discharged".into();
+    g.patients[1].slot.clear();
+    g.assign_waiting();
+    assert_eq!(g.patients[0].slot, "wd-01");
+    assert_eq!(g.stats.correct_treatments, 1);
+    g.apply(&json!({"kind":"discharge","i":0})).unwrap();
+    assert_eq!(g.phase, "handoff");
+}
+
+#[test]
+fn earlier_exam_or_referral_claims_first_available_bed_in_long_standby() {
+    for (check_due, expected_winner) in [(485, 1usize), (495, 0usize)] {
+        let mut g = game();
+        let seed = g.patients[0].clone();
+        order(&mut g, "assessment").unwrap(); // due 490
+        let mut examiner = seed.clone();
+        examiner.status = "examining".into();
+        examiner.slot.clear();
+        examiner.exam_from_ward = true;
+        examiner.pending_exams = vec![PendingExam {
+            id: "tsh".into(),
+            due_at: check_due,
+        }];
+        g.patients.push(examiner);
+        for bed in 2..=6 {
+            let mut p = seed.clone();
+            p.slot = format!("wd-{bed:02}");
+            g.patients.push(p);
+        }
+        g.apply(&json!({"kind":"standby","minutes":30})).unwrap();
+        assert_eq!(g.patients[expected_winner].slot, "wd-01");
+        assert_eq!(g.patients[1 - expected_winner].status, "waiting");
+        assert_eq!(g.stats.correct_treatments, 1);
+        assert!(g.patients[0].pending_referral.is_none());
+        assert!(g.patients[1].pending_exams.is_empty());
+    }
+}
+
+#[test]
+fn last_rescue_bed_can_refer_after_handoff_and_wait_for_return() {
+    let mut g = game();
+    g.now = g.end;
+    g.overtime = true;
+    g.patients[0].critical = true;
+    g.patients[0].countdown = 50;
+    g.patients[0].stabilized = false;
+    g.patients[0].slot = "op-01".into();
+    order(&mut g, "assessment").unwrap();
+    assert!(g.exam_overtime);
+    assert!(!g.overtime);
+    assert_eq!(g.now, g.end);
+    assert!(g.apply(&json!({"kind":"finish"})).is_err());
+    g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
+    assert!(g.patients[0].stabilized);
+    assert_eq!(g.patients[0].slot, "op-01");
+    assert_eq!(g.stats.correct_treatments, 1);
+    assert_eq!(g.phase, "game");
+    g.apply(&json!({"kind":"discharge","i":0})).unwrap();
+    assert_eq!(g.phase, "handoff");
+}
+
+#[test]
+fn outpatient_referral_waits_for_original_type_despite_empty_general_wards() {
+    let mut g = game();
+    g.department = "cardiology".into();
+    g.patients[0].slot = "op-01".into();
+    let seed = g.patients[0].clone();
+    order(&mut g, "assessment").unwrap();
+    for bed in 1..=g.outpatient_capacity() {
+        let mut p = seed.clone();
+        p.slot = format!("op-{bed:02}");
+        g.patients.push(p);
+    }
+    g.advance(10, true);
+    assert_eq!(g.patients[0].status, "waiting");
+    assert!(g.patients[0].referral_returning);
+    assert!(g.patients[0].slot.is_empty());
+    assert_eq!(g.free_slot(true, false).as_deref(), Some("wd-01"));
+    g.patients[1].status = "discharged".into();
+    g.patients[1].slot.clear();
+    g.assign_waiting();
+    assert_eq!(g.patients[0].slot, "op-01");
+}

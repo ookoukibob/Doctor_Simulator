@@ -17,6 +17,16 @@ fn number(value: &V) -> i32 {
 }
 
 impl Patient {
+    pub(super) fn is_returning(&self) -> bool {
+        self.exam_returning || self.referral_returning
+    }
+    pub(super) fn awaits_followthrough(&self) -> bool {
+        (self.status == "examining" && !self.pending_exams.is_empty())
+            || (self.status == "referring" && self.pending_referral.is_some())
+            || (self.status == "waiting" && self.is_returning())
+            || (self.status == "active" && self.ward_plan_due_at > 0)
+    }
+
     // One latest corrective message per visit, but a successful unrelated action
     // is not evidence that the outstanding correction was resolved.
     fn clear_feedback(&mut self, kind: ClinicalFeedbackKind) {
@@ -298,39 +308,12 @@ impl Game {
                         return Err("请先落实当前病例的床旁监护与支持".into());
                     }
                 }
-                p.referral = option["label"].as_str().unwrap_or_default().into();
-                if option["correct"] == true {
-                    p.clear_feedback(ClinicalFeedbackKind::Referral);
-                    // 走非药物路线时只结算本次评估，不把之前的失败医嘱当作有效处方。
-                    if p.treatment_tier != "monitoring" {
-                        p.clear_feedback(ClinicalFeedbackKind::Treatment);
-                        p.settled_devices.clear();
-                    }
-                    p.outcome = "improved".into();
-                    p.treatment_tier = "referral".into();
-                    p.treated_wrong_dx = false;
-                    p.drugs.clear();
-                    p.devices.clear();
-                    p.settled_drugs.clear();
-                    p.drugs_confirmed = false;
-                    p.devices_confirmed = false;
-                    if p.critical && !p.stabilized {
-                        self.stats.stabilized += 1;
-                    }
-                    p.stabilized = true;
-                    p.unstable = false;
-                    p.countdown = 0;
-                    p.severity = (p.severity - 1).max(0);
-                    p.settled_score = treatment_score(p).0;
-                    self.stats.correct_treatments += 1;
-                    self.reward_treatment(i, 0);
-                    self.emit("change", Some(i), "评估转介完成".into());
-                } else {
-                    self.stats.wrong_treatments += 1;
-                    self.tx_streak = 0;
-                    self.corrective(i, ClinicalFeedbackKind::Referral, "转介方向不符，可重新选择".into());
-                }
-                10
+                let id = option["id"].as_str().unwrap().to_owned();
+                let due_at = self.now + self.minutes(10);
+                self.patients[i].pending_referral = Some(PendingReferral { id, due_at });
+                self.leave_for_service(i, "referring");
+                self.emit("referral", Some(i), "已开具转介，患者离床前往评估".into());
+                return Ok(());
             }
             "reassess" => {
                 let id = single()?;
@@ -697,6 +680,70 @@ impl Game {
         Ok(())
     }
 
+    /// Checks and referrals are off-bed services during the same visit.
+    fn leave_for_service(&mut self, i: usize, status: &str) {
+        let p = &mut self.patients[i];
+        p.exam_from_ward = p.slot.starts_with("wd-");
+        p.status = status.into();
+        p.slot.clear();
+        if self.now >= self.end {
+            self.register_exam_followthrough();
+            self.finish_empty_overtime();
+        } else {
+            self.assign_waiting();
+        }
+    }
+
+    pub(crate) fn settle_referral(&mut self, i: usize) {
+        let p = &mut self.patients[i];
+        let Some(pending) = p.pending_referral.take() else { return };
+        if p.status != "referring" { return; }
+        let option = p.data()["carePlan"].as_array().and_then(|rows| rows.iter().find(|o| o["id"] == pending.id));
+        if let Some(option) = option {
+            p.referral = option["label"].as_str().unwrap_or_default().into();
+            if option["correct"] == true {
+                p.clear_feedback(ClinicalFeedbackKind::Referral);
+                // 走非药物路线时只结算本次评估，不把之前的失败医嘱当作有效处方。
+                if p.treatment_tier != "monitoring" {
+                    p.clear_feedback(ClinicalFeedbackKind::Treatment);
+                    p.settled_devices.clear();
+                }
+                p.outcome = "improved".into();
+                p.treatment_tier = "referral".into();
+                p.treated_wrong_dx = false;
+                p.drugs.clear();
+                p.devices.clear();
+                p.settled_drugs.clear();
+                p.drugs_confirmed = false;
+                p.devices_confirmed = false;
+                if p.critical && !p.stabilized {
+                    self.stats.stabilized += 1;
+                }
+                p.stabilized = true;
+                p.unstable = false;
+                p.countdown = 0;
+                p.severity = (p.severity - 1).max(0);
+                p.settled_score = treatment_score(p).0;
+                self.stats.correct_treatments += 1;
+                self.reward_treatment(i, 0);
+                self.emit("change", Some(i), "评估转介完成".into());
+            } else {
+                self.stats.wrong_treatments += 1;
+                self.tx_streak = 0;
+                self.corrective(i, ClinicalFeedbackKind::Referral, "转介方向不符，可重新选择".into());
+            }
+        }
+        let p = &mut self.patients[i];
+        p.status = "waiting".into();
+        p.referral_returning = true;
+        p.spawn = self.now;
+        p.wait = 0;
+        self.assign_waiting();
+        if self.patients[i].status == "waiting" {
+            self.emit("referral", Some(i), "转介结果已回，等候空位续诊".into());
+        }
+    }
+
     fn examine(&mut self, i: usize, choices: Vec<String>) -> Result<(), String> {
         let mut pending = Vec::new();
         let p = &self.patients[i];
@@ -721,18 +768,8 @@ impl Game {
             if p.pending_exams.is_empty() {
                 p.exam_batch_done.clear();
             }
-            p.exam_from_ward = p.slot.starts_with("wd-");
-            p.status = "examining".into();
-            p.slot.clear();
             p.pending_exams.extend(pending);
-            if self.now >= self.end {
-                // An order after scheduled handoff must enter examination follow-through
-                // before the last operable rescue bed disappears.
-                self.register_exam_followthrough();
-                self.finish_empty_overtime();
-            } else {
-                self.assign_waiting();
-            }
+            self.leave_for_service(i, "examining");
         }
         Ok(())
     }
@@ -2182,6 +2219,7 @@ mod tests {
                     }
                     g.apply(&json!({"kind":"care","i":0,"choices":[route["id"]]}))
                         .unwrap();
+                    g.advance(10, true);
                 }
                 let p = &g.patients[0];
                 assert_eq!(p.correct, Some(true), "{}", c["id"]);
@@ -2330,3 +2368,6 @@ mod feedback_state_tests;
 
 #[cfg(test)]
 mod catalog_feedback_tests;
+
+#[cfg(test)]
+mod referral_timing_tests;

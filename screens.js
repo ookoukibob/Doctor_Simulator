@@ -608,8 +608,8 @@ function tutorialStep() {
             : '技能均已满级。可以打开医生状态看看，或直接点「下一步」。';
     }
     if (!['make_diagnosis','core_treatment'].includes(step.id)) return step;
-    if (p && (p.status === 'examining' || p.ward_plan_due_at > 0 || p.status === 'waiting')) {
-        const due = Math.max(p.ward_plan_due_at, ...p.pending_exams.map(item => item.due_at));
+    if (p && (p.status === 'referring' || p.status === 'examining' || p.ward_plan_due_at > 0 || p.status === 'waiting')) {
+        const due = Math.max(p.pending_referral?.due_at || 0, p.ward_plan_due_at, ...p.pending_exams.map(item => item.due_at));
         const minutes = [15,30,60].find(n => Math.ceil(n * getDifficultyMultiplier(gameState.difficulty) / 5) * 5 >= due - snapshot.now) || 60;
         const waiting = p.status === 'waiting';
         step.mobileDrawer = 'close';
@@ -619,7 +619,7 @@ function tutorialStep() {
         step.pointerLabel = step.waitMinutes && !isCompactViewport() ? '待命' : '';
         step.interactive = Boolean(step.waitMinutes) && !isCompactViewport();
         step.taskPrompt = waiting ? '报告已回，患者在等空床。可点「下一步」跳过，腾出床位后再接诊。'
-            : `${p.name}正在${p.ward_plan_due_at ? '接受留观处置' : '检查'}。可先待命等回报，或点「下一步」跳过本步实操。`;
+            : `${p.name}正在${p.pending_referral ? '转介评估' : p.ward_plan_due_at ? '接受留观处置' : '检查'}。可先待命等回报，或点「下一步」跳过本步实操。`;
     } else if (!p || p.status !== 'active' || p.inSurgery) {
         step.browse = true;
         step.selector = null;
@@ -1602,6 +1602,7 @@ function renderShiftReviewScreen(container) {
         active: ['在院', ''],
         waiting: ['候诊', ''],
         examining: ['检查中', ''],
+        referring: ['转介中', ''],
         left: ['候诊离开', 'is-bad'],
         dead: ['死亡', 'is-bad']
     };
@@ -1798,7 +1799,7 @@ function renderGameHUD() {
     const previousChart = document.getElementById('patientHistoryBody');
     const historyType = previousChart?.dataset.chartType;
     const historyScrollTop = previousChart?.scrollTop || 0;
-    const examQueueScrollTop = document.getElementById('examiningPatientList')?.scrollTop || 0;
+    const queueScroll = ['examiningPatientList', 'referringPatientList'].map(id => [id, document.getElementById(id)?.scrollTop || 0]);
     const shiftLabel = gameState.shiftType === 'day' ? '白班' : '夜班';
     const deptName = getDeptName(gameState.department);
     const p = getSelectedPatient();
@@ -1946,6 +1947,7 @@ function renderGameHUD() {
         : '';
     const backdropStateClass = drawerActive && !isFreshOpen ? 'open' : '';
     const examining = gameState.patients.filter(patient => patient.status === 'examining');
+    const referring = gameState.patients.filter(patient => patient.status === 'referring' && patient.pending_referral);
     const dockHiddenInitial = compact && drawerActive && !isFreshOpen;
     if (compact && drawerActive) {
         mobileUIState.moreMenuOpen = false;
@@ -1956,7 +1958,7 @@ function renderGameHUD() {
   <div class="game-header"><div class="shift-timeline" aria-hidden="true"><i style="width:${elapsed}%"></i></div>
     <div>
       <div class="dept-title" title="${escapeHtml(deptName)}">${pixel(gameState.shiftType==="night"?"moon":"sun")} ${compact ? getDeptPrimaryName(gameState.department) : deptName}<span class="shift-name"> · ${shiftLabel}</span></div>
-      <div class="dept-sub">第${snapshot.level}班 · 候诊${gameState.waitingQueue.length}人 ${examining.length ? `<span>· 检查中${examining.length}人</span>` : ''}</div>
+      <div class="dept-sub">第${snapshot.level}班 · 候诊${gameState.waitingQueue.length}人 ${examining.length ? `<span>· 检查中${examining.length}人</span>` : ''}${referring.length ? `<span>· 转介中${referring.length}人</span>` : ''}</div>
     </div>
     <div class="game-header-right">
       <div>
@@ -1991,6 +1993,10 @@ function renderGameHUD() {
           const due = Math.max(...patient.pending_exams.map(exam => exam.due_at));
           return `<li data-examining-patient="${escapeHtml(patient.uid)}"><span>${escapeHtml(patient.name)}</span><span>预计 ${formatTime(due)} 完成</span></li>`;
       }).join('') || '<li class="exam-queue-empty">暂无检查中的患者</li>'}</ul>
+      ${referring.length ? `<h3 id="referralQueueHeading">转介中 <small>${referring.length} 人</small></h3>
+      <ul class="examining-patient-list" id="referringPatientList" tabindex="0" aria-labelledby="referralQueueHeading">
+        ${referring.map(patient => `<li data-referring-patient="${escapeHtml(patient.uid)}"><span>${escapeHtml(patient.name)}</span><span>预计 ${formatTime(patient.pending_referral.due_at)} 返回</span></li>`).join('')}
+      </ul>` : ''}
     </section>
     ${compact ? '</div>' : ''}
     <aside class="patient-history" id="patientHistory" data-patient-id="${p ? escapeHtml(p.uid) : ''}" aria-labelledby="patientHistoryHeading" tabindex="-1">
@@ -2029,8 +2035,10 @@ function renderGameHUD() {
 </div>`;
 
     placeExamQueue();
-    const examQueueList = document.getElementById('examiningPatientList');
-    if (examQueueList) examQueueList.scrollTop = examQueueScrollTop;
+    for (const [id, top] of queueScroll) {
+        const list = document.getElementById(id);
+        if (list) list.scrollTop = top;
+    }
 
     document.querySelectorAll('.slot-cell').forEach(el => {
         el.addEventListener('click', () => {

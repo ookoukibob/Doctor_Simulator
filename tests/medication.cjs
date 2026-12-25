@@ -192,6 +192,10 @@ async function run(browser, width, height) {
         await click(`#careForm input[value="${c.carePlan.find(x=>x.correct).id}"]`);
         await click('#careConfirm');
         await settle();
+        assert.equal((await state()).patient.status,'referring');
+        if(touch)await click('#btnMobileMore');
+        await click('#btnStandby15');await settle();
+        await click('[data-slot="'+(await state()).patient.slot+'"]');
         assert.equal((await state()).patient.treatment_tier,'referral');
 
         assert.equal(await next.count(), 0);

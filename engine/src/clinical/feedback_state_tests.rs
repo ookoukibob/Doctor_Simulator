@@ -35,6 +35,7 @@ fn persisted_latest_feedback_does_not_depend_on_notifications_or_outcome() {
     let wrong = rows.iter().find(|o| o["correct"] != true).unwrap()["id"].as_str().unwrap();
     let right = rows.iter().find(|o| o["correct"] == true).unwrap()["id"].as_str().unwrap();
     act(&mut g, "care", &[wrong]);
+    g.advance(10, true);
     let f = feedback(&g);
     assert_eq!(f["kind"], "referral");
     assert_eq!(f["text"], "转介方向不符，可重新选择");
@@ -55,6 +56,7 @@ fn persisted_latest_feedback_does_not_depend_on_notifications_or_outcome() {
     loaded.apply(&json!({"kind":"diagnosis","i":1,"choices":[loaded.patients[1].data()["correctDiagnosisId"]]})).unwrap();
     assert_eq!(feedback(&loaded), f);
     act(&mut loaded, "care", &[right]);
+    loaded.advance(10, true);
     assert!(feedback(&loaded).is_null());
 }
 
@@ -187,6 +189,7 @@ fn completed_monitoring_extra_warning_survives_referral_and_reassessment() {
     assert!(f["text"].as_str().unwrap().contains("额外"));
     assert!(!f["text"].as_str().unwrap().contains("仍需评估转介"), "persist only the lasting warning, not a transient prerequisite");
     act(&mut g,"care",&["assessment"]);
+    g.advance(10, true);
     assert_eq!(g.patients[0].outcome,"improved");
     assert_eq!(g.patients[0].settled_score,45);
     assert_eq!(feedback(&g),f,"completed referral doesn't undo extra settled monitoring order");

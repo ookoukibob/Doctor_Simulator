@@ -72,7 +72,18 @@ async function run(browser,width,height){
             await click('#btnCareJump');
             // Radio controls use diagnosis-independent authored option IDs.
             await click(`#careForm input[value="${id}"]`);
+            const before=await page.evaluate(()=>snapshot.now);
             await click('#careConfirm');await settle();
+            const away=await state();assert.equal(away.status,'referring');
+            assert.equal(away.slot,'');assert.equal(before,await page.evaluate(()=>snapshot.now));
+            const row=page.locator('[data-referring-patient="0"]');
+            assert(await row.isVisible());assert.match(await row.innerText(),/预计.*返回/);
+            const due=away.pending_referral.due_at;
+            await page.reload();await click('#btnContinue');await page.waitForSelector('[data-referring-patient]');
+            assert.equal((await state()).pending_referral.due_at,due);
+            if(touch)await click('#btnMobileMore');await click('#btnStandby15');await settle();
+            assert.equal((await state()).status,'active');assert.equal(await row.count(),0);
+            await click('[data-slot="'+(await state()).slot+'"]');await page.waitForSelector('#btnCareJump');
         };
         await chooseCare(wrong.id);
         assert.equal((await state()).outcome,'');await readCorrection(/转介方向不符/);
