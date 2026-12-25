@@ -91,9 +91,6 @@ impl Patient {
                 "开具诊断"
             });
         }
-        if review && !self.physical {
-            missing.push("查体");
-        }
         if review && !self.interviewed {
             missing.push("知情人访谈");
         }

@@ -60,7 +60,7 @@ function loadBrowserBridge(writeSave = (k, v) => storage.set(k, v)) {
         const candidates=base.cases.map((c,i)=>({c,i})).filter(({c})=>c.department===dept);
         const patients=candidates.map(({c,i},n)=>({...patient,case:i,slot:'wd-01',status:'active',
             critical:false,unstable:false,variant:0,diagnosis:c.correctDiagnosisId,correct:true,
-            physical:true,interviewed:true,outcome:'',surgery_until:0,ward_plan_due_at:0,
+            physical:false,interviewed:true,outcome:'',surgery_until:0,ward_plan_due_at:0,
             drugs:[],devices:[],drugs_confirmed:false,devices_confirmed:false,
             settled_drugs:[],settled_devices:[],settled_score:0,treatment_tier:''}));
         storage.set(key,JSON.stringify({...template,department:dept,patients}));
@@ -80,7 +80,7 @@ function loadBrowserBridge(writeSave = (k, v) => storage.set(k, v)) {
         });
     }
     assert.equal(available,502); assert.equal(blocked,579); assert.equal(ward,1);
-    console.log('All 1082 authored cases: 502 available, 579 without an ordinary route, 1 ward');
+    console.log('All 1082 authored cases without physical exam: 502 available, 579 without an ordinary route, 1 ward');
 
     const repairs=['ext_general_internal_hp_dyspepsia','ext_gastroenterology_hp_duodenal_ulcer',
         'ext_general_internal_asthma_cough_variant','ext_general_internal_abx_diarrhea'];

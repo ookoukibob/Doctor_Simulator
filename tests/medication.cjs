@@ -209,9 +209,10 @@ async function run(browser, width, height) {
         await diagnose(c.correctDiagnosisId);
         await navigate({label:/评估转介/, cancel:'#careCancel'});
 
-        c = await seed('exp_psy_adhd_lost_handoffs');
+        c = await seed('exp_psy_old_carpenter');
         assert(await page.locator('#btnDrug').isDisabled());
-        await status(/开药前.*诊断.*查体.*知情人访谈/);
+        await status(/开药前.*诊断.*知情人访谈/);
+        assert.doesNotMatch(await page.locator('#medicationStatus').innerText(), /查体/);
         await navigate({label:/诊断/, cancel:'#diagClose'});
         const wrong = await page.evaluate(() => snapshot.options[0].diagnosis.find(d =>
             d.id !== snapshot.cases[snapshot.patients[0].case].correctDiagnosisId).id);
@@ -219,9 +220,6 @@ async function run(browser, width, height) {
         assert(await page.locator('#btnDrug').isDisabled());
         await navigate({label:/诊断/, cancel:'#diagClose'});
         await diagnose(c.correctDiagnosisId);
-        await navigate({label:/查体/, focus:'#btnPhysicalExam'});
-        await click('#btnPhysicalExam');
-        await settle();
         assert(await page.locator('#btnDrug').isDisabled());
         await status(/知情人访谈/);
         await navigate({label:/访谈/, focus:'#btnInterview'});
@@ -232,7 +230,13 @@ async function run(browser, width, height) {
         await click('#btnDrug');
         await page.fill('#drugSearch', c.correctDrugIds[0]);
         assert(await page.locator(`[data-drug-choice="${c.correctDrugIds[0]}"]`).isVisible());
-        await click('#drugClose');
+        await click(`[data-drug-choice="${c.correctDrugIds[0]}"]`);
+        await click('#drugConfirm');
+        await settle();
+        const withoutPhysical = (await state()).patient;
+        assert.equal(withoutPhysical.physical, false);
+        assert.equal(withoutPhysical.outcome, 'improved');
+        assert.equal(withoutPhysical.settled_score, 45);
 
         c = await seed('card_hfpef_02');
         await diagnose(c.correctDiagnosisId);

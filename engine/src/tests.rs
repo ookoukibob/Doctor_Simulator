@@ -967,7 +967,7 @@ fn later_line_switch_requires_case_evidence_and_only_one_alternative_scores() {
         .position(|c| c["id"] == "ext_psychiatry_9694f079")
         .unwrap();
     for (choices, physical, credited, extras, wrong, expect_synergy) in [
-        (vec!["quetiapine"], false, 0, 0, 1, false),
+        (vec!["quetiapine"], false, 1, 0, 0, false),
         (vec!["quetiapine"], true, 1, 0, 0, false),
         (vec!["olanzapine"], true, 1, 0, 0, false),
         (vec!["quetiapine", "olanzapine"], true, 1, 0, 0, true),
@@ -2855,31 +2855,56 @@ fn candidate_routes_validate_catalog_and_dual_orders_in_either_order() {
 }
 
 #[test]
-fn imported_special_case_cannot_use_conditional_drug_before_its_evidence_gate() {
+fn reviewed_replacement_needs_the_matching_diagnosis_not_a_bedside_exam() {
     let i = cases()
         .iter()
         .position(|c| c["id"] == "ext_psychiatry_9694f079")
         .unwrap();
     let c = &cases()[i];
     let mut g = care_game(i);
+    let wrong = c["diagnosisOptions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["id"] != c["correctDiagnosisId"])
+        .unwrap();
+    g.apply(&care_action("diagnosis", json!([wrong["id"]])))
+        .unwrap();
+    assert!(regimens::scored_plans(&g.patients[0]).is_empty());
     g.apply(&care_action("diagnosis", json!([c["correctDiagnosisId"]])))
         .unwrap();
     for id in ["quetiapine", "olanzapine"] {
-        assert!(!regimens::scored_plans(&g.patients[0])
-            .iter()
-            .any(|p| p.drugs == [id]));
-        assert!(g.options(&g.patients[0])["drug"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|o| o["id"] == id && o["common"] == false));
+        let mut trial = g.clone();
+        trial.apply(&care_action("drug", json!([id]))).unwrap();
+        assert!(!trial.patients[0].physical);
+        assert_eq!(trial.patients[0].settled_score, 45);
     }
-    g.apply(&care_action("physical", json!([]))).unwrap();
-    for id in ["quetiapine", "olanzapine"] {
-        let mut clone = g.clone();
-        clone.apply(&care_action("drug", json!([id]))).unwrap();
-        assert_eq!(clone.patients[0].settled_score, 45);
-    }
+}
+
+#[test]
+fn old_carpenter_can_prescribe_after_interview_without_physical() {
+    let i = cases()
+        .iter()
+        .position(|c| c["id"] == "exp_psy_old_carpenter")
+        .unwrap();
+    let mut g = care_game(i);
+    let dx = cases()[i]["correctDiagnosisId"].clone();
+    g.apply(&care_action("diagnosis", json!([dx]))).unwrap();
+    let drug = care_action("drug", json!(["rivastigmine"]));
+    assert_eq!(
+        g.options(&g.patients[0])["treatment"]["missing"],
+        json!(["知情人访谈"])
+    );
+    assert!(g.apply(&drug).unwrap_err().contains("知情人访谈"));
+    g.apply(&care_action("interview", json!([]))).unwrap();
+    assert_eq!(g.options(&g.patients[0])["treatment"]["canOrderDrug"], true);
+    g.apply(&drug).unwrap();
+    assert_eq!(g.patients[0].outcome, "improved");
+    assert_eq!(g.patients[0].settled_score, 45);
+    assert!(
+        !g.patients[0].physical,
+        "prescribing must not auto-credit a physical exam"
+    );
 }
 
 #[test]

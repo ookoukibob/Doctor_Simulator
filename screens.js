@@ -638,7 +638,6 @@ function tutorialStep() {
             btnDrug:'打开用药，按教学提示开立药物',
             btnDevice:'请勾选全部标出的支持仪器并确认',
             btnCareJump:'打开评估转介，提交推荐方案',
-            btnPhysicalExam:'用药前先补做查体',
             btnInterview:'用药前先完成知情人访谈',
             btnTransfer:'先收治入院，再开具留观处置',
             btnExam:'留观前还需检查，请补齐肾功能和血气分析',

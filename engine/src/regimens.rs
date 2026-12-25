@@ -35,7 +35,9 @@ struct Rule {
     line: usize,
     reviewed_for_game: bool,
     replace_legacy: bool,
-    requires_physical: bool,
+    // Authored metadata about evidence in the chart. A bedside exam is not an order gate.
+    #[serde(rename = "requiresPhysical")]
+    _physical_context: bool,
     source: String,
     trials: Vec<Trial>,
 }
@@ -156,7 +158,6 @@ fn rule_ready(rule: &Rule, p: &Patient) -> bool {
     p.medication_ready()
         && p.correct == Some(true)
         && p.diagnosis == rule.diagnosis_id
-        && (!rule.requires_physical || p.physical)
 }
 
 fn supported_rules(case: &V) -> Vec<&'static Rule> {
@@ -213,10 +214,8 @@ pub(crate) fn scored_plans(p: &Patient) -> Vec<ScoredPlan> {
             });
         }
     }
-    // If a reviewed replacement rule gates this case on physical exam (e.g. EPS detection),
-    // also require diagnosis + physical exam before activating case-level alternatives.
-    let requires_gate = declared_rules(case).any(|r| r.replace_legacy && r.requires_physical);
-    if requires_gate && !(p.correct == Some(true) && p.physical) {
+    // Keep the replacement and its alternatives tied to the confirmed diagnosis.
+    if replaced && p.correct != Some(true) {
         return result;
     }
     if let Some(regimens) = case["effectiveRegimens"].as_array() {

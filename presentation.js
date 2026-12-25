@@ -409,9 +409,6 @@ function medicationNavigation(p) {
         if (!p.carried && (missing.includes('开具诊断') || missing.includes('确认正确诊断'))) {
             return {text, actionId:'btnDiag', label:'打开诊断'};
         }
-        if (missing.includes('查体') && !p.hasSeenPhysicalExam) {
-            return {text, actionId:'btnPhysicalExam', label:'定位查体', focusOnly:true};
-        }
         if (missing.includes('知情人访谈') && !p.interviewed && p.caseData.interview) {
             return {text, actionId:'btnInterview', label:'定位知情人访谈', focusOnly:true};
         }
