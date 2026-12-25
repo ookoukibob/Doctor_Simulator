@@ -37,12 +37,42 @@ async function run(browser, width, height) {
                 `patient workbench clipped at ${width}x${height}: ${JSON.stringify({rect,exit})}`);
         }
     };
-    const diagnose = async id => {
+    const next = page.locator('#medicationStatus #medicationNextAction');
+    const unchanged = () => page.evaluate(key => ({
+        now:snapshot.now, score:snapshot.score, coins:snapshot.coins,
+        patient:snapshot.patients[0], save:localStorage.getItem(key)
+    }), key);
+    const navigate = async ({label, cancel, focus}) => {
+        assert(await next.isVisible(), 'medication status needs a clickable next step: ' + label);
+        assert.match(await next.innerText(), label);
+        const before = await unchanged();
+        await click('#medicationNextAction');
+        await settle();
+        if (cancel) {
+            assert(await page.locator(cancel).isVisible(), 'wrong modal for ' + label);
+            assert.equal(await page.locator('.modal-panel .hint-highlight, .modal-panel .hint-badge').count(), 0);
+        } else {
+            assert.equal(await page.locator('.modal-panel').count(),0);
+            const hit = await page.locator(focus).evaluate(el => {
+                const r = el.getBoundingClientRect();
+                return el === document.activeElement &&
+                    el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+            });
+            assert(hit, 'navigation must focus a visible, clickable ' + focus);
+        }
+        assert.deepEqual(await unchanged(), before, 'navigation must not dispatch a clinical action');
+        if (cancel) {
+            await click(cancel);
+            await settle();
+            assert.deepEqual(await unchanged(), before, 'cancelling must leave the original save untouched');
+        }
+    };
+    const diagnose = async (id, correct = true) => {
         await click('#btnDiag');
         await click(`[data-diag-id="${id}"]`);
         await click('#diagConfirm');
         await settle();
-        assert.equal((await state()).patient.correct, true);
+        assert.equal((await state()).patient.correct, correct);
     };
     try {
         await page.goto(url);
@@ -57,9 +87,9 @@ async function run(browser, width, height) {
         await settle();
         const template = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
         assert(template.patients.some(p => p.status === 'active'));
-        const seed = async (id, ward = false) => {
+        const seed = async (id, ward = false, extra = {}) => {
             const slot = ward ? 'wd-01' : 'op-01';
-            const c = await page.evaluate(({key, id, ward, template, slot}) => {
+            const c = await page.evaluate(({key, id, ward, template, slot, extra}) => {
                 const index = snapshot.cases.findIndex(c => c.id === id);
                 const c = snapshot.cases[index];
                 if (!c) throw Error('Missing fixture ' + id);
@@ -72,10 +102,10 @@ async function run(browser, width, height) {
                     diagnosis:'', correct:null, physical:false, interviewed:false,
                     exams:ward ? c.exams.filter(e => c.wardPlan.requiredExamIds.includes(e.id)) : [],
                     drugs:[], devices:[], drugs_confirmed:false, devices_confirmed:false,
-                    settled_drugs:[], settled_devices:[], ward_plan_due_at:0, ward_order_penalty:0}];
+                    settled_drugs:[], settled_devices:[], ward_plan_due_at:0, ward_order_penalty:0, ...extra}];
                 localStorage.setItem(key, JSON.stringify(template));
                 return c;
-            }, {key,id,ward,template,slot});
+            }, {key,id,ward,template,slot,extra});
             await page.reload();
             await click('#btnContinue');
             await page.waitForSelector('#btnDoctor');
@@ -94,25 +124,46 @@ async function run(browser, width, height) {
         let c = await seed('ext_oncology_lung_adeno');
         assert(await page.locator('#btnDrug').isDisabled());
         await status(/无普通用药.*评估转介/);
+        await navigate({label:/评估转介/, cancel:'#careCancel'});
         await diagnose(c.correctDiagnosisId);
         assert.equal((await state()).treatment.drugBlockReason,'no_route');
-        await click('#btnCareJump');
+        await click('#medicationNextAction');
+        assert.equal(await page.locator('#careForm :checked').count(), 0);
         await click(`#careForm input[value="${c.carePlan.find(x=>x.correct).id}"]`);
         await click('#careConfirm');
         await settle();
         assert.equal((await state()).patient.treatment_tier,'referral');
 
+        assert.equal(await next.count(), 0);
+
+        c = await seed('card_flutter_cti_01');
+        assert(await page.locator('#btnDrug').isDisabled());
+        await navigate({label:/仪器/, cancel:'#devClose'});
+        await diagnose(c.correctDiagnosisId);
+        await devices(c);
+        assert.equal((await state()).patient.treatment_tier, 'monitoring');
+        await navigate({label:/评估转介/, cancel:'#careCancel'});
+
         c = await seed('exp_psy_adhd_lost_handoffs');
         assert(await page.locator('#btnDrug').isDisabled());
         await status(/开药前.*诊断.*查体.*知情人访谈/);
+        await navigate({label:/诊断/, cancel:'#diagClose'});
+        const wrong = await page.evaluate(() => snapshot.options[0].diagnosis.find(d =>
+            d.id !== snapshot.cases[snapshot.patients[0].case].correctDiagnosisId).id);
+        await diagnose(wrong, false);
+        assert(await page.locator('#btnDrug').isDisabled());
+        await navigate({label:/诊断/, cancel:'#diagClose'});
         await diagnose(c.correctDiagnosisId);
+        await navigate({label:/查体/, focus:'#btnPhysicalExam'});
         await click('#btnPhysicalExam');
         await settle();
         assert(await page.locator('#btnDrug').isDisabled());
         await status(/知情人访谈/);
+        await navigate({label:/访谈/, focus:'#btnInterview'});
         await click('#btnInterview');
         await settle();
         assert(await page.locator('#btnDrug').isEnabled());
+        assert(await page.locator('#btnCareJump').isEnabled(), 'prescribing and authored care coexist');
         await click('#btnDrug');
         await page.fill('#drugSearch', c.correctDrugIds[0]);
         assert(await page.locator(`[data-drug-choice="${c.correctDrugIds[0]}"]`).isVisible());
@@ -129,9 +180,31 @@ async function run(browser, width, height) {
         assert.equal(pending.patient.drugs_confirmed,true);
         assert.notEqual(pending.patient.outcome,'improved');
         assert(!(await page.locator('#medicationStatus').innerText()).includes('血压监测'));
+        await navigate({label:/仪器/, cancel:'#devClose'});
         await devices(c);
         assert.equal((await state()).patient.outcome,'improved');
         await status(/治疗已完成/);
+        assert.equal(await next.count(), 0);
+
+        c = await seed('card_hfpef_02');
+        await devices(c);
+        await navigate({label:/诊断/, cancel:'#diagClose'});
+        const wrongOrdinary = await page.evaluate(() => snapshot.options[0].diagnosis.find(d =>
+            d.id !== snapshot.cases[snapshot.patients[0].case].correctDiagnosisId).id);
+        await diagnose(wrongOrdinary, false);
+        assert(await page.locator('#btnDrug').isEnabled(), 'ordinary prescriptions do not require a correct diagnosis');
+        await devices(c);
+        await navigate({label:/药/, cancel:'#drugClose'});
+        await diagnose(c.correctDiagnosisId); // Changing diagnosis clears any pending old orders.
+        await devices(c);
+        await status(/仪器医嘱已记录.*药物/);
+        assert(!(await page.locator('#medicationStatus').innerText()).includes('恩格列净'));
+        await click('#medicationNextAction');
+        assert.equal(await page.locator('[data-drug-choice][aria-checked="true"]').count(), 0);
+        for (const id of c.correctDrugIds) await click(`[data-drug-choice="${id}"]`);
+        await click('#drugConfirm');
+        await settle();
+        assert.equal((await state()).patient.outcome,'improved');
 
         c = await seed('ext_general_internal_hp_dyspepsia');
         await diagnose(c.correctDiagnosisId);
@@ -147,8 +220,9 @@ async function run(browser, width, height) {
         assert(await page.locator('#btnDrug').isDisabled());
         assert.equal((await state()).treatment.drugBlockReason,'ward_plan');
         await status(/留观处置.*开立/);
+        await navigate({label:/留观处置/, cancel:'#wardPlanCancel'});
         await devices(c);
-        await click('#btnWardPlan');
+        await click('#medicationNextAction');
         for (const choice of c.wardPlan.options.filter(x => x.points === 10 || x.group === 'care' && x.points > 0)) {
             await click(`[data-ward-choice="${choice.id}"]`);
         }
@@ -158,6 +232,32 @@ async function run(browser, width, height) {
         assert(started.patient.ward_plan_due_at > 0);
         assert.equal(started.patient.ward_order_penalty,0);
         await status(/留观处置执行中/);
+        assert.equal(await next.count(), 0);
+
+        await seed('card_hfpef_02', false, {surgery_until:9999});
+        await status(/手术/);
+        assert.equal(await next.count(), 0);
+
+        // Inactive patients cannot be selected in the HUD. Exercise the same presentation
+        // boundary for inactive and no-candidate views without manufacturing a new case.
+        const guards = await page.evaluate(() => {
+            const p = getSelectedPatient();
+            const model = (patient, treatment) => {
+                const item = {...p, ...patient, options:{...p.options, careFallback:true,
+                    care:[{id:'unplanned_referral'}], treatment:{...p.options.treatment, ...treatment}}};
+                return {status:medicationStatusText(item),
+                    action:getPatientWorkflowGuidance(item).steps.find(s=>s.key==='treat')?.actionId ?? null};
+            };
+            return [
+                model({status:'examining'}, {drugBlockReason:'inactive'}),
+                model({inSurgery:false}, {drugBlockReason:'no_options',hasDrugRoute:true,canOrderDrug:false,missing:[]}),
+                model({inSurgery:false}, {drugBlockReason:'no_route',hasDrugRoute:false,canOrderDrug:false,canOrderDevice:false})
+            ];
+        });
+        assert.match(guards[0].status, /不在接诊/);
+        assert.match(guards[1].status, /没有可开立.*选项/);
+        assert.doesNotMatch(guards[2].status, /评估转介/);
+        assert(guards.every(g => g.action === null), 'never recommend fallback care or repeated orders');
         assert.deepEqual(errors, []);
         console.log(`Medication workbench ${width}x${height}: referral, prerequisites, pending orders, staged ward OK`);
     } finally { await context.close(); }
