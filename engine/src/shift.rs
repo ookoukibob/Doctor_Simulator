@@ -481,6 +481,7 @@ impl Game {
         enum Event {
             Handoff,
             Rest,
+            DoctorWork,
             Arrival,
             Surgery(usize),
             WardPlan(usize),
@@ -490,7 +491,6 @@ impl Game {
             PressureCheckpoint,
         }
         let start = self.now;
-        let work_from = work.then_some(start);
         // 一次操作可能跨过多个事件。按各自时点落床，之后只扣患者实际入场后的时间。
         let mut events = vec![];
         if end >= self.end {
@@ -505,6 +505,11 @@ impl Game {
             }
             if (1..5).contains(&(end - start)) {
                 events.push((end, Event::Rest));
+            }
+        }
+        if work {
+            for at in (start.saturating_add(5)..=end).step_by(5) {
+                events.push((at, Event::DoctorWork));
             }
         }
         if self.next_arrival > 0 && self.next_arrival <= end {
@@ -547,14 +552,51 @@ impl Game {
             events.push((checkpoint, Event::PressureCheckpoint));
         }
         events.sort_by_key(|e| e.0);
+        let mut patient_progressed_to = start;
+        let mut doctor_progressed_to = start;
+        let mut work_elapsed = 0;
+        let mut applied_work_units = 0;
+        let mut applied_night_units = 0;
+        let night_work = self.night() && work;
         while !events.is_empty() {
             let (due, event) = events.remove(0);
             // Old saves can contain overdue events. Settle them in their original order
             // at the current clock, without rewinding or aging the same minutes twice.
             let at = due.max(self.now);
-            self.advance_patients_to(at, work_from);
-            if self.phase != "game" {
-                return;
+            if work && at > doctor_progressed_to {
+                self.now = at;
+                work_elapsed += at - doctor_progressed_to;
+                let work_units = work_elapsed / 5;
+                if work_units > applied_work_units {
+                    self.doctor.elapse((work_units - applied_work_units) * 5, doctor::Activity::Work);
+                    applied_work_units = work_units;
+                }
+                if night_work {
+                    let night_units = work_elapsed / 10;
+                    if night_units > applied_night_units {
+                        self.doctor.night_fatigue((night_units - applied_night_units) * 10);
+                        applied_night_units = night_units;
+                    }
+                }
+                doctor_progressed_to = at;
+                if self.check_stress() {
+                    break;
+                }
+            }
+            // Fatigue-only boundaries do not split patient progression. A doctor
+            // who becomes exhausted here fails before patients settle this interval.
+            if matches!(&event, Event::DoctorWork) {
+                self.now = at;
+                continue;
+            }
+            if at > patient_progressed_to {
+                self.advance_patients_to(patient_progressed_to, at);
+                if self.phase != "game" {
+                    return;
+                }
+                patient_progressed_to = at;
+            } else {
+                self.now = at;
             }
             match event {
                 Event::Handoff => {
@@ -564,6 +606,7 @@ impl Game {
                     }
                 }
                 Event::Rest => self.doctor.elapse(5, doctor::Activity::Standby),
+                Event::DoctorWork => unreachable!("work-only event is handled before patient progression"),
                 Event::Arrival => {
                     if !self.overtime && at < self.end {
                         self.arrival();
@@ -595,7 +638,9 @@ impl Game {
                 }
             }
         }
-        self.advance_patients_to(end, work_from);
+        if self.phase == "game" && end > patient_progressed_to {
+            self.advance_patients_to(patient_progressed_to, end);
+        }
     }
 
     fn try_followup(&mut self, i: usize) {
@@ -761,7 +806,8 @@ impl Game {
     // The clinical clock runs in actual game minutes. A minute finishes before
     // any results due on its boundary. Surgery and newly opened critical windows
     // therefore never inherit time that elapsed in the preceding state.
-    fn advance_patients_to(&mut self, end: i32, work_from: Option<i32>) {
+    fn advance_patients_to(&mut self, from: i32, end: i32) {
+        self.now = from;
         let rate = match self.difficulty.as_str() {
             "easy" => 0.5,
             "hard" => 1.5,
@@ -769,25 +815,8 @@ impl Game {
             _ => 1.0,
         };
         let windows = self.critical_windows();
-        let night = self.night();
         while self.now < end {
             self.now += 1;
-            if let Some(start) = work_from {
-                // Complete each work unit once across the entire action, even
-                // across report boundaries. No cost for time after a failure.
-                let elapsed = self.now - start;
-                if elapsed % 5 == 0 {
-                    self.doctor.elapse(5, doctor::Activity::Work);
-                }
-                if night && elapsed % 10 == 0 {
-                    self.doctor.night_fatigue(10);
-                }
-                // Doctor exhaustion wins a tie with clinical events at the same
-                // five-minute boundary; do not progress or settle patients afterward.
-                if self.check_stress() {
-                    return;
-                }
-            }
             // Capacity for this elapsed minute is shared in patient order. A death
             // frees a place for the next minute, not retroactively for this one.
             let mut free = self.remaining_critical_slots();
