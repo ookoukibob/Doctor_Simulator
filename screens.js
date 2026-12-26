@@ -739,10 +739,12 @@ function positionTutorialElements(step, layer) {
     const targetEl = resolveTutorialTargetElement(step);
     if (targetEl && typeof targetEl.scrollIntoView === 'function') {
         if (vw < 681 && step.interactive) {
-            // Interactive targets can live in the workbench outside #narrativeScroll.
-            // Bring them fully into view before measuring the spotlight; otherwise a
-            // later native/Playwright click may auto-scroll the target underneath the mask.
-            targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            // Only scroll when the target is clipped; repeated scrollIntoView calls
+            // during scroll-driven repositioning can otherwise keep moving the drawer.
+            const targetRect = targetEl.getBoundingClientRect();
+            if (targetRect.top < 8 || targetRect.bottom > vh - 8) {
+                targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            }
         } else {
             const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
             if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
@@ -1051,9 +1053,14 @@ function openTutorialOverlay(startIndex = 0) {
     };
     tutorialState.resizeHandler = () => {
         if (!tutorialState.active) return;
-        const layer = document.getElementById('tutorialLayer');
-        const step = tutorialStep();
-        if (layer && step) positionTutorialElements(step, layer);
+        const reposition = () => {
+            if (!tutorialState.active) return;
+            const layer = document.getElementById('tutorialLayer');
+            const step = tutorialStep();
+            if (layer && step) positionTutorialElements(step, layer);
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(reposition);
+        else reposition();
     };
     if (typeof document !== 'undefined') {
         document.addEventListener('keydown', tutorialState.keyHandler);
