@@ -268,14 +268,15 @@ fn stabilized_referral_survives_wait_for_bed_without_duplicate_reward() {
 }
 
 #[test]
-fn ordinary_and_exam_return_waiting_keep_their_previous_progression_rule() {
+fn ordinary_and_exam_return_waiting_keep_fork_critical_countdown() {
     for exam_returning in [false, true] {
         let mut g = full_ward_referral("choice_a");
         let p = &mut g.patients[0];
         p.referral_returning = false;
         p.exam_returning = exam_returning;
         p.exam_from_ward = true;
-        // Waiting ordinary/returning examinations retain their old countdown behavior.
+        // Preserve the fork's pre-existing rule: critical patients consume their
+        // countdown while waiting for admission or an examination-return bed.
         // Fill OP as well; an ordinary waiting psychiatry patient otherwise gets OP.
         let seed = g.patients[1].clone();
         for bed in 1..=g.outpatient_capacity() {
@@ -284,9 +285,9 @@ fn ordinary_and_exam_return_waiting_keep_their_previous_progression_rule() {
             g.patients.push(p);
         }
         g.apply(&json!({"kind":"standby","minutes":15})).unwrap();
-        assert_eq!(g.patients[0].status, "waiting");
-        assert_eq!(g.patients[0].countdown, 10);
-        assert_eq!(g.stats.deaths, 0);
+        assert_eq!(g.patients[0].status, "deceased");
+        assert_eq!(g.patients[0].countdown, 0);
+        assert_eq!(g.stats.deaths, 1);
     }
 }
 
