@@ -743,6 +743,7 @@ impl Game {
                 },
                 Event::WardPlan(i) => self.settle_ward_plan(i),
                 Event::Exams(i) => self.settle_exams(i, due),
+                Event::Referral(i) => self.settle_referral(i),
                 Event::Followup(i) => {
                     let before = self.patients.len();
                     self.try_followup(i);
@@ -1017,36 +1018,45 @@ impl Game {
                 if self.now <= p.spawn {
                     continue;
                 }
+                let referral_waiting = p.status == "waiting" && p.referral_returning;
                 if p.status == "waiting" {
                     p.wait += 1;
-                    // A critical patient does not stop deteriorating merely because
-                    // every bed is occupied. Testing return and initial admission
-                    // waits must consume the same critical deadline as active care.
-                    if p.critical
-                        && !p.stabilized
-                        && p.countdown > 0
-                        && (p.surgery_until == 0 || p.surgery_preparing)
-                    {
-                        p.countdown = p.countdown.saturating_sub(1).max(0);
-                        if p.countdown == 0 {
-                            p.status = "deceased".into();
-                            p.slot.clear();
-                            p.pending_exams.clear();
-                            p.exam_batch_done.clear();
-                            p.ward_plan_due_at = 0;
-                            p.ward_plan_orders.clear();
-                            self.stats.deaths += 1;
-                            if self.mode == "endless" {
-                                self.endless_deaths += 1;
+                    // Initial admission and examination-return queues retain the
+                    // fork's explicit critical countdown. A referral return, however,
+                    // remains under active clinical progression while awaiting its
+                    // original bed, so let progress_minute handle its clock below.
+                    if !referral_waiting {
+                        if p.critical
+                            && !p.stabilized
+                            && p.countdown > 0
+                            && (p.surgery_until == 0 || p.surgery_preparing)
+                        {
+                            p.countdown = p.countdown.saturating_sub(1).max(0);
+                            if p.countdown == 0 {
+                                p.status = "deceased".into();
+                                p.slot.clear();
+                                p.pending_exams.clear();
+                                p.pending_referral = None;
+                                p.referral_returning = false;
+                                p.exam_batch_done.clear();
+                                p.ward_plan_due_at = 0;
+                                p.ward_plan_orders.clear();
+                                self.stats.deaths += 1;
+                                if self.mode == "endless" {
+                                    self.endless_deaths += 1;
+                                }
+                                self.emit("change", Some(i), "不幸去世".into());
                             }
-                            self.emit("change", Some(i), "不幸去世".into());
                         }
+                        continue;
                     }
+                }
+                if !matches!(p.status.as_str(), "active" | "examining" | "referring")
+                    && !referral_waiting
+                {
                     continue;
                 }
-                if !matches!(p.status.as_str(), "active" | "examining")
-                    || (p.surgery_until != 0 && !p.surgery_preparing)
-                {
+                if p.surgery_until != 0 && !p.surgery_preparing {
                     continue;
                 }
                 let was_critical = p.critical;
