@@ -805,7 +805,8 @@ impl Game {
                 || p.stabilized
                 || p.prevented
                 || p.data()["canBecomeCritical"] != true
-                || !matches!(p.status.as_str(), "active" | "examining")
+                || !(matches!(p.status.as_str(), "active" | "examining" | "referring")
+                    || (p.status == "waiting" && p.referral_returning))
                 || (p.surgery_until > 0 && !p.surgery_preparing)
             {
                 return None;
