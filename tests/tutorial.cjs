@@ -15,6 +15,18 @@ async function tutorial(browser, width, height, dept, fixture) {
         await page.locator(selector).first().click();
         await page.evaluate(async () => { await sequence; });
     };
+    const clickVisibleTarget = async selector => {
+        const point = await page.locator(selector).first().evaluate(el => {
+            const rect = el.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const hit = document.elementFromPoint(x, y);
+            if (hit !== el && !el.contains(hit)) throw Error('Tutorial target is covered at its visible center');
+            return {x, y};
+        });
+        await page.mouse.click(point.x, point.y);
+        await page.evaluate(async () => { await sequence; });
+    };
     const next = () => click('#btnTutorialNext');
     const step = async id => {
         await page.waitForSelector(`[data-step="${id}"]`);
@@ -100,7 +112,7 @@ async function tutorial(browser, width, height, dept, fixture) {
                 await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
                 continue;
             }
-            await click(selector);
+            await clickVisibleTarget(selector);
             const modal = {
                 '#btnDrug':['[data-drug-choice].hint-highlight','#drugConfirm'],
                 '#btnDevice':['[data-device-choice].hint-highlight','#devConfirm'],
