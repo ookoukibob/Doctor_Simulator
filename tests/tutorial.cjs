@@ -16,6 +16,17 @@ async function tutorial(browser, width, height, dept, fixture) {
         await page.evaluate(async () => { await sequence; });
     };
     const clickVisibleTarget = async selector => {
+        // Dynamic treatment actions can move after renderGameHUD updates the
+        // sticky mobile action bar. Wait for the tutorial spotlight to catch up
+        // before sending a real pointer click to the target.
+        await page.waitForFunction(selector => {
+            const el = document.querySelector(selector);
+            if (!el) return false;
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return false;
+            const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            return hit === el || el.contains(hit);
+        }, selector);
         const point = await page.locator(selector).first().evaluate(el => {
             const rect = el.getBoundingClientRect();
             const x = rect.left + rect.width / 2;
