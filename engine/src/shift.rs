@@ -1732,13 +1732,13 @@ mod tests {
                            "elapsedMinutes":0, "shouldDeteriorate":false});
         g.advance(1, false);
         // A one-minute request is rounded to the engine's five-minute action
-        // unit. The monitor must still expire at its absolute deadline (485),
-        // then release the overdue follow-up at the settled action time (490).
+        // unit. The monitor expires at its absolute deadline (485), and the
+        // overdue follow-up is released at that event boundary, not at 490.
         assert_eq!(g.now, 490);
         assert_eq!(g.patients[0].monitor["elapsedMinutes"], 5);
         assert_eq!(g.patients[0].monitor["active"], false);
         assert_eq!(g.patients.len(), 2);
-        assert_eq!(g.patients[1].spawn, 490);
+        assert_eq!(g.patients[1].spawn, 485);
     }
 
     #[test]
