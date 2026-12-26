@@ -1248,7 +1248,7 @@ impl Game {
                 let remaining = (p.monitor["windowMinutes"].as_i64().unwrap_or(0)
                     - p.monitor["elapsedMinutes"].as_i64().unwrap_or(0)).max(0);
                 let discharged = p.monitor["dischargedAt"].as_i64().unwrap_or(i64::from(old));
-                due_times.push(discharged.max(i64::from(old)).saturating_add(remaining) as i32);
+                due_times.push(discharged.saturating_add(remaining) as i32);
             }
         }
         let checkpoint = if self.night() { 1380 } else { 696 };
@@ -1730,6 +1730,26 @@ mod tests {
                            "elapsedMinutes":0, "shouldDeteriorate":false});
         g.advance(1, false);
         assert_eq!(g.now, 486);
+        assert_eq!(g.patients[0].monitor["elapsedMinutes"], 5);
+        assert_eq!(g.patients[0].monitor["active"], false);
+        assert_eq!(g.patients.len(), 2);
+        assert_eq!(g.patients[1].spawn, 485);
+    }
+
+    #[test]
+    fn smart_wait_does_not_extend_an_already_elapsed_monitor_window() {
+        let mut g = day();
+        g.spawn(0);
+        g.now = 485;
+        let p = &mut g.patients[0];
+        p.status = "discharged".into();
+        p.slot.clear();
+        p.severity = 5;
+        p.followup = 482;
+        p.monitor = json!({"active":true, "dischargedAt":480, "windowMinutes":5,
+                           "elapsedMinutes":0, "shouldDeteriorate":false});
+        g.standby_until_event().unwrap();
+        assert_eq!(g.now, 485);
         assert_eq!(g.patients[0].monitor["elapsedMinutes"], 5);
         assert_eq!(g.patients[0].monitor["active"], false);
         assert_eq!(g.patients.len(), 2);
