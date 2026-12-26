@@ -2847,6 +2847,15 @@
                 -webkit-overflow-scrolling: touch;
                 padding: 12px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px));
             }
+            /* Keep the clinical action workbench inside the drawer and scrollable on short screens. */
+            .left-narrative .patient-workbench {
+                flex: 0 1 auto;
+                min-height: 0;
+                max-height: 38%;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+            }
             .left-narrative .narrative-title {
                 display: none;
             }
