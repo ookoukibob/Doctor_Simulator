@@ -1007,7 +1007,8 @@ function renderTutorialStep() {
     if (typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(doPosition);
     }
-    tutorialState.repositionTimer = setTimeout(doPosition, isCompactViewport() && step.mobileDrawer === 'open' ? 240 : 100);
+    // The mobile drawer animates for 380ms; positioning earlier leaves the spotlight hole behind the moving target.
+    tutorialState.repositionTimer = setTimeout(doPosition, isCompactViewport() && step.mobileDrawer === 'open' ? 420 : 100);
 }
 
 function openTutorialOverlay(startIndex = 0) {
