@@ -737,14 +737,21 @@ function positionTutorialElements(step, layer) {
     clearTutorialTargetHighlight();
     const targetEl = resolveTutorialTargetElement(step);
     if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-        const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
-        if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
-            const pRect = scrollParent.getBoundingClientRect();
-            const tRect = targetEl.getBoundingClientRect();
-            if (scrollParent.id === 'narrativeScroll' && vw < 681) {
-                scrollParent.scrollTop += tRect.top - pRect.top - 10;
-            } else if (tRect.top < pRect.top + 8 || tRect.bottom > pRect.bottom - 8) {
-                targetEl.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (vw < 681 && step.interactive) {
+            // Interactive targets can live in the workbench outside #narrativeScroll.
+            // Bring them fully into view before measuring the spotlight; otherwise a
+            // later native/Playwright click may auto-scroll the target underneath the mask.
+            targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        } else {
+            const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
+            if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
+                const pRect = scrollParent.getBoundingClientRect();
+                const tRect = targetEl.getBoundingClientRect();
+                if (scrollParent.id === 'narrativeScroll' && vw < 681) {
+                    scrollParent.scrollTop += tRect.top - pRect.top - 10;
+                } else if (tRect.top < pRect.top + 8 || tRect.bottom > pRect.bottom - 8) {
+                    targetEl.scrollIntoView({ block: 'center', inline: 'nearest' });
+                }
             }
         }
     }
