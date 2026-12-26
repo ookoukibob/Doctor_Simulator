@@ -90,7 +90,7 @@ jobs:
 
   publish-generated-bundle:
     name: Commit generated WebAssembly bundle
-    if: github.event_name == 'push' && github.ref == 'refs/heads/integration/upstream-2026-12-26'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/integration/upstream-2026-12-26')
     needs: verify
     runs-on: ubuntu-latest
     permissions:

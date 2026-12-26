@@ -111,20 +111,22 @@ impl Game {
     }
 
     pub(crate) fn start_shift(&mut self) {
-        self.open_shift(None);
+        self.open_shift(Vec::new());
     }
 
     pub(crate) fn continue_shift(&mut self) {
-        // 只有正常交班的「下一班」继承一张留观床。重试和新开局不继承。
+        // Normal handoff carries every eligible reassessment or in-progress surgery.
+        // Retry and a fresh start still call start_shift and carry nothing.
         let handoff = self
             .patients
             .iter()
-            .find(|p| p.data()["department"] == self.department && p.can_carry())
-            .cloned();
+            .filter(|p| p.data()["department"] == self.department && p.can_carry())
+            .cloned()
+            .collect();
         self.open_shift(handoff);
     }
 
-    fn open_shift(&mut self, handoff: Option<Patient>) {
+    fn open_shift(&mut self, handoff: Vec<Patient>) {
         self.phase = "game".into();
         (self.now, self.end) = if self.night() {
             (1020, 1920)
@@ -176,12 +178,19 @@ impl Game {
                 self.spawn(index);
             }
         }
-        if let Some(mut p) = handoff {
-            // 首诊和监护已结算，保留回报与访谈，不再占用新班危重名额。
-            p.carried = true;
-            p.prior_success = true;
-            p.critical = false;
-            p.countdown = 0;
+        for mut p in handoff {
+            let surgery_handoff = p.surgery_until > 0 && !p.surgery_id.is_empty();
+            if !surgery_handoff {
+                // 首诊和监护已结算，保留回报与访谈，不再占用新班危重名额。
+                p.carried = true;
+                p.prior_success = true;
+                p.critical = false;
+                p.countdown = 0;
+            } else {
+                // finish() stores the remaining duration, not the previous shift's
+                // absolute timestamp. Rebase it onto this shift's clinical clock.
+                p.surgery_until = self.now.saturating_add(p.surgery_until);
+            }
             p.spawn = self.now;
             p.exam_followthrough = false;
             p.exam_returning = false;
@@ -189,7 +198,11 @@ impl Game {
             self.emit(
                 "change",
                 Some(self.patients.len() - 1),
-                "上班留观交接 · 继续复评".into(),
+                if surgery_handoff {
+                    "上班手术交接 · 继续术中流程".into()
+                } else {
+                    "上班留观交接 · 继续复评".into()
+                },
             );
         }
         for _ in self.patients.len()..count {
@@ -536,7 +549,7 @@ impl Game {
             if p.critical
                 && !p.stabilized
                 && p.countdown > 0
-                && matches!(p.status.as_str(), "active" | "examining")
+                && matches!(p.status.as_str(), "active" | "waiting" | "examining")
                 && (p.surgery_until == 0 || p.surgery_preparing)
             {
                 let death_at = p.spawn.max(start) + p.countdown;
@@ -626,7 +639,7 @@ impl Game {
                     p.critical
                         && !p.stabilized
                         && p.countdown > 0
-                        && matches!(p.status.as_str(), "active" | "examining")
+                        && matches!(p.status.as_str(), "active" | "waiting" | "examining")
                         && (p.surgery_until == 0 || p.surgery_preparing)
                 }).collect();
                 self.advance_patients_between(patient_progressed_to, at);
@@ -639,7 +652,7 @@ impl Game {
                         && p.critical
                         && !p.stabilized
                         && p.countdown > 0
-                        && matches!(p.status.as_str(), "active" | "examining")
+                        && matches!(p.status.as_str(), "active" | "waiting" | "examining")
                         && (p.surgery_until == 0 || p.surgery_preparing)
                     {
                         let death_at = at + p.countdown;
@@ -982,6 +995,29 @@ impl Game {
                 }
                 if p.status == "waiting" {
                     p.wait += 1;
+                    // A critical patient does not stop deteriorating merely because
+                    // every bed is occupied. Testing return and initial admission
+                    // waits must consume the same critical deadline as active care.
+                    if p.critical
+                        && !p.stabilized
+                        && p.countdown > 0
+                        && (p.surgery_until == 0 || p.surgery_preparing)
+                    {
+                        p.countdown = p.countdown.saturating_sub(1).max(0);
+                        if p.countdown == 0 {
+                            p.status = "deceased".into();
+                            p.slot.clear();
+                            p.pending_exams.clear();
+                            p.exam_batch_done.clear();
+                            p.ward_plan_due_at = 0;
+                            p.ward_plan_orders.clear();
+                            self.stats.deaths += 1;
+                            if self.mode == "endless" {
+                                self.endless_deaths += 1;
+                            }
+                            self.emit("change", Some(i), "不幸去世".into());
+                        }
+                    }
                     continue;
                 }
                 if !matches!(p.status.as_str(), "active" | "examining")
@@ -1101,6 +1137,8 @@ impl Game {
             let capped = self.now >= self.end + 60;
             let no_operable = !self.patients.iter().any(|p| {
                 p.status == "active" && (p.surgery_until == 0 || p.surgery_preparing)
+            }) && !self.patients.iter().any(|p| {
+                p.status == "active" && p.surgery_until > 0 && !p.surgery_preparing
             });
             if capped || no_operable {
                 if capped
@@ -1284,14 +1322,11 @@ impl Game {
         }
         for i in 0..self.patients.len() {
             self.patients[i].pending_exams.clear();
-            if self.patients[i].surgery_preparing {
-                // The operation has not started yet; handoff must not record
-                // an unfinished preparation as a completed operation.
-                self.patients[i].surgery_until = 0;
-                self.patients[i].surgery_preparing = false;
-                self.patients[i].surgery_id.clear();
-            } else if self.patients[i].surgery_until > 0 {
-                self.settle_surgery(i)
+            if self.patients[i].surgery_until > 0 {
+                // Preserve preparation and operating states across handoff. Store
+                // a duration here; open_shift rebases it onto the next shift clock.
+                self.patients[i].surgery_until =
+                    self.patients[i].surgery_until.saturating_sub(self.now).max(1);
             }
         }
         self.early = early;
@@ -1474,6 +1509,30 @@ mod tests {
             ("active", 5, 0)
         );
         assert_eq!(p.exams[0]["completedAt"], 495);
+    }
+
+    #[test]
+    fn timeline_critical_patient_dies_while_waiting_for_bed_after_exam_return() {
+        let mut g = examining(5, &[("tsh", 2)]);
+        g.patients[0].exam_from_ward = true;
+        // Occupy every ward bed so the returned patient cannot resume care.
+        for n in 1..=6 {
+            let mut blocker = g.patients[0].clone();
+            blocker.name = format!("占床患者{n}");
+            blocker.status = "active".into();
+            blocker.slot = format!("wd-{n:02}");
+            blocker.critical = false;
+            blocker.stabilized = true;
+            blocker.countdown = 0;
+            blocker.pending_exams.clear();
+            g.patients.push(blocker);
+        }
+        g.advance(10, true);
+        let p = &g.patients[0];
+        assert_eq!(p.status, "deceased");
+        assert_eq!(p.countdown, 0);
+        assert!(p.exams.iter().any(|exam| exam["id"] == "tsh"));
+        assert_eq!(g.stats.deaths, 1);
     }
 
     #[test]

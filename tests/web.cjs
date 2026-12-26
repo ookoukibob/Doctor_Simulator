@@ -236,6 +236,7 @@ async function run(browser, width, height, errors) {
             assert.equal(await page.evaluate(()=>snapshot.stats.successful_surgeries),1);
             await pick(0);
         }
+        await checkClearance('#btnDischarge');
         await click('#btnDischarge');
         await settle();
         assert.equal(await page.evaluate(()=>snapshot.patients[0].report.rawMax),limited ? 90 : 100);

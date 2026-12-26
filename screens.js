@@ -580,6 +580,7 @@ function closeTutorialOverlay() {
     }
     if (tutorialState.resizeHandler && typeof window !== 'undefined') {
         window.removeEventListener('resize', tutorialState.resizeHandler);
+        document.removeEventListener('scroll', tutorialState.resizeHandler, true);
         tutorialState.resizeHandler = null;
     }
     if (tutorialState.active && snapshot.phase === 'game') setTutorial(false);
@@ -737,14 +738,23 @@ function positionTutorialElements(step, layer) {
     clearTutorialTargetHighlight();
     const targetEl = resolveTutorialTargetElement(step);
     if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-        const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
-        if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
-            const pRect = scrollParent.getBoundingClientRect();
-            const tRect = targetEl.getBoundingClientRect();
-            if (scrollParent.id === 'narrativeScroll' && vw < 681) {
-                scrollParent.scrollTop += tRect.top - pRect.top - 10;
-            } else if (tRect.top < pRect.top + 8 || tRect.bottom > pRect.bottom - 8) {
-                targetEl.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (vw < 681 && step.interactive) {
+            // Only scroll when the target is clipped; repeated scrollIntoView calls
+            // during scroll-driven repositioning can otherwise keep moving the drawer.
+            const targetRect = targetEl.getBoundingClientRect();
+            if (targetRect.top < 8 || targetRect.bottom > vh - 8) {
+                targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            }
+        } else {
+            const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
+            if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
+                const pRect = scrollParent.getBoundingClientRect();
+                const tRect = targetEl.getBoundingClientRect();
+                if (scrollParent.id === 'narrativeScroll' && vw < 681) {
+                    scrollParent.scrollTop += tRect.top - pRect.top - 10;
+                } else if (tRect.top < pRect.top + 8 || tRect.bottom > pRect.bottom - 8) {
+                    targetEl.scrollIntoView({ block: 'center', inline: 'nearest' });
+                }
             }
         }
     }
@@ -1007,7 +1017,8 @@ function renderTutorialStep() {
     if (typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(doPosition);
     }
-    tutorialState.repositionTimer = setTimeout(doPosition, isCompactViewport() && step.mobileDrawer === 'open' ? 240 : 100);
+    // The mobile drawer animates for 380ms; positioning earlier leaves the spotlight hole behind the moving target.
+    tutorialState.repositionTimer = setTimeout(doPosition, isCompactViewport() && step.mobileDrawer === 'open' ? 420 : 100);
 }
 
 function openTutorialOverlay(startIndex = 0) {
@@ -1042,15 +1053,25 @@ function openTutorialOverlay(startIndex = 0) {
     };
     tutorialState.resizeHandler = () => {
         if (!tutorialState.active) return;
-        const layer = document.getElementById('tutorialLayer');
-        const step = tutorialStep();
-        if (layer && step) positionTutorialElements(step, layer);
+        const reposition = () => {
+            if (!tutorialState.active) return;
+            const layer = document.getElementById('tutorialLayer');
+            const step = tutorialStep();
+            if (layer && step) positionTutorialElements(step, layer);
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(reposition);
+        else reposition();
     };
     if (typeof document !== 'undefined') {
         document.addEventListener('keydown', tutorialState.keyHandler);
     }
     if (typeof window !== 'undefined') {
         window.addEventListener('resize', tutorialState.resizeHandler);
+    }
+    // Native scrolling (including Playwright/user auto-scroll) moves the target
+    // independently of the tutorial layer. Recompute the hole in the capture phase.
+    if (typeof document !== 'undefined') {
+        document.addEventListener('scroll', tutorialState.resizeHandler, true);
     }
     renderTutorialStep();
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
@@ -1604,7 +1625,7 @@ function renderShiftReviewScreen(container) {
         waiting: ['候诊', ''],
         examining: ['检查中', ''],
         left: ['候诊离开', 'is-bad'],
-        dead: ['死亡', 'is-bad']
+        deceased: ['死亡', 'is-bad']
     };
     const nameOf = (list, id) => (list || []).find(item => item.id === id)?.displayName || id;
     const entriesFor = (p) => entries.filter(e => e.patient === p.name);

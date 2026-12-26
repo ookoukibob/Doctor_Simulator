@@ -15,10 +15,50 @@ async function tutorial(browser, width, height, dept, fixture) {
         await page.locator(selector).first().click();
         await page.evaluate(async () => { await sequence; });
     };
+    const clickVisibleTarget = async selector => {
+        const point = await page.locator(selector).first().evaluate(el => {
+            const rect = el.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const hit = document.elementFromPoint(x, y);
+            const describe = node => node ? {
+                tag: node.tagName, id: node.id, className: typeof node.className === 'string' ? node.className : ''
+            } : null;
+            if (hit !== el && !el.contains(hit)) {
+                const masks = [...document.querySelectorAll('.tutorial-mask-pane')].map(node => ({
+                    className: node.className, rect: (() => { const r = node.getBoundingClientRect(); return {top:r.top,left:r.left,right:r.right,bottom:r.bottom}; })()
+                }));
+                const popover = document.querySelector('.tutorial-popover');
+                const pr = popover?.getBoundingClientRect();
+                throw Error(JSON.stringify({
+                    target: describe(el), targetRect: {top:rect.top,left:rect.left,right:rect.right,bottom:rect.bottom},
+                    hit: describe(hit), point:{x,y}, masks,
+                    popoverRect: pr ? {top:pr.top,left:pr.left,right:pr.right,bottom:pr.bottom} : null,
+                    viewport:{width:innerWidth,height:innerHeight}
+                }));
+            }
+            return {x, y};
+        });
+        await page.mouse.click(point.x, point.y);
+        await page.evaluate(async () => { await sequence; });
+    };
     const next = () => click('#btnTutorialNext');
     const step = async id => {
         await page.waitForSelector(`[data-step="${id}"]`);
         await page.waitForTimeout(260);
+        if (id === 'core_treatment') {
+            // Wait until the mobile drawer has settled and the tutorial cut-out
+            // exposes the current dynamic treatment action to real pointer input.
+            await page.waitForFunction(() => {
+                const selector = tutorialStep()?.selector;
+                if (!selector) return true;
+                const target = document.querySelector(selector);
+                if (!target) return true;
+                const rect = target.getBoundingClientRect();
+                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                return hit === target || target.contains(hit);
+            });
+        }
         const info = await page.evaluate(() => {
             const popover = document.querySelector('.tutorial-popover');
             const box = popover.getBoundingClientRect();
@@ -87,7 +127,7 @@ async function tutorial(browser, width, height, dept, fixture) {
                 await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
                 continue;
             }
-            await click(selector);
+            await clickVisibleTarget(selector);
             const modal = {
                 '#btnDrug':['[data-drug-choice].hint-highlight','#drugConfirm'],
                 '#btnDevice':['[data-device-choice].hint-highlight','#devConfirm'],
@@ -101,6 +141,7 @@ async function tutorial(browser, width, height, dept, fixture) {
                 assert(await choices.count() > 0, selector);
                 for (const choice of await choices.all()) await choice.click();
                 if (modal[1]) await click(modal[1]);
+                await page.waitForFunction(() => !document.getElementById('modalBackdrop'));
             }
             await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
         }

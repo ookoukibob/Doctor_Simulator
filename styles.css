@@ -2743,6 +2743,8 @@
             .left-narrative {
                 position: absolute;
                 inset: 0;
+                top: var(--toolbar-top, 0px);
+                bottom: var(--toolbar-bottom, 0px);
                 flex: none;
                 width: 100%;
                 max-width: 100%;
@@ -2842,10 +2844,22 @@
             }
 
             .left-narrative .narrative-scroll {
+                min-height: 0;
                 overflow-y: auto;
                 overscroll-behavior: contain;
                 -webkit-overflow-scrolling: touch;
                 padding: 12px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px));
+            }
+            /* Keep the clinical action workbench inside the drawer and scrollable on short screens. */
+            .left-narrative .patient-workbench {
+                display: flex;
+                flex-direction: column;
+                flex: 0 0 auto;
+                min-height: 160px;
+                max-height: min(75%, 340px);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
             }
             .left-narrative .narrative-title {
                 display: none;
@@ -2866,6 +2880,9 @@
 
             /* 抽屉底部操作区，安全距离由游戏容器统一计算。 */
             .left-narrative .action-buttons {
+                position: sticky;
+                bottom: 0;
+                z-index: 2;
                 display: grid;
                 grid-template-columns: repeat(4, minmax(0, 1fr));
                 gap: 6px;

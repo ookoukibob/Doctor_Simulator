@@ -1,1 +1,11 @@
 .DS_Store
+
+# Rust/WebAssembly build outputs
+/engine/target/
+
+# Legacy browser test dependencies and generated diagnostics
+/legacy/node_modules/
+/legacy/test-results/
+/legacy/playwright-report/
+/legacy/blob-report/
+

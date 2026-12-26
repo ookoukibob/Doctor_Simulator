@@ -9,9 +9,26 @@ const source = fs.readFileSync(require.resolve('../browser.js'), 'utf8');
 const entry = source.indexOf('\nasync function applyBrowserWindow');
 assert(entry > 0, 'browser engine bootstrap should remain at the top of browser.js');
 
-async function harness(initialSave, skipped = null) {
-    const storage = new Map();
-    if (initialSave !== null) storage.set(KEY, initialSave);
+function createLockManager() {
+    const tails = new Map();
+    return {
+        request(name, _options, callback) {
+            const previous = tails.get(name) || Promise.resolve();
+            let release;
+            const current = new Promise(resolve => { release = resolve; });
+            const tail = previous.then(() => current);
+            tails.set(name, tail);
+            return previous.then(callback).finally(() => {
+                release();
+                if (tails.get(name) === tail) tails.delete(name);
+            });
+        }
+    };
+}
+
+async function harness(initialSave, skipped = null, shared = {}) {
+    const storage = shared.storage || new Map();
+    if (initialSave !== null && !storage.has(KEY)) storage.set(KEY, initialSave);
     const localStorage = {
         getItem(key) { return storage.has(key) ? storage.get(key) : null; },
         setItem(key, value) { storage.set(key, String(value)); }
@@ -79,6 +96,7 @@ async function harness(initialSave, skipped = null) {
         TextDecoder,
         Uint8Array,
         localStorage,
+        navigator: shared.withoutLocks ? {} : {locks: shared.locks || createLockManager()},
         clinicWasmBytes: async () => new Uint8Array()
     });
     vm.runInContext(source.slice(0, entry), context, {filename: 'browser.js'});
@@ -94,7 +112,7 @@ async function harness(initialSave, skipped = null) {
         await h.dispatch({kind: 'view'});
         const otherTab = JSON.stringify({case_index_version: 1, revision: 1, owner: 'other-tab'});
         h.storage.set(KEY, otherTab);
-        assert.throws(() => h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
+        await assert.rejects(h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
         assert.equal(h.storage.get(KEY), otherTab, 'stale tab must not overwrite newer progress');
     }
 
@@ -104,7 +122,7 @@ async function harness(initialSave, skipped = null) {
         await h.dispatch({kind: 'view'});
         const otherTab = JSON.stringify({case_index_version: 1, revision: 1, owner: 'other-tab'});
         h.storage.set(KEY, otherTab);
-        assert.throws(() => h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
+        await assert.rejects(h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
         assert.equal(h.storage.get(KEY), otherTab);
     }
 
@@ -118,6 +136,33 @@ async function harness(initialSave, skipped = null) {
         const second = h.storage.get(KEY);
         assert.notEqual(first, second);
         assert.equal(JSON.parse(second).revision, 2);
+    }
+
+    // Two tabs start from the same baseline and submit at nearly the same time.
+    // The exclusive lock lets one commit; the second observes the new baseline
+    // and is rejected instead of overwriting the first tab's progress.
+    {
+        const shared = {storage: new Map([[KEY, initial]]), locks: createLockManager()};
+        const firstTab = await harness(initial, null, shared);
+        const secondTab = await harness(initial, null, shared);
+        await firstTab.dispatch({kind: 'view'});
+        await secondTab.dispatch({kind: 'view'});
+        const outcomes = await Promise.allSettled([
+            firstTab.dispatch({kind: 'advance'}),
+            secondTab.dispatch({kind: 'advance'})
+        ]);
+        assert.equal(outcomes.filter(item => item.status === 'fulfilled').length, 1);
+        assert.equal(outcomes.filter(item => item.status === 'rejected').length, 1);
+        assert.equal(JSON.parse(shared.storage.get(KEY)).revision, 1,
+            'the losing stale tab must not overwrite the winning save');
+    }
+
+    // Fail closed when Web Locks are unavailable instead of using an unsafe fallback.
+    {
+        const h = await harness(initial, null, {withoutLocks: true});
+        await h.dispatch({kind: 'view'});
+        await assert.rejects(h.dispatch({kind: 'advance'}), /不支持安全的多标签页存档锁定/);
+        assert.equal(h.storage.get(KEY), initial, 'unsupported browsers must not write unsafely');
     }
 
     // Migration keeps its one-time backup without replacing it on later saves.

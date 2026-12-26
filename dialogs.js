@@ -687,10 +687,10 @@ function handleTransfer(patientId) {
         if (freeWard) {
             showModal('收治入院', '患者将转入当前空病房床。', [{
                 label: '收治入院',
-                action: () => clinical(p, 'admit')
+                action: () => { closeModal(); clinical(p, 'admit'); }
             }, {
                 label: '申请转科',
-                action: () => clinical(p, 'transfer'),
+                action: () => { closeModal(); clinical(p, 'transfer'); },
                 cls: 'btn-secondary'
             }, {
                 label: '取消',
@@ -703,7 +703,7 @@ function handleTransfer(patientId) {
                 action: () => showUrgentWardVacate(p)
             }, {
                 label: '申请转科',
-                action: () => clinical(p, 'transfer'),
+                action: () => { closeModal(); clinical(p, 'transfer'); },
                 cls: 'btn-secondary'
             }, {
                 label: '取消',
@@ -717,7 +717,7 @@ function handleTransfer(patientId) {
         // 已在病房的患者保持原有转科流程。
         showModal('病房满员', '病房已满，可以申请转科或加急腾床。', [{
             label: '申请转科',
-            action: () => clinical(p, 'transfer'),
+            action: () => { closeModal(); clinical(p, 'transfer'); },
             cls: 'btn-secondary'
         }, { label: '取消', action: () => closeModal(), cls: 'btn-secondary' }]);
         return;

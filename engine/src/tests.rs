@@ -775,7 +775,7 @@ fn case_age_is_consistent_with_record() {
 }
 
 #[test]
-fn overtime_handoff_settles_last_inoperable_bed() {
+fn overtime_waits_for_last_surgery_to_complete_before_handoff() {
     let mut g = Game {
         phase: "game".into(),
         now: 1020,
@@ -787,16 +787,22 @@ fn overtime_handoff_settles_last_inoperable_bed() {
     g.spawn(1);
     g.apply(&json!({"kind":"surgery","i":0,"choices":["burr_hole_drainage"]}))
         .unwrap();
-    assert_eq!(g.phase, "handoff");
+    assert_eq!(g.phase, "game");
+    assert_eq!(g.stats.wrong_surgeries, 0);
+    assert!(g.patients[0].surgery_until > g.now);
+    assert!(g.patients[0].surgery_history.is_empty());
+    let remaining = g.patients[0].surgery_until - g.now;
+    g.advance(remaining, false);
+    assert_eq!(g.phase, "game");
     assert_eq!(g.stats.wrong_surgeries, 1);
     assert_eq!(g.patients[0].surgery_history.len(), 1);
-    assert_eq!(g.patients[0].surgery_history[0]["earlyAtHandoff"], true);
+    assert_eq!(g.patients[0].surgery_history[0]["earlyAtHandoff"], false);
     assert!(!g.patients[0].surgery_preparing);
-    assert_eq!(g.unlocked, 2);
+    assert_eq!(g.unlocked, 1);
 }
 
 #[test]
-fn preoperative_preparation_is_cancelled_when_shift_ends_before_it_completes() {
+fn preoperative_preparation_is_preserved_when_shift_ends_before_it_completes() {
     let mut g = Game {
         phase: "game".into(),
         now: 1015,
@@ -811,12 +817,16 @@ fn preoperative_preparation_is_cancelled_when_shift_ends_before_it_completes() {
 
     assert_eq!(g.phase, "handoff");
     assert_eq!(g.now, 1020);
-    assert_eq!(g.patients[0].surgery_until, 0);
-    assert!(!g.patients[0].surgery_preparing);
-    assert!(g.patients[0].surgery_id.is_empty());
+    let remaining = g.patients[0].surgery_until;
+    assert!(remaining > 0);
+    assert!(g.patients[0].surgery_preparing);
+    assert_eq!(g.patients[0].surgery_id, "burr_hole_drainage");
     assert!(g.patients[0].surgery_history.is_empty());
     assert_eq!(g.stats.wrong_surgeries, 0);
     assert_eq!(g.stats.redundant_surgeries, 0);
+    g.continue_shift();
+    assert_eq!(g.patients[0].surgery_until, g.now + remaining);
+    assert!(g.patients[0].surgery_preparing);
 }
 
 #[test]
