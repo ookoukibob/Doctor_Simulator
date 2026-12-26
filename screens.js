@@ -729,14 +729,19 @@ function positionTutorialElements(step, layer) {
     const maskRight = layer.querySelector('.tutorial-mask-right');
     const clickGuard = layer.querySelector('.tutorial-click-guard');
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
-    // The open patient sheet uses the measured browser toolbar inset. The overview
-    // reserves a larger fallback inset, which may end above the bottom row of actions.
+    // Restrict the spotlight to the open patient sheet only when its target is
+    // inside that sheet. Fixed bottom-dock actions can sit below the sheet; clipping
+    // their spotlight at the sheet edge lets the bottom mask cover the actual target.
     const sheet = document.querySelector('#leftNarrative.drawer-open');
-    const vh = sheet?.getBoundingClientRect().bottom || layer.getBoundingClientRect().height || window.innerHeight;
+    const targetEl = resolveTutorialTargetElement(step);
+    const sheetBottom = sheet?.getBoundingClientRect().bottom;
+    const targetInsideSheet = Boolean(sheet && targetEl && sheet.contains(targetEl));
+    const vh = targetInsideSheet
+        ? sheetBottom
+        : window.innerHeight || layer.getBoundingClientRect().height;
     if (!popover) return;
 
     clearTutorialTargetHighlight();
-    const targetEl = resolveTutorialTargetElement(step);
     if (targetEl && typeof targetEl.scrollIntoView === 'function') {
         if (vw < 681 && step.interactive) {
             // Only scroll when the target is clipped; repeated scrollIntoView calls
