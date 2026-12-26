@@ -586,8 +586,10 @@ impl Game {
                 if kind == "insight" {
                     return self.use_insight(i);
                 }
-                if kind == "exam" && self.exam_overtime && !p.exam_followthrough {
-                    return Err("延时接诊期间仅处理检查返诊患者的新增检查".into());
+                let off_bed_order = kind == "exam" || kind == "care"
+                    && p.data()["carePlan"].as_array().is_some_and(|rows| !rows.is_empty());
+                if off_bed_order && self.exam_overtime && !p.exam_followthrough {
+                    return Err("延时接诊期间仅处理续诊患者的新增检查或转介".into());
                 }
                 let mut choices = ids(a, "choices");
                 if kind == "drug" {
