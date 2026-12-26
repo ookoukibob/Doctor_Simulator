@@ -34,7 +34,14 @@ async function tutorial(browser, width, height, dept, fixture) {
                     target: describe(el), targetRect: {top:rect.top,left:rect.left,right:rect.right,bottom:rect.bottom},
                     hit: describe(hit), point:{x,y}, masks,
                     popoverRect: pr ? {top:pr.top,left:pr.left,right:pr.right,bottom:pr.bottom} : null,
-                    viewport:{width:innerWidth,height:innerHeight}
+                    layerRect: (() => { const r = document.querySelector('#tutorialLayer')?.getBoundingClientRect(); return r ? {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height} : null; })(),
+                    bodyRect: (() => { const r = document.body.getBoundingClientRect(); return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}; })(),
+                    htmlRect: (() => { const r = document.documentElement.getBoundingClientRect(); return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}; })(),
+                    gameShellRect: (() => { const el = document.querySelector('.game-shell'); const r = el?.getBoundingClientRect(); return r ? {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height} : null; })(),
+                    layerStyle: (() => { const el = document.querySelector('#tutorialLayer'); if (!el) return null; const s = getComputedStyle(el); return {position:s.position,inset:s.inset,top:s.top,bottom:s.bottom,height:s.height,transform:s.transform}; })(),
+                    bodyStyle: (() => { const s = getComputedStyle(document.body); return {position:s.position,transform:s.transform,contain:s.contain}; })(),
+                    targetAncestors: (() => { const out=[]; let el=document.querySelector(selector); while(el && out.length<7){ const s=getComputedStyle(el); const r=el.getBoundingClientRect(); out.push({tag:el.tagName,id:el.id,className:typeof el.className==='string'?el.className:'',rect:{top:r.top,bottom:r.bottom,height:r.height},position:s.position,transform:s.transform,contain:s.contain}); el=el.parentElement;} return out; })(),
+                    viewport:{width:innerWidth,height:innerHeight,visual:window.visualViewport ? {height:visualViewport.height,offsetTop:visualViewport.offsetTop} : null}
                 }));
             }
             return {x, y};
