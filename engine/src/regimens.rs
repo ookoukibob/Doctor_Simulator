@@ -292,8 +292,6 @@ mod tests {
     }
 }
 
-#[cfg(test)]
-mod order_identity_tests;
 
 #[cfg(test)]
 mod order_identity_tests;
