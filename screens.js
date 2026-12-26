@@ -1628,7 +1628,6 @@ function renderShiftReviewScreen(container) {
         waiting: ['候诊', ''],
         examining: ['检查中', ''],
         referring: ['转介中', ''],
-        deceased: ['死亡', 'is-bad'],
         left: ['候诊离开', 'is-bad'],
         deceased: ['死亡', 'is-bad']
     };
