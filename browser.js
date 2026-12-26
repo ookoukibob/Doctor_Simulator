@@ -86,31 +86,42 @@ async function createClinicEngine() {
     // Transfer the read-only case and medication libraries once per session,
     // not on each tap. Checks and patient options still change by department.
     let catalogs, currentDepartment;
-    return function dispatchAction(action) {
-        if (!catalogs && action.kind !== 'view') dispatchAction({kind:'view'});
+    return async function dispatchAction(action) {
+        if (!catalogs && action.kind !== 'view') await dispatchAction({kind:'view'});
         if ((action.kind === 'start' && !isDutyDepartmentOpen(action.department)) ||
             (action.kind === 'next' && !isDutyDepartmentOpen(action.department ?? currentDepartment)) ||
             (['next', 'retry'].includes(action.kind) && !isDutyDepartmentOpen(currentDepartment))) {
             throw new Error('该科室暂未开放值班。');
         }
-        write(JSON.stringify(action));
-        saveError = null;
-        engine.action();
-        const result = response;
-        response = null;
-        if (result.error) throw new Error(saveError || result.error);
-        if (result.department) currentDepartment = result.department;
-        if (action.kind === 'view') {
-            if (restoreWarning) {
-                result.restoreWarning = restoreWarning;
-                restoreWarning = null;
-            }
-            const {cases, departments, drugs, devices, surgeries, abbreviations} = result;
-            catalogs = {cases, departments, drugs, devices, surgeries, abbreviations};
-        } else if (action.kind !== 'settings') {
-            Object.assign(result, catalogs);
+
+        // Web Locks serializes the complete state transition across same-origin tabs.
+        // The WASM persist import is synchronous, so the lock must cover engine.action()
+        // rather than only the final localStorage.setItem().
+        if (action.kind !== 'view' && !navigator.locks?.request) {
+            throw new Error('当前浏览器不支持安全的多标签页存档锁定，请升级浏览器后重试。');
         }
-        return result;
+        const run = async () => {
+            write(JSON.stringify(action));
+            saveError = null;
+            engine.action();
+            const result = response;
+            response = null;
+            if (result.error) throw new Error(saveError || result.error);
+            if (result.department) currentDepartment = result.department;
+            if (action.kind === 'view') {
+                if (restoreWarning) {
+                    result.restoreWarning = restoreWarning;
+                    restoreWarning = null;
+                }
+                const {cases, departments, drugs, devices, surgeries, abbreviations} = result;
+                catalogs = {cases, departments, drugs, devices, surgeries, abbreviations};
+            } else if (action.kind !== 'settings') {
+                Object.assign(result, catalogs);
+            }
+            return result;
+        };
+        if (action.kind === 'view') return run();
+        return navigator.locks.request(key, {mode: 'exclusive'}, run);
     };
 }
 
