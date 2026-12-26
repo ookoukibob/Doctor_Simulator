@@ -2875,6 +2875,9 @@
 
             /* 抽屉底部操作区，安全距离由游戏容器统一计算。 */
             .left-narrative .action-buttons {
+                position: sticky;
+                bottom: 0;
+                z-index: 2;
                 display: grid;
                 grid-template-columns: repeat(4, minmax(0, 1fr));
                 gap: 6px;
