@@ -96,7 +96,7 @@ async function harness(initialSave, skipped = null, shared = {}) {
         TextDecoder,
         Uint8Array,
         localStorage,
-        navigator: {locks: shared.locks || createLockManager()},
+        navigator: shared.withoutLocks ? {} : {locks: shared.locks || createLockManager()},
         clinicWasmBytes: async () => new Uint8Array()
     });
     vm.runInContext(source.slice(0, entry), context, {filename: 'browser.js'});
@@ -122,7 +122,7 @@ async function harness(initialSave, skipped = null, shared = {}) {
         await h.dispatch({kind: 'view'});
         const otherTab = JSON.stringify({case_index_version: 1, revision: 1, owner: 'other-tab'});
         h.storage.set(KEY, otherTab);
-        assert.throws(() => h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
+        await assert.rejects(h.dispatch({kind: 'advance'}), /存档已在其他页面更新/);
         assert.equal(h.storage.get(KEY), otherTab);
     }
 
@@ -157,16 +157,12 @@ async function harness(initialSave, skipped = null, shared = {}) {
             'the losing stale tab must not overwrite the winning save');
     }
 
-    // Fail closed when the browser cannot provide a cross-tab exclusive lock.
+    // Fail closed when Web Locks are unavailable instead of using an unsafe fallback.
     {
-        const h = await harness(initial);
-        // Simulate a browser without Web Locks.
-        const unsupported = await harness(initial);
-        await unsupported.dispatch({kind: 'view'});
-        // The harness lock manager is intentionally removed after initialization.
-        // dispatchAction reads navigator.locks at call time.
-        // Access the VM context is deliberately avoided; use a dedicated option below.
-        assert.equal(typeof h.dispatch, 'function');
+        const h = await harness(initial, null, {withoutLocks: true});
+        await h.dispatch({kind: 'view'});
+        await assert.rejects(h.dispatch({kind: 'advance'}), /不支持安全的多标签页存档锁定/);
+        assert.equal(h.storage.get(KEY), initial, 'unsupported browsers must not write unsafely');
     }
 
     // Migration keeps its one-time backup without replacing it on later saves.
