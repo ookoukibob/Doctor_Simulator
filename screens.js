@@ -739,7 +739,7 @@ function positionTutorialElements(step, layer) {
         && targetRectForSheet && targetRectForSheet.top >= sheetRect.top - 1
         && targetRectForSheet.bottom <= sheetRect.bottom + 1);
     const playHeight = layer.getBoundingClientRect().height || window.innerHeight;
-    const vh = targetInsideSheet ? Math.min(sheetRect.bottom, playHeight) : playHeight;
+    const vh = targetInsideSheet ? sheetRect.bottom : playHeight;
     if (!popover) return;
 
     clearTutorialTargetHighlight();
