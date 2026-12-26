@@ -266,12 +266,13 @@ function runMatrix(){
                     add(counts.afterDiagnosis,t.drugBlockReason||'available');
                     assert.equal(t.hasDrugRoute && !c.wardPlan,ordinary,'authored route differs from engine');
                     assert.equal(t.requiresReview,review(c),'review gate mismatch');
-                    if(ordinary && (review(c)||first.needPhysical))step('physical');
+                    if(flags.baseline && ordinary && (review(c)||first.needPhysical))step('physical');
                     if(ordinary && review(c))step('interview');
                     t=s.options[0].treatment;add(counts.ready,t.drugBlockReason||'available');
                     assert.equal(t.canOrderDrug,ordinary,'route availability differs after satisfying prerequisites');
                     assert.equal(t.canOrderDrug,s.options[0].drug.length>0,'option list and route state disagree');
                     if(ordinary){
+                        if(!flags.baseline)assert.equal(s.patients[0].physical,false,'ordinary route should never need a physical exam');
                         assert.equal(t.drugBlockReason,null);
                         const ids=first.choices;offered(s.options[0].drug,ids,'drug');
                         if(t.selectionMode==='single')assert.equal(ids.length,1,'cannot choose full combination in single-selection mode');
@@ -309,7 +310,20 @@ function runMatrix(){
                             waitWhile(p=>p.ward_plan_due_at>0,'ward plan');assert(s.options[0].wardPlan.complete);
                         }else if(c.carePlan?.some(x=>x.correct)){
                             const id=c.carePlan.find(x=>x.correct).id;
-                            offered(s.options[0].care,[id],'care');step('care',[id]);
+                            offered(s.options[0].care,[id],'care');
+                            const before=s.now, priorScore=s.patients[0].settled_score, priorRewards=s.stats.correct_treatments;
+                            const fromWard=s.patients[0].slot.startsWith('wd-');
+                            step('care',[id]);
+                            if(!flags.baseline){
+                                assert.equal(s.now,before,'referral order advanced time');
+                                assert.equal(s.patients[0].status,'referring');
+                                assert.equal(s.patients[0].slot,'','referral retained bed');
+                                assert(s.patients[0].pending_referral?.due_at>before,'referral deadline absent');
+                                assert.equal(s.patients[0].settled_score,priorScore,'referral scored before deadline');
+                                assert.equal(s.stats.correct_treatments,priorRewards,'referral rewarded before deadline');
+                                waitWhile(p=>p.pending_referral||p.status==='referring'||p.referral_returning,'referral');
+                                assert.equal(s.patients[0].slot.startsWith('wd-'),fromWard,'referral returned to wrong bed type');
+                            }
                             assert.equal(s.patients[0].treatment_tier,'referral');
                         }
                         stage='first settlement';assert.equal(s.patients[0].outcome,'improved');
