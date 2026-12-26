@@ -35,7 +35,9 @@ fn persisted_latest_feedback_does_not_depend_on_notifications_or_outcome() {
     let wrong = rows.iter().find(|o| o["correct"] != true).unwrap()["id"].as_str().unwrap();
     let right = rows.iter().find(|o| o["correct"] == true).unwrap()["id"].as_str().unwrap();
     act(&mut g, "care", &[wrong]);
-    g.advance(10, true);
+    // Advance the referral clock without standby-triggered random walk-ins.
+    g.advance(10, false);
+    assert_eq!(g.patients.len(), 1, "referral feedback fixture must not generate unrelated arrivals");
     let f = feedback(&g);
     assert_eq!(f["kind"], "referral");
     assert_eq!(f["text"], "转介方向不符，可重新选择");
@@ -51,12 +53,17 @@ fn persisted_latest_feedback_does_not_depend_on_notifications_or_outcome() {
     assert_eq!(feedback(&g), f);
     let mut loaded = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
     assert_eq!(feedback(&loaded), f);
+    assert_eq!(loaded.patients.len(), 1, "feedback fixture must contain only its original patient");
+    let new_index = loaded.patients.len();
     loaded.spawn(loaded.patients[0].case);
-    assert!(serde_json::to_value(&loaded.patients[1]).unwrap()["clinical_feedback"].is_null());
-    loaded.apply(&json!({"kind":"diagnosis","i":1,"choices":[loaded.patients[1].data()["correctDiagnosisId"]]})).unwrap();
+    assert_eq!(loaded.patients.len(), new_index + 1);
+    assert_eq!(loaded.patients[new_index].status, "active");
+    assert!(serde_json::to_value(&loaded.patients[new_index]).unwrap()["clinical_feedback"].is_null());
+    loaded.apply(&json!({"kind":"diagnosis","i":new_index,"choices":[loaded.patients[new_index].data()["correctDiagnosisId"]]})).unwrap();
     assert_eq!(feedback(&loaded), f);
     act(&mut loaded, "care", &[right]);
-    loaded.advance(10, true);
+    loaded.advance(10, false);
+    assert_eq!(loaded.patients.len(), new_index + 1, "retry must not generate unrelated arrivals");
     assert!(feedback(&loaded).is_null());
 }
 
