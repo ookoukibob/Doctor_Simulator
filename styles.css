@@ -2844,6 +2844,7 @@
             }
 
             .left-narrative .narrative-scroll {
+                min-height: 0;
                 overflow-y: auto;
                 overscroll-behavior: contain;
                 -webkit-overflow-scrolling: touch;
@@ -2853,9 +2854,9 @@
             .left-narrative .patient-workbench {
                 display: flex;
                 flex-direction: column;
-                flex: 0 1 auto;
-                min-height: 0;
-                max-height: min(60%, 300px);
+                flex: 0 0 auto;
+                min-height: 160px;
+                max-height: min(75%, 340px);
                 overflow-y: auto;
                 overscroll-behavior: contain;
                 -webkit-overflow-scrolling: touch;
