@@ -23,7 +23,9 @@ async function tutorial(browser, width, height, dept, fixture) {
             // Wait until the mobile drawer has settled and the tutorial cut-out
             // exposes the current dynamic treatment action to real pointer input.
             await page.waitForFunction(() => {
-                const target = document.querySelector(tutorialStep()?.selector || '');
+                const selector = tutorialStep()?.selector;
+                if (!selector) return true;
+                const target = document.querySelector(selector);
                 if (!target) return true;
                 const rect = target.getBoundingClientRect();
                 const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
