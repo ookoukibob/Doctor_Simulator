@@ -2743,6 +2743,8 @@
             .left-narrative {
                 position: absolute;
                 inset: 0;
+                top: var(--toolbar-top, 0px);
+                bottom: var(--toolbar-bottom, 0px);
                 flex: none;
                 width: 100%;
                 max-width: 100%;
@@ -2849,9 +2851,11 @@
             }
             /* Keep the clinical action workbench inside the drawer and scrollable on short screens. */
             .left-narrative .patient-workbench {
+                display: flex;
+                flex-direction: column;
                 flex: 0 1 auto;
                 min-height: 0;
-                max-height: 38%;
+                max-height: min(60%, 300px);
                 overflow-y: auto;
                 overscroll-behavior: contain;
                 -webkit-overflow-scrolling: touch;
