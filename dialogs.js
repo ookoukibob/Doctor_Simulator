@@ -858,6 +858,7 @@ function openCareReferralModal(patientId) {
             <button class="modal-close" id="modalClose" aria-label="关闭">×</button></div>
         <div class="modal-body">
             ${isTutorialTempHintActive('care') ? '<div class="modal-hint-banner">教学指引 · 选择推荐的转介方案。</div>' : ''}
+            ${patient.options.careFallback ? '' : `<p class="modal-hint-banner">开具后患者将离床转介，预计 ${patient.options.careMinutes} 分钟完成；可先接诊其他患者。</p>`}
             <form id="careForm" aria-label="选择一项转介方案">
                 ${choices.map(option => `<label class="care-choice${option.hint && isClinicalHintActive('care') ? ' hint-highlight' : ''}">
                     <input type="radio" required name="choice" value="${escapeHtml(option.id)}">
@@ -867,7 +868,7 @@ function openCareReferralModal(patientId) {
         </div>
         <div class="modal-actions">
             <button class="btn-secondary" id="careCancel">取消</button>
-            <button class="btn-primary" id="careConfirm" type="submit" form="careForm" disabled>提交转介${patient.options.careFallback ? '' : `（${patient.options.careMinutes}分钟）`}</button>
+            <button class="btn-primary" id="careConfirm" type="submit" form="careForm" disabled>开具转介${patient.options.careFallback ? '' : `（${patient.options.careMinutes}分钟）`}</button>
         </div>`, {panelClass:'care-referral-panel'});
     notifyTutorialAction('care_modal_open');
     document.querySelector('.care-referral-panel').setAttribute('aria-labelledby', 'careTitle');

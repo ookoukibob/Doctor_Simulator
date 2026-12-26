@@ -2344,7 +2344,7 @@
     ],
     "medicationNote": "结合分裂情感性障碍，抑郁型病程与既往用药耐受性，首选非典型抗精神病药规范足疗程治疗；如既往疗效不足或不耐受锥体外系/代谢不良反应，可按指南切换二线或替代方案。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_1731cf2a",
@@ -4291,7 +4291,7 @@
     ],
     "medicationNote": "结合双相I型障碍当前发作相别，优先选用心境稳定剂或具循证依据的非典型抗精神病药，注意监测血药浓度及代谢指标，避免单用抗抑郁药诱发转相。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_2b86c564",
@@ -4492,7 +4492,7 @@
     ],
     "medicationNote": "结合分裂情感性障碍，抑郁型病程与既往用药耐受性，首选非典型抗精神病药规范足疗程治疗；如既往疗效不足或不耐受锥体外系/代谢不良反应，可按指南切换二线或替代方案。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_2bae099e",
@@ -6614,7 +6614,7 @@
     ],
     "medicationNote": "结合双相II型障碍当前发作相别，优先选用心境稳定剂或具循证依据的非典型抗精神病药，注意监测血药浓度及代谢指标，避免单用抗抑郁药诱发转相。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_4ab8bbf6",
@@ -11175,7 +11175,7 @@
     ],
     "medicationNote": "结合癫痫相关精神障碍病程与既往用药耐受性，首选非典型抗精神病药规范足疗程治疗；如既往疗效不足或不耐受锥体外系/代谢不良反应，可按指南切换二线或替代方案。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_8f17d604",
@@ -13049,7 +13049,7 @@
     ],
     "medicationNote": "结合罪恶妄想病程与既往用药耐受性，首选非典型抗精神病药规范足疗程治疗；如既往疗效不足或不耐受锥体外系/代谢不良反应，可按指南切换二线或替代方案。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_b0e03929",
@@ -15520,7 +15520,7 @@
     ],
     "medicationNote": "结合躁狂综合征伴甲状腺功能亢进，病因待鉴别当前发作相别，优先选用心境稳定剂或具循证依据的非典型抗精神病药，注意监测血药浓度及代谢指标，避免单用抗抑郁药诱发转相。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_dfe3a2e3",
@@ -15701,7 +15701,7 @@
     ],
     "medicationNote": "结合双相情感障碍，当前抑郁发作当前发作相别，优先选用心境稳定剂或具循证依据的非典型抗精神病药，注意监测血药浓度及代谢指标，避免单用抗抑郁药诱发转相。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_e01e82db",
@@ -18409,7 +18409,7 @@
     ],
     "medicationNote": "结合双相I型障碍当前发作相别，优先选用心境稳定剂或具循证依据的非典型抗精神病药，注意监测血药浓度及代谢指标，避免单用抗抑郁药诱发转相。",
     "requiresMedicationReview": false,
-    "medicationSelectionMode": "single"
+    "medicationSelectionMode": "multiple"
   },
   {
     "id": "ext_psychiatry_fe74eb2c",

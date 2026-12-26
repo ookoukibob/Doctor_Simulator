@@ -19,17 +19,55 @@ function surgeryPresentation(p) {
     return {choices:p.options.surgery, hasSurgicalIndication:p.options.surgery.some(c => c.hint)};
 }
 
+// This is a live workflow label, not the case author's intake description.
+// Only use patient state and options visible to the player, never answer keys.
+function visitStageLabel(p, options, chiefComplaint) {
+    switch (p.status) {
+        case 'discharged': return '已出院';
+        case 'transferred_out': return '已转科';
+        case 'deceased': return '已死亡';
+        case 'left': return '已离院';
+        case 'examining': return '检查中';
+        case 'referring': return '转介中';
+        case 'waiting':
+            if (p.referral_returning) return '转介已完成 · 等待回床';
+            if (p.exam_returning) return '检查已完成 · 等待回床';
+            break;
+    }
+    if (p.surgery_until > 0) return '手术中';
+    if (p.ward_plan_due_at > 0) return '留观处置中';
+
+    if (options.wardPlan?.complete) return '已完成留观处置';
+    if (options.wardPlan && (p.correct === true || p.outcome)) return '留观处置待完成';
+    if (p.outcome === 'worsened') return '病情加重 · 待重新处置';
+    if (p.unstable && p.wrong_surgeries > 0) return '术后病情不稳 · 待重新处置';
+    if (p.outcome === 'improved') {
+        if (options.reassessment && !options.reassessment.fallback && !p.reassessment_result)
+            return '首轮处置完成 · 待留观复评';
+        // An offered operation is not an indication. Respect hints-off mode.
+        if (!p.surgery_done && options.surgery?.some(choice => choice.hint))
+            return '首轮处置完成 · 待评估手术';
+        return '已完成首轮处置';
+    }
+    if (p.drugs_confirmed || p.devices_confirmed) return '医嘱待补齐';
+    if (p.outcome === 'partial') return '处置未完成';
+    if (p.surgery_done) return '手术已完成';
+    if (p.correct === true) return '已确认诊断 · 待处置';
+    if (p.correct === false) return '诊断待复核';
+
+    const chief = (chiefComplaint || '').replace(/[「」]/g, '').trim();
+    return chief.length > 14 ? chief.slice(0, 14) + '…' : (chief || '待接诊');
+}
+
 function patientView(p, index) {
     const data = snapshot.cases[p.case];
     const surgery = getSurgeryById(p.surgery_id);
     const inSurgery = p.surgery_until > 0;
-    const isDiagnosed = p.correct === true || p.outcome === 'improved';
-    const chief = (data.chiefComplaint || '').replace(/[「」]/g, '').trim();
-    const shortChief = chief.length > 14 ? chief.slice(0, 14) + '…' : chief;
+    const options = snapshot.options[index];
     return {
-        ...p, uid: String(index), caseData: data, options: snapshot.options[index],
+        ...p, uid: String(index), caseData: data, options,
         visitMinutes: p.visit, sex: data.sex, slotKey: p.slot,
-        label: (isDiagnosed ? (data.initialLabel || data.title) : (shortChief || '待接诊')) + (p.variant > 0 ? '（变体）' : ''),
+        label: visitStageLabel(p, options, data.chiefComplaint) + (p.variant > 0 ? '（变体）' : ''),
         faceId: p.face, severityTier: p.severity, deathCountdown: p.countdown,
         needsAdmission: p.needs_admission, isReturned: p.returns > 0,
         hasSeenPhysicalExam: p.physical, examsDone: p.exams,

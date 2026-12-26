@@ -444,6 +444,7 @@ function renderNotifications() {
             change: 'var(--notif-change)',
             followup: 'var(--notif-followup)',
             lab: 'var(--notif-lab)',
+            referral: 'var(--notif-lab)',
             finish_diag: 'var(--active)',
             return_urgent: 'var(--danger)',
             surgery_sched: '#2563EB',
@@ -476,6 +477,7 @@ function renderNotifications() {
             change: '患者情况变化',
             followup: '患者复诊',
             lab: '检查动态',
+            referral: '转介动态',
             finish_diag: '诊断结束',
             return_urgent: '病情恶化返院',
             surgery_sched: '已预约手术',
@@ -488,6 +490,7 @@ function renderNotifications() {
             change: '变',
             followup: '诊',
             lab: '检',
+            referral: '转',
             finish_diag: '结',
             return_urgent: '返',
             surgery_sched: '术',
@@ -587,6 +590,11 @@ function handleNotifClick(notifId) {
         }
         return;
     }
+    if (notif.type === 'referral') {
+        const patient = gameState.patients.find(p => p.uid === notif.patientId);
+        dismissNotification(notifId, patient?.status === 'active');
+        return;
+    }
     if (notif.type === 'admit' || notif.type === 'followup' || notif.type === 'return_urgent' || notif.type === 'surgery_ok' || notif.type === 'surgery_warn') {
         dismissNotification(notifId, true);
         return;
@@ -638,6 +646,7 @@ function openMessageBoxModal() {
             change: '变化',
             followup: '复诊',
             lab: '检查',
+            referral: '转介',
             return_urgent: '返院',
             surgery_sched: '手术',
             surgery_warn: '术后',
