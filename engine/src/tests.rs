@@ -1462,6 +1462,28 @@ fn rescue_overtime_standby_does_not_pause_critical_death() {
 }
 
 #[test]
+fn smart_wait_respects_rescue_cap_during_concurrent_exam_overtime() {
+    let mut g = Game {
+        phase: "game".into(), now: 1015, end: 1020,
+        critical_enabled: true, next_arrival: 2000, ..Game::default()
+    };
+    g.spawn(0);
+    g.spawn(1);
+    g.patients[1].countdown = 200;
+    g.apply(&json!({"kind":"exam","i":0,"choices":["tsh"]})).unwrap();
+    g.advance(5, false);
+    assert!(g.exam_overtime && g.overtime);
+    g.patients[0].pending_exams[0].due_at = 1200;
+    let countdown_before = g.patients[1].countdown;
+    g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+    assert_eq!(g.now, 1080);
+    assert_eq!(g.patients[1].countdown, countdown_before - 60);
+    assert!(!g.overtime);
+    assert!(g.exam_overtime);
+    assert_eq!(g.phase, "game");
+}
+
+#[test]
 fn diagnosis_options_are_deterministically_shuffled() {
     let mut g = Game {
         phase: "game".into(),
