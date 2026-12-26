@@ -1254,7 +1254,7 @@ impl Game {
         let mut target = first_due.unwrap_or(fallback).max(old);
         if target > old {
             if let Some((at, _)) = self.next_critical_transition(old, target - old) { target = target.min(at); }
-        } else if self.exam_overtime {
+        } else if self.exam_overtime && due_times.is_empty() {
             if let Some((at, _)) = self.next_critical_transition(old, 24 * 60) { target = at; }
         }
         if self.exam_overtime && !self.overtime && target == old && due_times.is_empty() {
