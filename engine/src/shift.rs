@@ -194,6 +194,7 @@ impl Game {
             p.spawn = self.now;
             p.exam_followthrough = false;
             p.exam_returning = false;
+            p.referral_returning = false;
             self.place(p, true, false);
             self.emit(
                 "change",
@@ -225,7 +226,7 @@ impl Game {
         self.patients
             .iter()
             .filter(|p| {
-                p.critical && matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                p.critical && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
             })
             .count()
     }
@@ -422,28 +423,37 @@ impl Game {
         }
     }
 
+    fn free_slot_of_type(&self, ward: bool) -> Option<String> {
+        let (kind, n) = if ward { ("wd", 6) } else { ("op", self.outpatient_capacity()) };
+        (1..=n).map(|i| format!("{kind}-{i:02}")).find(|key| {
+            !self.patients.iter().any(|p| p.status == "active" && p.slot == *key)
+        })
+    }
+
     pub(crate) fn free_slot(&self, prefer_ward: bool, fallback: bool) -> Option<String> {
-        let available = |kind: &str, n: i32| {
-            (1..=n).map(|i| format!("{kind}-{i:02}")).find(|key| {
-                !self
-                    .patients
-                    .iter()
-                    .any(|p| p.status == "active" && p.slot == *key)
-            })
-        };
-        let op = || available("op", self.outpatient_capacity());
-        let wd = || available("wd", 6);
-        if prefer_ward {
-            wd().or_else(|| if fallback { op() } else { None })
-        } else if self.department != "psychiatry" {
-            op().or_else(wd)
+        self.free_slot_of_type(prefer_ward).or_else(|| {
+            let may_switch_area = if prefer_ward { fallback } else { self.department != "psychiatry" };
+            if may_switch_area { self.free_slot_of_type(!prefer_ward) } else { None }
+        })
+    }
+
+    // An already-returned referral must claim an available original-type
+    // bed as soon as the current action frees it, before any time is charged.
+    pub(super) fn assign_available_referral_returns(&mut self) -> bool {
+        if self.phase == "game" && self.patients.iter().any(|p| {
+            p.status == "waiting" && p.referral_returning
+                && (!self.exam_overtime || p.exam_followthrough)
+                && self.free_slot_of_type(p.exam_from_ward).is_some()
+        }) {
+            self.assign_waiting();
+            true
         } else {
-            op()
+            false
         }
     }
 
     pub(crate) fn assign_waiting(&mut self) {
-        // Returning from testing is the continuation of the same visit.
+        // Returning from an off-bed service continues the original visit.
         let mut queue: Vec<_> = self
             .patients
             .iter()
@@ -451,10 +461,10 @@ impl Game {
             .filter(|(_, p)| p.status == "waiting" && (!self.exam_overtime || p.exam_followthrough))
             .map(|(i, p)| {
                 (
-                    !p.exam_returning,
+                    !p.is_returning(),
                     p.spawn,
                     i,
-                    if p.exam_returning {
+                    if p.is_returning() {
                         p.exam_from_ward
                     } else {
                         self.department != "psychiatry"
@@ -465,9 +475,13 @@ impl Game {
             .collect();
         queue.sort_unstable();
         for (_, _, i, ward) in queue {
-            // A test is part of the same visit, not an admission or transfer order.
-            let fallback = self.department != "psychiatry" && self.night();
-            if let Some(slot) = self.free_slot(ward, fallback) {
+            // A referral never changes the type of bed originally occupied.
+            let slot = if self.patients[i].referral_returning {
+                self.free_slot_of_type(ward)
+            } else {
+                self.free_slot(ward, self.department != "psychiatry" && self.night())
+            };
+            if let Some(slot) = slot {
                 let p = &mut self.patients[i];
                 p.slot = slot;
                 p.status = "active".into();
@@ -477,12 +491,15 @@ impl Game {
                 } else {
                     format!("检查结果已回报：{}，", done.join("、"))
                 };
-                let notice = if p.exam_returning {
+                let notice = if p.referral_returning {
+                    Some(("referral", "转介结果已回，已返回续诊".into()))
+                } else if p.exam_returning {
                     (!done.is_empty()).then(|| ("lab", format!("{prefix}已返回续诊")))
                 } else {
                     Some(("admit", "已入格".into()))
                 };
                 p.exam_returning = false;
+                p.referral_returning = false;
                 if let Some((kind, event)) = notice {
                     self.emit(kind, Some(i), event);
                 }
@@ -502,6 +519,7 @@ impl Game {
             Surgery(usize),
             WardPlan(usize),
             Exams(usize),
+            Referral(usize),
             Followup(usize),
             Monitor(usize),
             PressureCheckpoint,
@@ -540,6 +558,9 @@ impl Game {
                 .filter(|&at| at <= end)
                 .collect();
             events.extend(times.into_iter().map(|at| (at, Event::Exams(i))));
+            if let Some(pending) = p.pending_referral.as_ref().filter(|r| r.due_at <= end) {
+                events.push((pending.due_at, Event::Referral(i)));
+            }
             if p.ward_plan_due_at > 0 && p.ward_plan_due_at <= end {
                 events.push((p.ward_plan_due_at, Event::WardPlan(i)));
             }
@@ -549,7 +570,7 @@ impl Game {
             if p.critical
                 && !p.stabilized
                 && p.countdown > 0
-                && matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
                 && (p.surgery_until == 0 || p.surgery_preparing)
             {
                 let death_at = p.spawn.max(start) + p.countdown;
@@ -639,7 +660,7 @@ impl Game {
                     p.critical
                         && !p.stabilized
                         && p.countdown > 0
-                        && matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                        && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
                         && (p.surgery_until == 0 || p.surgery_preparing)
                 }).collect();
                 self.advance_patients_between(patient_progressed_to, at);
@@ -652,7 +673,7 @@ impl Game {
                         && p.critical
                         && !p.stabilized
                         && p.countdown > 0
-                        && matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                        && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
                         && (p.surgery_until == 0 || p.surgery_preparing)
                     {
                         let death_at = at + p.countdown;
@@ -722,6 +743,7 @@ impl Game {
                 },
                 Event::WardPlan(i) => self.settle_ward_plan(i),
                 Event::Exams(i) => self.settle_exams(i, due),
+                Event::Referral(i) => self.settle_referral(i),
                 Event::Followup(i) => {
                     let before = self.patients.len();
                     self.try_followup(i);
@@ -783,7 +805,8 @@ impl Game {
                 || p.stabilized
                 || p.prevented
                 || p.data()["canBecomeCritical"] != true
-                || !matches!(p.status.as_str(), "active" | "examining")
+                || !(matches!(p.status.as_str(), "active" | "examining" | "referring")
+                    || (p.status == "waiting" && p.referral_returning))
                 || (p.surgery_until > 0 && !p.surgery_preparing)
             {
                 return None;
@@ -910,6 +933,7 @@ impl Game {
             .map(str::to_owned)
             .unwrap_or_else(|| format!("F{}", p.severity));
         p.status = if slot.is_some() { "active" } else { "waiting" }.into();
+        p.clinical_feedback = None;
         p.slot = slot.unwrap_or_default();
         p.followup_done = true;
         p.followup = 0;
@@ -934,7 +958,7 @@ impl Game {
         let mut expired = false;
         for i in 0..self.patients.len() {
             let p = &mut self.patients[i];
-            if !matches!(p.status.as_str(), "active" | "waiting" | "examining")
+            if !matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
                 || !p.critical || p.stabilized || p.countdown > 0
             {
                 continue;
@@ -943,6 +967,8 @@ impl Game {
             p.countdown = 0;
             p.slot.clear();
             p.pending_exams.clear();
+            p.pending_referral = None;
+            p.referral_returning = false;
             p.exam_batch_done.clear();
             p.ward_plan_due_at = 0;
             p.ward_plan_orders.clear();
@@ -993,36 +1019,45 @@ impl Game {
                 if self.now <= p.spawn {
                     continue;
                 }
+                let referral_waiting = p.status == "waiting" && p.referral_returning;
                 if p.status == "waiting" {
                     p.wait += 1;
-                    // A critical patient does not stop deteriorating merely because
-                    // every bed is occupied. Testing return and initial admission
-                    // waits must consume the same critical deadline as active care.
-                    if p.critical
-                        && !p.stabilized
-                        && p.countdown > 0
-                        && (p.surgery_until == 0 || p.surgery_preparing)
-                    {
-                        p.countdown = p.countdown.saturating_sub(1).max(0);
-                        if p.countdown == 0 {
-                            p.status = "deceased".into();
-                            p.slot.clear();
-                            p.pending_exams.clear();
-                            p.exam_batch_done.clear();
-                            p.ward_plan_due_at = 0;
-                            p.ward_plan_orders.clear();
-                            self.stats.deaths += 1;
-                            if self.mode == "endless" {
-                                self.endless_deaths += 1;
+                    // Initial admission and examination-return queues retain the
+                    // fork's explicit critical countdown. A referral return, however,
+                    // remains under active clinical progression while awaiting its
+                    // original bed, so let progress_minute handle its clock below.
+                    if !referral_waiting {
+                        if p.critical
+                            && !p.stabilized
+                            && p.countdown > 0
+                            && (p.surgery_until == 0 || p.surgery_preparing)
+                        {
+                            p.countdown = p.countdown.saturating_sub(1).max(0);
+                            if p.countdown == 0 {
+                                p.status = "deceased".into();
+                                p.slot.clear();
+                                p.pending_exams.clear();
+                                p.pending_referral = None;
+                                p.referral_returning = false;
+                                p.exam_batch_done.clear();
+                                p.ward_plan_due_at = 0;
+                                p.ward_plan_orders.clear();
+                                self.stats.deaths += 1;
+                                if self.mode == "endless" {
+                                    self.endless_deaths += 1;
+                                }
+                                self.emit("change", Some(i), "不幸去世".into());
                             }
-                            self.emit("change", Some(i), "不幸去世".into());
                         }
+                        continue;
                     }
+                }
+                if !matches!(p.status.as_str(), "active" | "examining" | "referring")
+                    && !referral_waiting
+                {
                     continue;
                 }
-                if !matches!(p.status.as_str(), "active" | "examining")
-                    || (p.surgery_until != 0 && !p.surgery_preparing)
-                {
+                if p.surgery_until != 0 && !p.surgery_preparing {
                     continue;
                 }
                 let was_critical = p.critical;
@@ -1035,6 +1070,8 @@ impl Game {
                 }
                 if p.status == "deceased" {
                     p.pending_exams.clear();
+                    p.pending_referral = None;
+                    p.referral_returning = false;
                     p.exam_batch_done.clear();
                     p.ward_plan_due_at = 0;
                     p.ward_plan_orders.clear();
@@ -1070,7 +1107,7 @@ impl Game {
             let p = &mut self.patients[i];
             if p.status == "waiting"
                 && p.wait > 30
-                && !p.exam_returning
+                && !p.is_returning()
                 && !p.critical
                 && p.severity < 3
                 && rand::thread_rng().gen_bool(0.18)
@@ -1096,11 +1133,7 @@ impl Game {
         }
         let mut count = 0;
         for p in &mut self.patients {
-            if !p.exam_followthrough
-                && ((p.status == "examining" && !p.pending_exams.is_empty())
-                    || (p.status == "waiting" && p.exam_returning)
-                    || (p.status == "active" && p.ward_plan_due_at > 0))
-            {
+            if !p.exam_followthrough && p.awaits_followthrough() {
                 p.exam_followthrough = true;
                 count += 1;
             }
@@ -1111,7 +1144,7 @@ impl Game {
                 self.next_arrival = 0;
             }
             self.notify(format!(
-                "延时接诊：等待 {count} 位患者完成检查或留观处置，不再接收新患者"
+                "延时接诊：等待 {count} 位患者完成检查、转介或留观处置，不再接收新患者"
             ));
         }
     }
@@ -1127,7 +1160,7 @@ impl Game {
             self.assign_waiting();
             if !self.patients.iter().any(|p| {
                 p.exam_followthrough
-                    && matches!(p.status.as_str(), "examining" | "waiting" | "active")
+                    && matches!(p.status.as_str(), "examining" | "referring" | "waiting" | "active")
             }) {
                 self.exam_overtime = false;
             }
@@ -1153,7 +1186,7 @@ impl Game {
                 self.overtime = false;
                 self.overtime_settled = true;
                 if self.exam_overtime {
-                    self.notify("抢救加班已结算，继续等待检查返诊患者完成接诊".into());
+                    self.notify("抢救加班已结算，继续等待返诊患者完成接诊".into());
                 }
             }
         }
@@ -1185,6 +1218,9 @@ impl Game {
         if self.phase != "game" || (standby && self.overtime) {
             return;
         }
+        // Admission, expedited bed transfer, and transfer-out have already
+        // updated bed occupancy; finish their placement before assigning returns.
+        self.assign_available_referral_returns();
         let old = self.now;
         let limit = if self.overtime {
             self.end + 60

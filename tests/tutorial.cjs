@@ -34,7 +34,14 @@ async function tutorial(browser, width, height, dept, fixture) {
                     target: describe(el), targetRect: {top:rect.top,left:rect.left,right:rect.right,bottom:rect.bottom},
                     hit: describe(hit), point:{x,y}, masks,
                     popoverRect: pr ? {top:pr.top,left:pr.left,right:pr.right,bottom:pr.bottom} : null,
-                    viewport:{width:innerWidth,height:innerHeight}
+                    layerRect: (() => { const r = document.querySelector('#tutorialLayer')?.getBoundingClientRect(); return r ? {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height} : null; })(),
+                    bodyRect: (() => { const r = document.body.getBoundingClientRect(); return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}; })(),
+                    htmlRect: (() => { const r = document.documentElement.getBoundingClientRect(); return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}; })(),
+                    gameShellRect: (() => { const el = document.querySelector('.game-shell'); const r = el?.getBoundingClientRect(); return r ? {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height} : null; })(),
+                    layerStyle: (() => { const el = document.querySelector('#tutorialLayer'); if (!el) return null; const s = getComputedStyle(el); return {position:s.position,inset:s.inset,top:s.top,bottom:s.bottom,height:s.height,transform:s.transform}; })(),
+                    bodyStyle: (() => { const s = getComputedStyle(document.body); return {position:s.position,transform:s.transform,contain:s.contain}; })(),
+                    targetAncestors: (() => { const out=[]; let el=document.querySelector(selector); while(el && out.length<7){ const s=getComputedStyle(el); const r=el.getBoundingClientRect(); out.push({tag:el.tagName,id:el.id,className:typeof el.className==='string'?el.className:'',rect:{top:r.top,bottom:r.bottom,height:r.height},position:s.position,transform:s.transform,contain:s.contain}); el=el.parentElement;} return out; })(),
+                    viewport:{width:innerWidth,height:innerHeight,visual:window.visualViewport ? {height:visualViewport.height,offsetTop:visualViewport.offsetTop} : null}
                 }));
             }
             return {x, y};
@@ -49,15 +56,41 @@ async function tutorial(browser, width, height, dept, fixture) {
         if (id === 'core_treatment') {
             // Wait until the mobile drawer has settled and the tutorial cut-out
             // exposes the current dynamic treatment action to real pointer input.
-            await page.waitForFunction(() => {
-                const selector = tutorialStep()?.selector;
-                if (!selector) return true;
-                const target = document.querySelector(selector);
-                if (!target) return true;
-                const rect = target.getBoundingClientRect();
-                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-                return hit === target || target.contains(hit);
-            });
+            try {
+                await page.waitForFunction(() => {
+                    const selector = tutorialStep()?.selector;
+                    if (!selector) return true;
+                    const target = document.querySelector(selector);
+                    if (!target) return true;
+                    const rect = target.getBoundingClientRect();
+                    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                    return hit === target || target.contains(hit);
+                });
+            } catch (error) {
+                const diagnostic = await page.evaluate(() => {
+                    const selector = tutorialStep()?.selector;
+                    const target = selector ? document.querySelector(selector) : null;
+                    const rect = element => {
+                        if (!element) return null;
+                        const r = element.getBoundingClientRect();
+                        return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height};
+                    };
+                    const targetRect = rect(target);
+                    const hit = targetRect
+                        ? document.elementFromPoint(targetRect.left + targetRect.width / 2, targetRect.top + targetRect.height / 2)
+                        : null;
+                    return {
+                        step: tutorialStep()?.id, selector, target: rect(target),
+                        hit: hit ? {tag:hit.tagName,id:hit.id,className:typeof hit.className === 'string' ? hit.className : ''} : null,
+                        popover: rect(document.querySelector('.tutorial-popover')),
+                        layer: rect(document.querySelector('#tutorialLayer')),
+                        drawer: rect(document.querySelector('#leftNarrative.drawer-open')),
+                        viewport:{width:innerWidth,height:innerHeight}
+                    };
+                });
+                console.error('Tutorial target visibility diagnostic:', JSON.stringify(diagnostic));
+                throw error;
+            }
         }
         const info = await page.evaluate(() => {
             const popover = document.querySelector('.tutorial-popover');
@@ -119,10 +152,15 @@ async function tutorial(browser, width, height, dept, fixture) {
         await click('[data-diag-id].hint-highlight');
         await click('#diagConfirm');
         await step('core_treatment');
+        let referralWaitSeen = false;
         for (let i = 0; i < 12 && await page.locator('[data-step="core_treatment"]').count(); i++) {
             const selector = await page.evaluate(() => tutorialStep().selector);
             assert(selector, 'treatment route');
             if (await page.locator('#btnTutorialWait').count()) {
+                if (await page.evaluate(() => gameState.patients[tutorialState.patientId]?.status === 'referring')) {
+                    await page.getByText(/正在转介评估/).waitFor({state:'visible'});
+                    referralWaitSeen = true;
+                }
                 await click('#btnTutorialWait');
                 await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
                 continue;
@@ -145,6 +183,7 @@ async function tutorial(browser, width, height, dept, fixture) {
             }
             await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
         }
+        if (fixture === 'ext_general_surgery_perianal_fistula') assert(referralWaitSeen, 'referral tutorial must guide the player through waiting for the return');
         await step('surgery_exit');
         const balance = await page.evaluate(() => snapshot.coins);
         assert(balance >= 60);
@@ -244,7 +283,7 @@ async function feedback(browser) {
     const browser = await chromium.launch({executablePath:process.env.CHROMIUM});
     try {
         await feedback(browser);
-        const results = await Promise.allSettled([[1366,768,'general_surgery'],[390,844,'psychiatry'],
+        const results = await Promise.allSettled([[1366,768,'general_surgery','ext_general_surgery_perianal_fistula'],[390,844,'psychiatry'],
             [320,568,'cardiology'],[844,390,'psychiatry'],
             [320,568,'cardiology','ext_cardiology_chestwall_pain'],
             [390,844,'psychiatry','psy_acute_toxic_delirium_huang']].map(args => tutorial(browser,...args)));

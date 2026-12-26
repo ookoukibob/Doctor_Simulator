@@ -17,6 +17,24 @@ fn number(value: &V) -> i32 {
 }
 
 impl Patient {
+    pub(super) fn is_returning(&self) -> bool {
+        self.exam_returning || self.referral_returning
+    }
+    pub(super) fn awaits_followthrough(&self) -> bool {
+        (self.status == "examining" && !self.pending_exams.is_empty())
+            || (self.status == "referring" && self.pending_referral.is_some())
+            || (self.status == "waiting" && self.is_returning())
+            || (self.status == "active" && self.ward_plan_due_at > 0)
+    }
+
+    // One latest corrective message per visit, but a successful unrelated action
+    // is not evidence that the outstanding correction was resolved.
+    fn clear_feedback(&mut self, kind: ClinicalFeedbackKind) {
+        if self.clinical_feedback.as_ref().is_some_and(|feedback| feedback.kind == kind) {
+            self.clinical_feedback = None;
+        }
+    }
+
     // 专科方案是可选的复核情境。读档后依据现有接诊记录重新判断，无需新存档字段。
     pub(super) fn medication_ready(&self) -> bool {
         self.medication_missing().is_empty()
@@ -82,9 +100,6 @@ impl Patient {
             } else {
                 "开具诊断"
             });
-        }
-        if review && !self.physical {
-            missing.push("查体");
         }
         if review && !self.interviewed {
             missing.push("知情人访谈");
@@ -200,6 +215,27 @@ impl Patient {
 }
 
 impl Game {
+    fn emit_clinical_feedback(
+        &mut self,
+        i: usize,
+        kind: ClinicalFeedbackKind,
+        text: String,
+        hint_text: Option<String>,
+        notice_kind: &str,
+    ) {
+        let notice = if self.settings["hintsEnabled"] == true {
+            hint_text.as_ref().unwrap_or(&text)
+        } else {
+            &text
+        }.clone();
+        self.patients[i].clinical_feedback = Some(ClinicalFeedback { kind, text, hint_text });
+        self.emit(notice_kind, Some(i), notice);
+    }
+
+    fn corrective(&mut self, i: usize, kind: ClinicalFeedbackKind, text: String) {
+        self.emit_clinical_feedback(i, kind, text, None, "change");
+    }
+
     fn streak_hit(&mut self, i: usize, diagnosis: bool) {
         let (counter, track, label) = if diagnosis {
             (&mut self.diag_streak, "diagnosis", "诊断")
@@ -258,7 +294,7 @@ impl Game {
                         .is_some_and(|rows| !rows.is_empty())
                 {
                     self.tx_streak = 0;
-                    self.reject_unsupported_order(i, "评估转介");
+                    self.reject_unsupported_order(i, "评估转介", ClinicalFeedbackKind::Referral);
                     return Ok(());
                 }
                 let option = c["carePlan"]
@@ -276,37 +312,13 @@ impl Game {
                         return Err("请先落实当前病例的床旁监护与支持".into());
                     }
                 }
-                p.referral = option["label"].as_str().unwrap_or_default().into();
-                if option["correct"] == true {
-                    // 走非药物路线时只结算本次评估，不把之前的失败医嘱当作有效处方。
-                    if p.treatment_tier != "monitoring" {
-                        p.settled_devices.clear();
-                    }
-                    p.outcome = "improved".into();
-                    p.treatment_tier = "referral".into();
-                    p.treated_wrong_dx = false;
-                    p.drugs.clear();
-                    p.devices.clear();
-                    p.settled_drugs.clear();
-                    p.drugs_confirmed = false;
-                    p.devices_confirmed = false;
-                    if p.critical && !p.stabilized {
-                        self.stats.stabilized += 1;
-                    }
-                    p.stabilized = true;
-                    p.unstable = false;
-                    p.countdown = 0;
-                    p.severity = (p.severity - 1).max(0);
-                    p.settled_score = treatment_score(p).0;
-                    self.stats.correct_treatments += 1;
-                    self.reward_treatment(i, 0);
-                    self.emit("change", Some(i), "评估转介完成".into());
-                } else {
-                    self.stats.wrong_treatments += 1;
-                    self.tx_streak = 0;
-                    self.emit("change", Some(i), "转介方向不符，可重新选择".into());
-                }
-                10
+                let id = option["id"].as_str().unwrap().to_owned();
+                let due_at = self.now + self.minutes(10);
+                self.patients[i].clear_feedback(ClinicalFeedbackKind::Referral);
+                self.patients[i].pending_referral = Some(PendingReferral { id, due_at });
+                self.leave_for_service(i, "referring");
+                self.emit("referral", Some(i), "已开具转介，患者离床前往评估".into());
+                return Ok(());
             }
             "reassess" => {
                 let id = single()?;
@@ -314,7 +326,7 @@ impl Game {
                     && !c["reassessment"].is_object()
                     && !c["wardPlan"].is_object()
                 {
-                    self.reject_unsupported_order(i, "留观");
+                    self.reject_unsupported_order(i, "留观", ClinicalFeedbackKind::Reassessment);
                     return Ok(());
                 }
                 let option = c["reassessment"]["options"]
@@ -328,21 +340,20 @@ impl Game {
                     return Err("请先开具诊断".into());
                 }
                 if !p.reassessment_requirements().is_empty() {
-                    self.emit(
-                        "change",
-                        Some(i),
-                        "复评条件未齐，本次不计分，完成后可重试。".into(),
-                    );
+                    self.corrective(i, ClinicalFeedbackKind::Reassessment,
+                        "复评条件未齐，本次不计分，完成后可重试。".into());
                     return Ok(());
                 }
                 let points = number(&option["points"]);
                 p.reassessment_result = json!({"label":option["label"],"points":points});
                 self.stats.completeness_score += points;
-                self.emit(
-                    "change",
-                    Some(i),
-                    format!("留观复评 · 当班基础分 +{points}"),
-                );
+                let text = format!("留观复评 · 当班基础分 +{points}");
+                if points < 10 {
+                    self.corrective(i, ClinicalFeedbackKind::Reassessment, text);
+                } else {
+                    p.clear_feedback(ClinicalFeedbackKind::Reassessment);
+                    self.emit("change", Some(i), text);
+                }
                 5
             }
             "physical" => {
@@ -370,10 +381,16 @@ impl Game {
                     }
                     None => {}
                 }
+                p.clear_feedback(ClinicalFeedbackKind::Diagnosis);
                 let changed = p.diagnosis != id;
                 p.diagnosis = id.into();
                 // 改诊断后清掉尚未结算的旧医嘱；已结算的治疗不撤回。
                 if changed && p.outcome != "improved" {
+                    // A completed device monitoring order is retained, including
+                    // its extra-order warning. Only an unresolved order is invalidated.
+                    if p.treatment_tier != "monitoring" {
+                        p.clear_feedback(ClinicalFeedbackKind::Treatment);
+                    }
                     p.drugs.clear();
                     p.devices.clear();
                     p.drugs_confirmed = false;
@@ -403,7 +420,7 @@ impl Game {
                     } else {
                         "诊断存疑 · 客观依据尚不足，建议先开具关键辅助检查后再判断。"
                     };
-                    self.emit("change", Some(i), clue.into());
+                    self.corrective(i, ClinicalFeedbackKind::Diagnosis, clue.into());
                 }
                 self.advance_for(5, doctor::Activity::Diagnosis { correct });
                 return Ok(());
@@ -421,6 +438,7 @@ impl Game {
                 if *target == dept {
                     self.stats.consults += 1;
                     p.consulted = true;
+                    p.clear_feedback(ClinicalFeedbackKind::Consult);
                     p.stabilized = true;
                     self.emit(
                         "change",
@@ -429,7 +447,7 @@ impl Game {
                     );
                 } else {
                     self.stats.wrong_treatments += 1;
-                    self.emit("change", Some(i), "该科室无法处理此问题".into());
+                    self.corrective(i, ClinicalFeedbackKind::Consult, "该科室无法处理此问题".into());
                 }
                 if night {
                     25
@@ -459,16 +477,14 @@ impl Game {
                     duration = duration.max(number(&row["durationMin"]).max(1));
                 }
                 if !p.ward_plan_requirements().is_empty() {
-                    self.emit(
-                        "change",
-                        Some(i),
-                        "留观处置条件未齐，本次不计分，完成后可重试。".into(),
-                    );
+                    self.corrective(i, ClinicalFeedbackKind::Ward,
+                        "留观处置条件未齐，本次不计分，完成后可重试。".into());
                     return Ok(());
                 }
                 if duration == 0 {
                     return Err("至少选择一项留观处置".into());
                 }
+                p.clear_feedback(ClinicalFeedbackKind::Ward);
                 p.ward_plan_due_at = self.now + duration;
                 p.ward_plan_orders = choices;
                 self.emit(
@@ -504,25 +520,20 @@ impl Game {
                             p.treated_wrong_dx = false;
                             p.settled_devices = choices;
                             p.settled_score = treatment_score(p).0;
-                            self.emit(
-                                "change",
-                                Some(i),
-                                if unexpected == 0 {
-                                    "首诊监护已完成，仍需留观治疗。".into()
-                                } else {
-                                    "首诊监护已完成；额外仪器扣分，仍需留观治疗。".into()
-                                },
-                            );
+                            if unexpected == 0 {
+                                p.clear_feedback(ClinicalFeedbackKind::Ward);
+                                self.emit("change", Some(i), "首诊监护已完成，仍需留观治疗。".into());
+                            } else {
+                                self.corrective(i, ClinicalFeedbackKind::Ward, format!(
+                                    "首诊监护已完成；额外仪器 {unexpected} 项已扣分，仍需留观治疗。"));
+                            }
                         } else {
-                            self.emit(
-                                "change",
-                                Some(i),
+                            self.corrective(i, ClinicalFeedbackKind::Ward,
                                 if unexpected == 0 {
                                     "监护仪器未选全，仍可补齐。".into()
                                 } else {
-                                    "监护未完成；不适用仪器已扣分。".into()
-                                },
-                            );
+                                    format!("监护未完成；不适用仪器 {unexpected} 项已扣分。")
+                                });
                         }
                         10
                     }
@@ -540,14 +551,11 @@ impl Game {
                                 p.consulted = true;
                                 self.stats.consults += 1;
                             }
-                            self.emit(
-                                "change",
-                                Some(i),
-                                "会诊意见已记录；仍需在留观处置中选择实际方案。".into(),
-                            );
+                            p.clear_feedback(ClinicalFeedbackKind::Consult);
+                            self.emit("change", Some(i), "会诊意见已记录；仍需在留观处置中选择实际方案。".into());
                         } else {
                             p.ward_penalize(1);
-                            self.emit("change", Some(i), "会诊科室不适合本次处置，已扣分。".into());
+                            self.corrective(i, ClinicalFeedbackKind::Consult, "会诊科室不适合本次处置，已扣分。".into());
                         }
                         if night {
                             25
@@ -589,6 +597,7 @@ impl Game {
                     p.devices_confirmed = true;
                 }
                 p.referral.clear();
+                p.clear_feedback(ClinicalFeedbackKind::Treatment);
                 self.evaluate_orders(i);
                 if kind == "drug" {
                     5
@@ -609,6 +618,7 @@ impl Game {
                     .find(|s| s["id"] == id)
                     .ok_or("术式不可用")?;
                 let duration = number(&s["durationMin"]).max(15);
+                p.clear_feedback(ClinicalFeedbackKind::Surgery);
                 p.surgery_id = id.into();
                 if surgery_plan(c).is_null() {
                     self.doctor.surgery(&mut self.coins, self.now, p);
@@ -687,6 +697,9 @@ impl Game {
             }
             "discharge" => {
                 self.discharge(i);
+                if self.assign_available_referral_returns() {
+                    self.refresh_rating();
+                }
                 self.finish_empty_overtime();
                 return Ok(());
             }
@@ -694,6 +707,70 @@ impl Game {
         };
         self.advance(cost, false);
         Ok(())
+    }
+
+    /// Checks and referrals are off-bed services during the same visit.
+    fn leave_for_service(&mut self, i: usize, status: &str) {
+        let p = &mut self.patients[i];
+        p.exam_from_ward = p.slot.starts_with("wd-");
+        p.status = status.into();
+        p.slot.clear();
+        if self.now >= self.end {
+            self.register_exam_followthrough();
+            self.finish_empty_overtime();
+        } else {
+            self.assign_waiting();
+        }
+    }
+
+    pub(crate) fn settle_referral(&mut self, i: usize) {
+        let p = &mut self.patients[i];
+        let Some(pending) = p.pending_referral.take() else { return };
+        if p.status != "referring" { return; }
+        let option = p.data()["carePlan"].as_array().and_then(|rows| rows.iter().find(|o| o["id"] == pending.id));
+        if let Some(option) = option {
+            p.referral = option["label"].as_str().unwrap_or_default().into();
+            if option["correct"] == true {
+                p.clear_feedback(ClinicalFeedbackKind::Referral);
+                // 走非药物路线时只结算本次评估，不把之前的失败医嘱当作有效处方。
+                if p.treatment_tier != "monitoring" {
+                    p.clear_feedback(ClinicalFeedbackKind::Treatment);
+                    p.settled_devices.clear();
+                }
+                p.outcome = "improved".into();
+                p.treatment_tier = "referral".into();
+                p.treated_wrong_dx = false;
+                p.drugs.clear();
+                p.devices.clear();
+                p.settled_drugs.clear();
+                p.drugs_confirmed = false;
+                p.devices_confirmed = false;
+                if p.critical && !p.stabilized {
+                    self.stats.stabilized += 1;
+                }
+                p.stabilized = true;
+                p.unstable = false;
+                p.countdown = 0;
+                p.severity = (p.severity - 1).max(0);
+                p.settled_score = treatment_score(p).0;
+                self.stats.correct_treatments += 1;
+                self.reward_treatment(i, 0);
+                self.emit("change", Some(i), "评估转介完成".into());
+            } else {
+                self.stats.wrong_treatments += 1;
+                self.tx_streak = 0;
+                self.corrective(i, ClinicalFeedbackKind::Referral, "转介方向不符，可重新选择".into());
+            }
+        }
+        let p = &mut self.patients[i];
+        p.status = "waiting".into();
+        p.referral_returning = true;
+        p.spawn = self.now;
+        p.wait = 0;
+        self.assign_waiting();
+        if self.patients[i].status == "waiting" {
+            self.emit("referral", Some(i), "转介结果已回，等候空位续诊".into());
+        }
     }
 
     fn examine(&mut self, i: usize, choices: Vec<String>) -> Result<(), String> {
@@ -720,18 +797,8 @@ impl Game {
             if p.pending_exams.is_empty() {
                 p.exam_batch_done.clear();
             }
-            p.exam_from_ward = p.slot.starts_with("wd-");
-            p.status = "examining".into();
-            p.slot.clear();
             p.pending_exams.extend(pending);
-            if self.now >= self.end {
-                // An order after scheduled handoff must enter examination follow-through
-                // before the last operable rescue bed disappears.
-                self.register_exam_followthrough();
-                self.finish_empty_overtime();
-            } else {
-                self.assign_waiting();
-            }
+            self.leave_for_service(i, "examining");
         }
         Ok(())
     }
@@ -851,10 +918,24 @@ impl Game {
             p.settled_devices = std::mem::take(&mut p.devices);
             p.devices_confirmed = false;
             p.settled_score = treatment_score(p).0;
-            self.emit("change", Some(i), "已完成监护稳定，仍需评估转介。".into());
+            let base = format!("{}。", device_stage_feedback(c));
+            if extra_devices > 0 {
+                // The extra-order warning stays relevant even after the later
+                // referral. Do not persist the transient "still needs referral" text.
+                let warning = order_warnings(0, 0, extra_devices);
+                p.clinical_feedback = Some(ClinicalFeedback {
+                    kind: ClinicalFeedbackKind::Treatment, text: warning.clone(), hint_text: None,
+                });
+                self.emit("change", Some(i), format!("{base}{warning}"));
+            } else {
+                p.clear_feedback(ClinicalFeedbackKind::Treatment);
+                self.emit("change", Some(i), base);
+            }
             return;
         }
         let mut reward = None;
+        let corrective;
+        let mut hint_result = None;
         let result = if let Some(plan) = complete {
             let wrong_dx = p.correct != Some(true);
             p.treated_wrong_dx = wrong_dx;
@@ -911,19 +992,20 @@ impl Game {
             let (tx_pts, _) = treatment_score(p);
             p.settled_score = tx_pts;
             reward = Some(extra_drugs + extra_devices);
-            if wrong_dx {
-                format!("对症改善（非病因治疗：诊断未确认/有误，治疗分折减 15，计 {tx_pts}/45）")
-            } else if plan.penalty > 0 {
-                format!(
-                    "病因治疗好转（次选方案 {tx_pts}/45，较一线 -{}）",
-                    plan.penalty
-                )
-            } else {
-                format!("病因治疗好转（{tx_pts}/45）")
-            }
+            let base = completed_treatment_feedback(p, plan.penalty, tx_pts);
+            // Keep existing outcome and score; risk and unnecessary choices are
+            // important even when the required combination was present.
+            let risky_devices = ids(c, "decoyDeviceIds");
+            let extra_nonrisk_devices = p.devices.iter()
+                .filter(|d| !devices.contains(d) && !risky_devices.contains(d)).count() as i32;
+            let warning = order_warnings(p.harmful, p.extras, extra_nonrisk_devices);
+            corrective = wrong_dx || !warning.is_empty();
+            if warning.is_empty() { base } else { format!("{base}。{warning}") }
         } else {
+            corrective = true;
             let decoy = ids(c, "decoyDrugIds").iter().any(|id| p.drugs.contains(id))
                 || ids(c, "decoyDeviceIds").iter().any(|id| p.devices.contains(id));
+            let extra_warning = if decoy { String::new() } else { order_warnings(0, 0, extra_devices) };
             let clue = if decoy {
                 "处方包含不适用或存在风险的药物/仪器，请核对禁忌与适应症。".to_owned()
             } else {
@@ -932,9 +1014,13 @@ impl Game {
                     &plans,
                     drug_plan.is_some(),
                     &devices,
-                    self.settings["hintsEnabled"] == true,
-                )
+                    false,
+                ) + &extra_warning
             };
+            let hint_clue = if !decoy {
+                let named = incomplete_order_clue(p, &plans, drug_plan.is_some(), &devices, true) + &extra_warning;
+                (named != clue).then_some(named)
+            } else { None };
             let is_partial = !decoy && harmful(p) == 0
                 && (!p.drugs.is_empty() || !p.devices.is_empty())
                 && plans.iter().any(|plan| {
@@ -944,6 +1030,7 @@ impl Game {
             if is_partial {
                 p.outcome = "partial".into();
                 p.treatment_tier.clear();
+                hint_result = hint_clue.map(|hint| format!("治疗不完整 · {hint}"));
                 format!("治疗不完整 · {clue}")
             } else {
                 self.stats.wrong_treatments += 1;
@@ -960,6 +1047,7 @@ impl Game {
                     p.first_wrong_tx_forgiven = true;
                     p.outcome = "partial".into();
                     self.doctor.adjust(4, 0, -2, -2);
+                    hint_result = hint_clue.map(|hint| format!("{hint}（首次调整提醒：病情尚未明显恶化，请按提示修正处方）"));
                     format!("{clue}（首次调整提醒：病情尚未明显恶化，请按提示修正处方）")
                 } else {
                     p.outcome = "worsened".into();
@@ -972,6 +1060,7 @@ impl Game {
                         .unwrap_or(p.drugs.len());
                     self.doctor
                         .worsening(&mut self.coins, self.now, p, wrong_drugs, extra_devices);
+                    hint_result = hint_clue.map(|hint| format!("治疗后病情加重 · {hint}"));
                     format!("治疗后病情加重 · {clue}")
                 }
             }
@@ -988,22 +1077,24 @@ impl Game {
         p.drugs.clear();
         p.devices_confirmed = false;
         p.drugs_confirmed = false;
-        self.emit("change", Some(i), result);
+        if corrective {
+            self.emit_clinical_feedback(i, ClinicalFeedbackKind::Treatment, result, hint_result, "change");
+        } else {
+            p.clear_feedback(ClinicalFeedbackKind::Treatment);
+            p.clear_feedback(ClinicalFeedbackKind::Referral);
+            self.emit("change", Some(i), result);
+        }
     }
 
-    fn reject_unsupported_order(&mut self, i: usize, order: &str) {
+    fn reject_unsupported_order(&mut self, i: usize, order: &str, kind: ClinicalFeedbackKind) {
         self.stats.completeness_score -= UNSUPPORTED_ORDER_POINTS;
         let charged =
             self.doctor
                 .unsupported_order(&mut self.coins, self.now, &self.patients[i], order);
-        self.emit(
-            "change",
-            Some(i),
-            format!(
-                "本病例无需{order}：基础分 -{UNSUPPORTED_ORDER_POINTS}，金币 -{charged}，压力 +{}",
-                doctor::UNSUPPORTED_ORDER_STRESS
-            ),
-        );
+        self.corrective(i, kind, format!(
+            "本病例无需{order}：基础分 -{UNSUPPORTED_ORDER_POINTS}，金币 -{charged}，压力 +{}",
+            doctor::UNSUPPORTED_ORDER_STRESS
+        ));
         self.refresh_score();
         self.check_stress();
     }
@@ -1063,11 +1154,18 @@ impl Game {
         } else {
             "留观方案未完成，可调整后重试"
         };
-        self.emit(
-            "change",
-            Some(i),
-            format!("{status}：用药 {medication}/10 · 处置 {care}/10"),
-        );
+        let mut text = format!("{status}：用药 {medication}/10 · 处置 {care}/10");
+        if meds.len() > 1 {
+            text.push_str("；留观用药仅可选择一种。");
+        } else if medication == 0 && !meds.is_empty() {
+            text.push_str("；所选留观用药未取得有效分。");
+        }
+        if complete {
+            self.patients[i].clear_feedback(ClinicalFeedbackKind::Ward);
+            self.emit("change", Some(i), text);
+        } else {
+            self.corrective(i, ClinicalFeedbackKind::Ward, text);
+        }
     }
 
     pub(crate) fn settle_surgery(&mut self, i: usize) {
@@ -1155,17 +1253,30 @@ impl Game {
             "kind":kind,"outcome":kind,
             "completedAt":completed,"earlyAtHandoff":early
         }));
-        self.emit(
-            if kind == "success" {
-                "surgery_ok"
-            } else {
-                "surgery_warn"
-            },
-            Some(i),
-            summary,
-        );
+        if kind == "success" {
+            p.clear_feedback(ClinicalFeedbackKind::Surgery);
+            self.emit("surgery_ok", Some(i), summary);
+        } else {
+            self.emit_clinical_feedback(i, ClinicalFeedbackKind::Surgery, summary, None, "surgery_warn");
+        }
         self.refresh_rating();
     }
+}
+
+// Warnings describe submitted unnecessary/risky choices without naming an
+// answer or treating all extra instruments as contraindicated.
+fn order_warnings(risky: i32, extra_drugs: i32, extra_devices: i32) -> String {
+    let mut warnings = Vec::new();
+    if risky > 0 {
+        warnings.push(format!("处方包含不适用或存在风险的药物/仪器 {risky} 项，请核对禁忌与适应症"));
+    }
+    if extra_drugs > 0 {
+        warnings.push(format!("额外药物 {extra_drugs} 项"));
+    }
+    if extra_devices > 0 {
+        warnings.push(format!("额外仪器 {extra_devices} 项"));
+    }
+    if warnings.is_empty() { String::new() } else { format!("{}。", warnings.join("；")) }
 }
 
 // Describe each incomplete side independently, without changing which combinations
@@ -1253,6 +1364,52 @@ fn harmful(p: &Patient) -> i32 {
         + p.devices.iter().filter(|d| devices.contains(d)).count()) as i32
 }
 
+// Keep the existing treatment tiers and scores; this classifies display text only.
+fn device_stage_feedback(c: &V) -> &'static str {
+    let required = ids(c, "correctDeviceIds");
+    let (mut monitor, mut other) = (false, false);
+    for id in required {
+        if devices().iter().any(|d| d["id"] == id && d["category"] == "监护") {
+            monitor = true;
+        } else {
+            other = true;
+        }
+    }
+    match (monitor, other) {
+        (true, false) => "已完成监护稳定，仍需评估转介",
+        (true, true) => "已完成监护与其他仪器处置，仍需评估转介",
+        _ => "已完成辅助仪器处置（检查/支持/操作等），仍需评估转介",
+    }
+}
+
+fn no_drug_feedback(c: &V) -> bool {
+    c["correctDrugIds"].as_array().is_some_and(|ids| ids.len() == 1 && ids[0] == "no_drug")
+}
+
+fn device_only_feedback(c: &V) -> bool {
+    !regimens::has_medication_route(c)
+        && !ids(c, "correctDeviceIds").is_empty()
+        && !c["carePlan"].as_array().is_some_and(|plans| !plans.is_empty())
+        && !c["wardPlan"].is_object()
+}
+
+fn completed_treatment_feedback(p: &Patient, penalty: i32, tx_pts: i32) -> String {
+    let dx_note = if p.treated_wrong_dx { "；诊断未确认/有误，治疗分折减 15" } else { "" };
+    if no_drug_feedback(p.data()) {
+        format!("暂不开药方案已选（游戏计分 {tx_pts}/45{dx_note}），仍按本关流程完善检查与专科评估")
+    } else if p.data()["treatmentFeedbackKind"] == "support" {
+        format!("支持处置完成（游戏阶段，非病因治疗，计 {tx_pts}/45{dx_note}），仍按本关交接要求处理")
+    } else if device_only_feedback(p.data()) {
+        format!("仪器处置完成（游戏阶段，计 {tx_pts}/45{dx_note}）")
+    } else if p.treated_wrong_dx {
+        format!("对症改善（非病因治疗：诊断未确认/有误，治疗分折减 15，计 {tx_pts}/45）")
+    } else if penalty > 0 {
+        format!("病因治疗好转（次选方案 {tx_pts}/45，较一线 -{penalty}）")
+    } else {
+        format!("病因治疗好转（{tx_pts}/45）")
+    }
+}
+
 fn treatment_score(p: &Patient) -> (i32, &'static str) {
     if p.data()["wardPlan"].is_object() {
         let monitor = if p.ward_monitor_ready() { 25 } else { 0 };
@@ -1264,7 +1421,7 @@ fn treatment_score(p: &Patient) -> (i32, &'static str) {
         );
     }
     if p.outcome == "partial" && p.treatment_tier == "monitoring" {
-        return (25, "已完成监护稳定，仍需评估转介");
+        return (25, device_stage_feedback(p.data()));
     }
     if p.outcome == "improved" {
         let tier_penalty = if p.treatment_tier == "secondary" {
@@ -1280,7 +1437,31 @@ fn treatment_score(p: &Patient) -> (i32, &'static str) {
         } else {
             20
         };
-        let label = if p.treated_wrong_dx {
+        let label = if no_drug_feedback(p.data()) {
+            if p.treated_wrong_dx {
+                "暂不开药方案 · 诊断未确认/有误（基础分折减 -15）；后续检查与评估仍按本关流程"
+            } else if deduction > 0 {
+                "暂不开药方案 · 含多余/不适用医嘱；后续检查与专科评估仍按本关流程"
+            } else {
+                "暂不开药方案 · 后续检查与专科评估仍按本关流程"
+            }
+        } else if p.data()["treatmentFeedbackKind"] == "support" {
+            if p.treated_wrong_dx {
+                "支持处置 · 非病因治疗（诊断未确认/有误，基础分折减 -15）"
+            } else if deduction > 0 {
+                "支持处置 · 游戏阶段方案已完成（非病因治疗；含多余/不适用医嘱）"
+            } else {
+                "支持处置 · 游戏阶段方案已完成（非病因治疗）"
+            }
+        } else if device_only_feedback(p.data()) {
+            if p.treated_wrong_dx {
+                "仪器处置 · 游戏阶段方案已完成（诊断未确认/有误，基础分折减 -15）"
+            } else if deduction > 0 {
+                "仪器处置 · 游戏阶段方案已完成（含多余/不适用医嘱）"
+            } else {
+                "仪器处置 · 游戏阶段方案已完成"
+            }
+        } else if p.treated_wrong_dx {
             "对症改善（非病因治疗：诊断未确认/有误，基础分折减 -15，不计入病因治疗正确）"
         } else {
             match (tier_penalty > 0, deduction > 0, helpful_bonus > 0) {
@@ -2072,6 +2253,7 @@ mod tests {
                     }
                     g.apply(&json!({"kind":"care","i":0,"choices":[route["id"]]}))
                         .unwrap();
+                    g.advance(10, true);
                 }
                 let p = &g.patients[0];
                 assert_eq!(p.correct, Some(true), "{}", c["id"]);
@@ -2222,3 +2404,12 @@ mod tests {
 
 #[cfg(test)]
 mod treatment_feedback_tests;
+
+#[cfg(test)]
+mod feedback_state_tests;
+
+#[cfg(test)]
+mod catalog_feedback_tests;
+
+#[cfg(test)]
+mod referral_timing_tests;

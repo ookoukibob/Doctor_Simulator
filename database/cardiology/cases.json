@@ -7339,6 +7339,7 @@
       "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/myocarditis-and-pericarditis/",
       "https://professional.heart.org/en/science-news/recognition-and-initial-management-of-fulminant-myocarditis"
     ],
+    "treatmentFeedbackKind": "support",
     "medicationNote": "评分允许转运团队抢救时使用的去甲肾上腺素作为低灌注阶段循环支持；不是病因治疗，也不能取代快速转有机械循环支持能力中心。未确定病理亚型前不把激素视为必选。【审】仅用于该虚构游戏关卡。",
     "requiresMedicationReview": true,
     "medicationSelectionMode": "single"

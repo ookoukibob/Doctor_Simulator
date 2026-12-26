@@ -7,7 +7,7 @@ const MISSING_MONITOR: &str = "缺少必需的监护类仪器";
 const MISSING_OTHER: &str = "缺少必需的其他仪器";
 const APPENDIX_NAMES: &[&str] = &[
     "0.9%氯化钠注射液",
-    "急诊清创缝合包",
+    "外科操作器械包（手术准备/清创缝合及引流）",
     "多参数监护仪（心电监护）",
 ];
 
@@ -127,7 +127,7 @@ fn appendicitis_feedback_names_only_missing_items_while_hints_enabled() {
     let mut g = game_for("gs_appendicitis_01", true);
     let feedback = settle(&mut g, &APPENDIX_DRUGS[..2], &["monitor_multi"], false);
     assert!(feedback.contains("0.9%氯化钠注射液"), "{feedback}");
-    assert!(feedback.contains("急诊清创缝合包"), "{feedback}");
+    assert!(feedback.contains("外科操作器械包（手术准备/清创缝合及引流）"), "{feedback}");
     assert!(
         !feedback.contains("多参数监护仪（心电监护）") && !feedback.contains("甲硝唑片"),
         "{feedback}"
