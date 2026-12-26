@@ -141,6 +141,7 @@ async function tutorial(browser, width, height, dept, fixture) {
                 assert(await choices.count() > 0, selector);
                 for (const choice of await choices.all()) await choice.click();
                 if (modal[1]) await click(modal[1]);
+                await page.waitForFunction(() => !document.getElementById('modalBackdrop'));
             }
             await page.waitForFunction(() => !tutorialState.autoAdvanceTimer);
         }
