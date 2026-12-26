@@ -1250,13 +1250,14 @@ impl Game {
         if self.pressure_shift() && old < checkpoint && checkpoint < self.end { due_times.push(checkpoint); }
 
         let first_due = due_times.iter().copied().filter(|at| *at <= limit).min();
-        let mut target = first_due.unwrap_or(if self.exam_overtime { old } else { limit }).max(old);
+        let fallback = if self.overtime || !self.exam_overtime { limit } else { old };
+        let mut target = first_due.unwrap_or(fallback).max(old);
         if target > old {
             if let Some((at, _)) = self.next_critical_transition(old, target - old) { target = target.min(at); }
         } else if self.exam_overtime {
             if let Some((at, _)) = self.next_critical_transition(old, 24 * 60) { target = at; }
         }
-        if self.exam_overtime && target == old && due_times.is_empty() {
+        if self.exam_overtime && !self.overtime && target == old && due_times.is_empty() {
             return Err("暂无可等待的事件，请先处理当前患者或腾出床位".into());
         }
         self.advance_to(target, doctor::Activity::Standby);
