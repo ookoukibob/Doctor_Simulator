@@ -19,6 +19,17 @@ async function tutorial(browser, width, height, dept, fixture) {
     const step = async id => {
         await page.waitForSelector(`[data-step="${id}"]`);
         await page.waitForTimeout(260);
+        if (id === 'core_treatment') {
+            // Wait until the mobile drawer has settled and the tutorial cut-out
+            // exposes the current dynamic treatment action to real pointer input.
+            await page.waitForFunction(() => {
+                const target = document.querySelector(tutorialStep()?.selector || '');
+                if (!target) return true;
+                const rect = target.getBoundingClientRect();
+                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                return hit === target || target.contains(hit);
+            });
+        }
         const info = await page.evaluate(() => {
             const popover = document.querySelector('.tutorial-popover');
             const box = popover.getBoundingClientRect();
