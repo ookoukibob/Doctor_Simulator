@@ -21,7 +21,22 @@ async function tutorial(browser, width, height, dept, fixture) {
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
             const hit = document.elementFromPoint(x, y);
-            if (hit !== el && !el.contains(hit)) throw Error('Tutorial target is covered at its visible center');
+            const describe = node => node ? {
+                tag: node.tagName, id: node.id, className: typeof node.className === 'string' ? node.className : ''
+            } : null;
+            if (hit !== el && !el.contains(hit)) {
+                const masks = [...document.querySelectorAll('.tutorial-mask-pane')].map(node => ({
+                    className: node.className, rect: (() => { const r = node.getBoundingClientRect(); return {top:r.top,left:r.left,right:r.right,bottom:r.bottom}; })()
+                }));
+                const popover = document.querySelector('.tutorial-popover');
+                const pr = popover?.getBoundingClientRect();
+                throw Error(JSON.stringify({
+                    target: describe(el), targetRect: {top:rect.top,left:rect.left,right:rect.right,bottom:rect.bottom},
+                    hit: describe(hit), point:{x,y}, masks,
+                    popoverRect: pr ? {top:pr.top,left:pr.left,right:pr.right,bottom:pr.bottom} : null,
+                    viewport:{width:innerWidth,height:innerHeight}
+                }));
+            }
             return {x, y};
         });
         await page.mouse.click(point.x, point.y);
