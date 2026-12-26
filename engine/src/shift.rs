@@ -1238,7 +1238,8 @@ impl Game {
                 due_times.push(p.spawn.max(old).saturating_add(p.countdown));
                 if p.countdown > 20 { due_times.push(old.saturating_add(p.countdown - 20)); }
             }
-            if p.status == "discharged" && !p.followup_done && p.foll            if !self.exam_overtime && p.status == "discharged" && p.monitor["active"] == true {
+            if p.status == "discharged" && !p.followup_done && p.followup > 0 { due_times.push(p.followup); }
+            if !self.exam_overtime && p.status == "discharged" && p.monitor["active"] == true {
                 let remaining = (p.monitor["windowMinutes"].as_i64().unwrap_or(0)
                     - p.monitor["elapsedMinutes"].as_i64().unwrap_or(0)).max(0);
                 let discharged = p.monitor["dischargedAt"].as_i64().unwrap_or(i64::from(old));
