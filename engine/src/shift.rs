@@ -570,7 +570,7 @@ impl Game {
             if p.critical
                 && !p.stabilized
                 && p.countdown > 0
-                && matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
                 && (p.surgery_until == 0 || p.surgery_preparing)
             {
                 let death_at = p.spawn.max(start) + p.countdown;
@@ -660,7 +660,7 @@ impl Game {
                     p.critical
                         && !p.stabilized
                         && p.countdown > 0
-                        && matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                        && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
                         && (p.surgery_until == 0 || p.surgery_preparing)
                 }).collect();
                 self.advance_patients_between(patient_progressed_to, at);
@@ -673,7 +673,7 @@ impl Game {
                         && p.critical
                         && !p.stabilized
                         && p.countdown > 0
-                        && matches!(p.status.as_str(), "active" | "waiting" | "examining")
+                        && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
                         && (p.surgery_until == 0 || p.surgery_preparing)
                     {
                         let death_at = at + p.countdown;
