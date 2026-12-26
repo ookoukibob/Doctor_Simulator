@@ -1213,9 +1213,65 @@ impl Game {
         false
     }
 
+    // Wait until the next clinically meaningful event on the fork's existing timeline.
+    // This deliberately reuses process_events instead of importing upstream's alternate loop,
+    // preserving the fork's minute-by-minute progression and same-minute event ordering.
+    pub(super) fn standby_until_event(&mut self) -> Result<(), String> {
+        if self.phase != "game" { return Ok(()); }
+        self.assign_available_referral_returns();
+        let old = self.now;
+        let limit = if self.overtime { self.end.saturating_add(60) }
+            else if self.exam_overtime { i32::MAX } else { self.end };
+        let mut due_times = Vec::new();
+        if self.next_arrival > 0 && !self.overtime && !self.exam_overtime { due_times.push(self.next_arrival); }
+        for p in &self.patients {
+            if p.status == "examining" && !p.pending_exams.is_empty() {
+                if let Some(due) = p.pending_exams.iter().map(|exam| exam.due_at).max() { due_times.push(due); }
+            }
+            if let Some(referral) = p.pending_referral.as_ref() { due_times.push(referral.due_at); }
+            if p.ward_plan_due_at > 0 { due_times.push(p.ward_plan_due_at); }
+            if p.surgery_until > 0 { due_times.push(p.surgery_until); }
+            if p.critical && !p.stabilized && p.countdown > 0
+                && matches!(p.status.as_str(), "active" | "waiting" | "examining" | "referring")
+                && (p.surgery_until == 0 || p.surgery_preparing)
+            {
+                due_times.push(p.spawn.max(old).saturating_add(p.countdown));
+                if p.countdown > 20 { due_times.push(old.saturating_add(p.countdown - 20)); }
+            }
+            if p.status == "discharged" && !p.followup_done && p.followup > 0 { due_times.push(p.followup); }
+            if !self.exam_overtime && p.status == "discharged" && p.monitor["active"] == true {
+                let remaining = (p.monitor["windowMinutes"].as_i64().unwrap_or(0)
+                    - p.monitor["elapsedMinutes"].as_i64().unwrap_or(0)).max(0);
+                let discharged = p.monitor["dischargedAt"].as_i64().unwrap_or(i64::from(old));
+                due_times.push(discharged.max(i64::from(old)).saturating_add(remaining) as i32);
+            }
+        }
+        let checkpoint = if self.night() { 1380 } else { 696 };
+        if self.pressure_shift() && old < checkpoint && checkpoint < self.end { due_times.push(checkpoint); }
+
+        let first_due = due_times.iter().copied().filter(|at| *at <= limit).min();
+        let fallback = if self.overtime || !self.exam_overtime { limit } else { old };
+        let mut target = first_due.unwrap_or(fallback).max(old);
+        if target > old {
+            if let Some((at, _)) = self.next_critical_transition(old, target - old) { target = target.min(at); }
+        } else if self.exam_overtime && due_times.is_empty() {
+            if let Some((at, _)) = self.next_critical_transition(old, 24 * 60) { target = at; }
+        }
+        if self.exam_overtime && !self.overtime && target == old && due_times.is_empty() {
+            return Err("暂无可等待的事件，请先处理当前患者或腾出床位".into());
+        }
+        self.advance_to(target, doctor::Activity::Standby);
+        Ok(())
+    }
+
     pub(super) fn advance_for(&mut self, minutes: i32, activity: doctor::Activity) {
+        let target = self.now.saturating_add(self.minutes(minutes));
+        self.advance_to(target, activity);
+    }
+
+    fn advance_to(&mut self, requested_target: i32, activity: doctor::Activity) {
         let standby = matches!(activity, doctor::Activity::Standby);
-        if self.phase != "game" || (standby && self.overtime) {
+        if self.phase != "game" {
             return;
         }
         // Admission, expedited bed transfer, and transfer-out have already
@@ -1229,10 +1285,7 @@ impl Game {
         } else {
             self.end
         };
-        let target = old
-            .saturating_add(self.minutes(minutes))
-            .min(limit)
-            .max(old);
+        let target = requested_target.min(limit).max(old);
         let before = self.overtime;
         let work = matches!(activity, doctor::Activity::Work);
         // Diagnosis adjusts the doctor once when submitted. Work/rest, unlike
