@@ -49,15 +49,41 @@ async function tutorial(browser, width, height, dept, fixture) {
         if (id === 'core_treatment') {
             // Wait until the mobile drawer has settled and the tutorial cut-out
             // exposes the current dynamic treatment action to real pointer input.
-            await page.waitForFunction(() => {
-                const selector = tutorialStep()?.selector;
-                if (!selector) return true;
-                const target = document.querySelector(selector);
-                if (!target) return true;
-                const rect = target.getBoundingClientRect();
-                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-                return hit === target || target.contains(hit);
-            });
+            try {
+                await page.waitForFunction(() => {
+                    const selector = tutorialStep()?.selector;
+                    if (!selector) return true;
+                    const target = document.querySelector(selector);
+                    if (!target) return true;
+                    const rect = target.getBoundingClientRect();
+                    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                    return hit === target || target.contains(hit);
+                });
+            } catch (error) {
+                const diagnostic = await page.evaluate(() => {
+                    const selector = tutorialStep()?.selector;
+                    const target = selector ? document.querySelector(selector) : null;
+                    const rect = element => {
+                        if (!element) return null;
+                        const r = element.getBoundingClientRect();
+                        return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height};
+                    };
+                    const targetRect = rect(target);
+                    const hit = targetRect
+                        ? document.elementFromPoint(targetRect.left + targetRect.width / 2, targetRect.top + targetRect.height / 2)
+                        : null;
+                    return {
+                        step: tutorialStep()?.id, selector, target: rect(target),
+                        hit: hit ? {tag:hit.tagName,id:hit.id,className:typeof hit.className === 'string' ? hit.className : ''} : null,
+                        popover: rect(document.querySelector('.tutorial-popover')),
+                        layer: rect(document.querySelector('#tutorialLayer')),
+                        drawer: rect(document.querySelector('#leftNarrative.drawer-open')),
+                        viewport:{width:innerWidth,height:innerHeight}
+                    };
+                });
+                console.error('Tutorial target visibility diagnostic:', JSON.stringify(diagnostic));
+                throw error;
+            }
         }
         const info = await page.evaluate(() => {
             const popover = document.querySelector('.tutorial-popover');
