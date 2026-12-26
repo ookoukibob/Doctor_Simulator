@@ -36,7 +36,7 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
 }
 .game-shell .narrative-scroll .chart-actions:has(button:only-child) { grid-template-columns: 1fr; }
 @media (max-width: 1439px) {
-    .exam-queue:has(.exam-queue-empty) { display: none; }
+    .exam-queue:has(.exam-queue-empty):not(:has([data-referring-patient])) { display: none; }
     .examining-patient-list { block-size: auto; max-block-size: 5rem; }
 }
 @media (min-width: 1440px) {
