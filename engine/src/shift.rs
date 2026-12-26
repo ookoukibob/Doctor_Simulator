@@ -589,9 +589,11 @@ impl Game {
                 .max(0);
                 let discharged = p.monitor["dischargedAt"]
                     .as_i64()
-                    .unwrap_or(i64::from(start));
-                let at = discharged.max(i64::from(start)).saturating_add(remaining);
-                events.push((at.min(i64::from(end)) as i32, Event::Monitor(i)));
+                    .unwrap_or(i64::from(start)) as i32;
+                // The monitoring window is anchored to discharge time, not to
+                // the start of the current action. Preserve overdue boundaries.
+                let at = discharged.saturating_add(remaining).min(end);
+                events.push((at, Event::Monitor(i)));
             }
         }
         let checkpoint = if self.night() { 1380 } else { 696 };
@@ -763,7 +765,10 @@ impl Game {
                     }
                 },
                 Event::Monitor(i) if !self.exam_overtime => {
-                    self.tick_discharged(i, at - start);
+                    let discharged = self.patients[i].monitor["dischargedAt"]
+                        .as_i64()
+                        .unwrap_or(i64::from(start)) as i32;
+                    self.tick_discharged(i, at - discharged);
                     self.try_followup(i);
                     if let Some(p) = self.patients.get(i) {
                         if p.critical && !p.stabilized && p.countdown > 0
@@ -1709,6 +1714,26 @@ mod tests {
             assert_eq!((visit.spawn, visit.countdown), (485, 60));
             assert_eq!(g.patients[0].monitor["elapsedMinutes"], 5);
         }
+    }
+
+    #[test]
+    fn timeline_monitor_window_keeps_absolute_discharge_deadline_across_actions() {
+        let mut g = day();
+        g.spawn(0);
+        g.now = 485;
+        let p = &mut g.patients[0];
+        p.status = "discharged".into();
+        p.slot.clear();
+        p.severity = 5;
+        p.followup = 482;
+        p.monitor = json!({"active":true, "dischargedAt":480, "windowMinutes":5,
+                           "elapsedMinutes":0, "shouldDeteriorate":false});
+        g.advance(1, false);
+        assert_eq!(g.now, 486);
+        assert_eq!(g.patients[0].monitor["elapsedMinutes"], 5);
+        assert_eq!(g.patients[0].monitor["active"], false);
+        assert_eq!(g.patients.len(), 2);
+        assert_eq!(g.patients[1].spawn, 485);
     }
 
     #[test]
