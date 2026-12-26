@@ -1630,7 +1630,8 @@ function renderShiftReviewScreen(container) {
         examining: ['检查中', ''],
         referring: ['转介中', ''],
         left: ['候诊离开', 'is-bad'],
-        deceased: ['死亡', 'is-bad']
+        deceased: ['死亡', 'is-bad'],
+        dead: ['死亡', 'is-bad']
     };
     const nameOf = (list, id) => (list || []).find(item => item.id === id)?.displayName || id;
     const entriesFor = (p) => entries.filter(e => e.patient === p.name);
