@@ -1731,11 +1731,14 @@ mod tests {
         p.monitor = json!({"active":true, "dischargedAt":480, "windowMinutes":5,
                            "elapsedMinutes":0, "shouldDeteriorate":false});
         g.advance(1, false);
-        assert_eq!(g.now, 486);
+        // A one-minute request is rounded to the engine's five-minute action
+        // unit. The monitor must still expire at its absolute deadline (485),
+        // then release the overdue follow-up at the settled action time (490).
+        assert_eq!(g.now, 490);
         assert_eq!(g.patients[0].monitor["elapsedMinutes"], 5);
         assert_eq!(g.patients[0].monitor["active"], false);
         assert_eq!(g.patients.len(), 2);
-        assert_eq!(g.patients[1].spawn, 485);
+        assert_eq!(g.patients[1].spawn, 490);
     }
 
     #[test]
