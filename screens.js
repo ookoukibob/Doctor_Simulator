@@ -733,10 +733,13 @@ function positionTutorialElements(step, layer) {
     // their spotlight at the sheet edge lets the bottom mask cover the actual target.
     const sheet = document.querySelector('#leftNarrative.drawer-open');
     const targetEl = resolveTutorialTargetElement(step);
-    const sheetBottom = sheet?.getBoundingClientRect().bottom;
-    const targetInsideSheet = Boolean(sheet && targetEl && sheet.contains(targetEl));
+    const sheetRect = sheet?.getBoundingClientRect();
+    const targetRectForSheet = targetEl?.getBoundingClientRect();
+    const targetInsideSheet = Boolean(sheet && targetEl && sheet.contains(targetEl)
+        && targetRectForSheet && targetRectForSheet.top >= sheetRect.top - 1
+        && targetRectForSheet.bottom <= sheetRect.bottom + 1);
     const playHeight = layer.getBoundingClientRect().height || window.innerHeight;
-    const vh = targetInsideSheet ? Math.min(sheetBottom, playHeight) : playHeight;
+    const vh = targetInsideSheet ? Math.min(sheetRect.bottom, playHeight) : playHeight;
     if (!popover) return;
 
     clearTutorialTargetHighlight();
