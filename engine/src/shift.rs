@@ -1223,7 +1223,7 @@ impl Game {
         let limit = if self.overtime { self.end.saturating_add(60) }
             else if self.exam_overtime { i32::MAX } else { self.end };
         let mut due_times = Vec::new();
-        if self.next_arrival > 0 { due_times.push(self.next_arrival); }
+        if self.next_arrival > 0 && !self.overtime && !self.exam_overtime { due_times.push(self.next_arrival); }
         for p in &self.patients {
             if p.status == "examining" && !p.pending_exams.is_empty() {
                 if let Some(due) = p.pending_exams.iter().map(|exam| exam.due_at).max() { due_times.push(due); }
@@ -1238,8 +1238,7 @@ impl Game {
                 due_times.push(p.spawn.max(old).saturating_add(p.countdown));
                 if p.countdown > 20 { due_times.push(old.saturating_add(p.countdown - 20)); }
             }
-            if p.status == "discharged" && !p.followup_done && p.followup > 0 { due_times.push(p.followup); }
-            if p.status == "discharged" && p.monitor["active"] == true {
+            if p.status == "discharged" && !p.followup_done && p.foll            if !self.exam_overtime && p.status == "discharged" && p.monitor["active"] == true {
                 let remaining = (p.monitor["windowMinutes"].as_i64().unwrap_or(0)
                     - p.monitor["elapsedMinutes"].as_i64().unwrap_or(0)).max(0);
                 let discharged = p.monitor["dischargedAt"].as_i64().unwrap_or(i64::from(old));
