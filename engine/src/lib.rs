@@ -41,6 +41,12 @@ struct PendingExam {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+struct PendingReferral {
+    id: String,
+    due_at: i32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 struct Notice {
     id: u64,
     at: i32,
@@ -48,6 +54,29 @@ struct Notice {
     patient: Option<usize>,
     slot: String,
     text: String,
+}
+
+// Corrective feedback belongs to this visit, not to a transient notification or bed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum ClinicalFeedbackKind {
+    Diagnosis,
+    Treatment,
+    Referral,
+    Reassessment,
+    Ward,
+    Consult,
+    Surgery,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct ClinicalFeedback {
+    kind: ClinicalFeedbackKind,
+    // The base wording never contains answer names. The richer variant is optional
+    // and may only be shown when the player currently enables hints.
+    text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    hint_text: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -89,6 +118,10 @@ struct Patient {
     #[serde(default)]
     pending_exams: Vec<PendingExam>,
     #[serde(default)]
+    pending_referral: Option<PendingReferral>,
+    #[serde(default)]
+    referral_returning: bool,
+    #[serde(default)]
     exam_batch_done: Vec<String>,
     #[serde(default)]
     exam_from_ward: bool,
@@ -98,6 +131,8 @@ struct Patient {
     exam_followthrough: bool,
     diagnosis: String,
     correct: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    clinical_feedback: Option<ClinicalFeedback>,
     drugs: Vec<String>,
     devices: Vec<String>,
     #[serde(default)]
@@ -382,7 +417,7 @@ impl Game {
                 patient.wait = 0;
             }
             if patient.critical
-                && matches!(patient.status.as_str(), "active" | "waiting" | "examining")
+                && matches!(patient.status.as_str(), "active" | "waiting" | "examining" | "referring")
             {
                 if let Some(remaining) = &mut available {
                     if *remaining == 0 {
@@ -395,10 +430,7 @@ impl Game {
             }
         }
         // Repair old saves stranded in rescue overtime after ordering the last exam.
-        if g.phase == "game" && g.now >= g.end && g.patients.iter().any(|p|
-            (p.status == "examining" && !p.pending_exams.is_empty())
-            || (p.status == "waiting" && p.exam_returning)
-            || (p.status == "active" && p.ward_plan_due_at > 0))
+        if g.phase == "game" && g.now >= g.end && g.patients.iter().any(Patient::awaits_followthrough)
         {
             g.register_exam_followthrough();
             if g.overtime {
@@ -509,6 +541,9 @@ impl Game {
             _ if self.phase != "game" => return Err("请先开始值班".into()),
             "upgrade" => self.upgrade(a["skill"].as_str().ok_or("请选择技能")?)?,
             "finish" => {
+                if self.patients.iter().any(|p| p.pending_referral.is_some() || p.referral_returning) {
+                    return Err("还有转介患者尚未返回床位，不能离岗".into());
+                }
                 if self.patients.iter().any(|p| p.ward_plan_due_at > 0) {
                     return Err("还有留观处置正在执行，完成后才能离岗".into());
                 }
@@ -536,6 +571,9 @@ impl Game {
                 }
                 let i = a["i"].as_u64().ok_or("请选择患者")? as usize;
                 let p = self.patients.get(i).ok_or("患者不存在")?;
+                if p.status == "referring" {
+                    return Err("患者正在转介，回来后才能继续接诊".into());
+                }
                 if p.status == "examining" {
                     return Err("患者正在检查，回来后才能继续接诊".into());
                 }
