@@ -580,6 +580,7 @@ function closeTutorialOverlay() {
     }
     if (tutorialState.resizeHandler && typeof window !== 'undefined') {
         window.removeEventListener('resize', tutorialState.resizeHandler);
+        document.removeEventListener('scroll', tutorialState.resizeHandler, true);
         tutorialState.resizeHandler = null;
     }
     if (tutorialState.active && snapshot.phase === 'game') setTutorial(false);
@@ -1059,6 +1060,11 @@ function openTutorialOverlay(startIndex = 0) {
     }
     if (typeof window !== 'undefined') {
         window.addEventListener('resize', tutorialState.resizeHandler);
+    }
+    // Native scrolling (including Playwright/user auto-scroll) moves the target
+    // independently of the tutorial layer. Recompute the hole in the capture phase.
+    if (typeof document !== 'undefined') {
+        document.addEventListener('scroll', tutorialState.resizeHandler, true);
     }
     renderTutorialStep();
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
