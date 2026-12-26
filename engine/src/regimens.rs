@@ -292,3 +292,6 @@ mod tests {
         assert!(!a.supports_case(&fixture, known_drugs()));
     }
 }
+
+#[cfg(test)]
+mod order_identity_tests;
