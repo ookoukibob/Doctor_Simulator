@@ -592,7 +592,9 @@ impl Game {
                     .unwrap_or(i64::from(start)) as i32;
                 // The monitoring window is anchored to discharge time, not to
                 // the start of the current action. Preserve overdue boundaries.
-                let at = discharged.saturating_add(remaining).min(end);
+                let at = discharged
+                    .saturating_add(i32::try_from(remaining).unwrap_or(i32::MAX))
+                    .min(end);
                 events.push((at, Event::Monitor(i)));
             }
         }
