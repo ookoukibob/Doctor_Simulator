@@ -1889,27 +1889,64 @@ mod doctor {
 
     #[test]
     fn incorrect_device_alone_and_multiple_wrong_drugs() {
-        let mut g = shift();
-        g.coins = 30;
-        act(&mut g, "diagnosis", &["anxiety"]);
-        // B3 randomizes device presentation; pick a genuinely non-recommended
-        // device by identity instead of relying on its visual position.
-        let correct_devices = ids(g.patients[0].data(), "correctDeviceIds");
-        let extra = g.view()["options"][0]["device"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter_map(|row| row["id"].as_str())
-            .find(|id| !correct_devices.iter().any(|correct| correct == id))
-            .expect("fixture must offer a wrong device")
-            .to_owned();
-        act(&mut g, "drug", &["buspirone"]);
-        act(&mut g, "device", &[&extra]);
-        assert_eq!(coins(&g), 45);
-        act(&mut g, "drug", &["nitroglycerin", "methimazole"]);
-        act(&mut g, "device", &["bp_monitor"]);
-        // 一次恶化扣 8，第二种方案外用药另扣 3。
-        assert_eq!(coins(&g), 34);
+        // Keep a natural randomized-name fixture and the name that reproduced
+        // CI: the latter puts the valid monitor_multi alias first among IDs
+        // other than bp_monitor. Neither an alias nor presentation order is an
+        // indication of a wrong device.
+        for fixed_name in [None, Some("错仪器回归12")] {
+            let mut g = shift();
+            if let Some(name) = fixed_name {
+                g.patients[0].name = name.into();
+            }
+            g.coins = 30;
+            act(&mut g, "diagnosis", &["anxiety"]);
+            let c = g.patients[0].data();
+            let required = ids(c, "correctDeviceIds");
+            let accepted: std::collections::HashSet<String> = required.iter().cloned()
+                .chain(required.iter().flat_map(|id| ids(&c["deviceAlternatives"], id)))
+                .collect();
+            assert_eq!(required, ["bp_monitor"]);
+            assert!(accepted.contains("monitor_multi"));
+
+            let view = g.view();
+            let offered: Vec<_> = view["options"][0]["device"].as_array().unwrap()
+                .iter().filter_map(|row| row["id"].as_str()).collect();
+            let wrong_devices: Vec<_> = offered.iter().copied()
+                .filter(|id| !accepted.contains(*id)).collect();
+            assert!(!wrong_devices.is_empty(), "fixture must offer a genuinely wrong device");
+
+            // Positive controls: both authored alternatives satisfy this one
+            // monitoring slot and get the original reward, with the actual ID
+            // preserved in the settled order.
+            for id in &accepted {
+                assert!(offered.contains(&id.as_str()));
+                let mut correct = g.clone();
+                act(&mut correct, "drug", &["buspirone"]);
+                act(&mut correct, "device", &[id]);
+                assert_eq!(coins(&correct), 74, "valid device {id}");
+                assert_eq!(correct.patients[0].outcome, "improved");
+                assert_eq!(correct.patients[0].settled_score, 35);
+                assert_eq!(correct.patients[0].treatment_tier, "secondary");
+                assert_eq!(correct.patients[0].settled_devices, [id.clone()]);
+                assert_eq!(correct.stats.correct_treatments, 1);
+            }
+
+            // Each genuinely wrong offered device still follows the original
+            // error path. Then the two wrong drugs retain the original fine.
+            for extra in wrong_devices {
+                let mut wrong = g.clone();
+                act(&mut wrong, "drug", &["buspirone"]);
+                act(&mut wrong, "device", &[extra]);
+                assert_eq!(coins(&wrong), 45, "wrong device {extra}");
+                assert_eq!(wrong.stats.correct_treatments, 0);
+                assert_eq!(wrong.stats.wrong_treatments, 1);
+                act(&mut wrong, "drug", &["nitroglycerin", "methimazole"]);
+                act(&mut wrong, "device", &["bp_monitor"]);
+                // 一次恶化扣 8，第二种方案外用药另扣 3。
+                assert_eq!(coins(&wrong), 34, "wrong drugs after {extra}");
+                assert_eq!(wrong.stats.wrong_treatments, 2);
+            }
+        }
     }
 
     #[test]
