@@ -307,5 +307,8 @@ async function feedback(browser) {
             [390,844,'psychiatry','psy_acute_toxic_delirium_huang']].map(args => tutorial(browser,...args)));
         for (const r of results) if (r.status === 'rejected') console.error(r.reason);
         assert(results.every(r => r.status === 'fulfilled'));
+        // These long-chart cases used to hide the interview button behind the workbench at 320px.
+        await tutorial(browser, 320, 568, 'cardiology', 'card_afib_01');
+        await tutorial(browser, 320, 568, 'cardiology', 'card_native_valve_endocarditis_01');
     } finally { await browser.close(); }
 })().catch(e => {console.error(e); process.exitCode = 1;});
