@@ -5,20 +5,20 @@
 ## 根目录与入口
 
 ```
-.github/                  既有CI配置（本轮未触发）
+.github/                  4个独立CI作业的工作流配置
 database/                 16科病例、药械检查目录、稳定索引、冻结发布基线
   departments/<科室目录>/  16科、各 cases/drugs/exams.json（ent → otorhinolaryngology）
   shared/                 catalogs、general、手工化验修订输入
   generated/              simulated-labs.json确定性生成表
   manifests/              specialties、case-index、release-baseline
-docs/                     架构、阶段计划、审计、最终验收证据
+docs/                     架构、Agent规则/知识地图、变更记录、第三方许可
 engine/                   Rust模型、命令、临床、时间线、WASM构建与锁文件
 index.html                唯一现役静态入口，明确经典script/CSS依赖
 tests/                    现役实包/真实浏览器/VM/数据回归与独立依赖
-  data/                   3个数据/生成器/发布布局回归
-  wasm/                   16个实际内嵌引擎、领域规则及完整矩阵脚本
-  auxiliary/              9个VM、节点桥、HUD模型和runner检查
-  browser/                18个真实Chromium回归
+  data/                   4个数据/生成器/发布布局回归
+  wasm/                   22个实际内嵌引擎、领域规则及完整矩阵脚本
+  auxiliary/              11个VM、节点桥、HUD模型和runner检查
+  browser/                20个真实Chromium回归
   observations/           2个独立可复现观察，不混进默认断言统计
   support/                ABI、固定随机、存档、真实context和动作完成夹具
   legacy/                 独立历史应用及测试，不是现役路径的兼容副本
@@ -69,5 +69,5 @@ LOC包含各文件自身测试/注释的变化，仅作导航参考，不是质�
 - 现役和旧版依赖与入口分开。tests/support/wasm.cjs 默认真实 web/generated/engine.js、独立seed/存档，并提供 readDepartmentJson 按唯一注册清单取科室文件（不按 ID 拼实际目录）；browser-bridge.cjs 用真browser经典脚本组与实包做窄VM测试；browser.cjs 用真Chromium/真实index和独立context，按实际 bridge sequence 完成等待，只有明确测试冲突的才共享。tests/support/web-script-order.cjs 从index获取相关classic脚本顺序，不借根文件别名。
 - `python3 tools/validate-local.py all --keep-going --log-dir <本地日志目录>` 是本地统一入口；`release-data` 单独核冻结发布基准；`observations` 单独做确定性报表和性能观察。新增 CJS/Python 测试必须放入对应职责目录、在 tests/local-suites.json 以组内相对路径恰一次分类；runner递归发现漏登文件，且拒绝错组、重复或无效路径。详见 tests/README.md。
 - 依官方 engine/build.py 生成 web/generated/engine.js，不手工改压缩字节；现有 Rust/Cargo.lock与当前本机工具链，release 兼容性通过 tests/wasm/wasm-compat.py（真实WABT），同时debug仍支持，两个 fresh target重建核对。
-- 性能：P1采用实测有益的图鉴Map、单次分组、按需详情与无数据变化时DOM复用；P2真实完整/投影候选两次配对，虽第15步回复量下降60.64%，UI p95未过已批准门禁，不保留任何协议/候选源码或包，继续完整消息协议。完整数字/保留原因见 docs/refactor/p2-payload-plan.md。
-- 远端CI仅保留原安全检查与迁移后的真实路径。本轮不运行CI，远端现役/legacy CI分别作业/依赖调整按用户要求延期到独立CI任务。详见 docs/refactor/README.md、continuous-audit-log.md 与 [R8行为验收报告](refactor/final-report.md)、[R9目录迁移与最终复验](refactor/r9-layout-verification.md)。
+- 性能：P1采用实测有益的图鉴Map、单次分组、按需详情与无数据变化时DOM复用；P2真实完整/投影候选两次配对，虽第15步回复量下降60.64%，UI p95未过已批准门禁，不保留任何协议/候选源码或包，继续完整消息协议。完整数字/保留原因见 [P2 历史评估](https://github.com/tianxiao123456/doctor-simulator/blob/a4bf5e1f6fe3181baf188a40c35509aef65877fa/docs/refactor/p2-payload-plan.md)。
+- [CI 工作流](../.github/workflows/ci.yml) 现有四个独立作业：`source`（数据、原生 Rust 与 debug WASM）、`active-committed`（真实签入包）、`active-rebuilt`（独立重建候选包）、`legacy`（独立旧版依赖及测试）。两份现役包各自验证来源和兼容性并运行现役测试，候选不自动发布。本机运行器不触发远端。历史重构材料仍可查阅 Git 固定版本：[原重构任务](https://github.com/tianxiao123456/doctor-simulator/blob/a4bf5e1f6fe3181baf188a40c35509aef65877fa/docs/refactor/README.md)、[持续审计记录](https://github.com/tianxiao123456/doctor-simulator/blob/a4bf5e1f6fe3181baf188a40c35509aef65877fa/docs/continuous-audit-log.md)、[R8行为验收报告](https://github.com/tianxiao123456/doctor-simulator/blob/a4bf5e1f6fe3181baf188a40c35509aef65877fa/docs/refactor/final-report.md)、[R9目录迁移与最终复验](https://github.com/tianxiao123456/doctor-simulator/blob/a4bf5e1f6fe3181baf188a40c35509aef65877fa/docs/refactor/r9-layout-verification.md)。

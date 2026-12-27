@@ -1,9 +1,0 @@
-# R9实玩发现：明确当前有手术/源控制指征病例的可执行游戏方案
-
-**意图/确认范围。** 真实困难普外科病例“乙状结肠憩室穿孔伴弥漫性腹膜炎”手术空列表，与既有完成路径文字描述不一致。用户允许新增游戏术式，同时保持原普通治疗/转介/留观合法路线。全1082病例中15升级科室814未配置显式手术方案；不是所有缺项都是问题。严格纳入当前病例既有病历、检查描述及完成路径明确的急手术/源控制、急探查/引流等20例；排除仅未来择期、讨论/评估、未满足条件、禁忌、门诊局部处置已由转介模拟等。仅游戏内术式标签与虚拟耗时，不新增现实医疗操作步骤或主张；原病例数据权威为本地已写素材。
-
-**取舍。** 不选所有无手术方案统一填充（违反真实玩法）；不只隐藏空按钮（已交另一个前端任务，因为确有游戏指征）。采用现有 `surgeryPlan {correctId,decoyIds}` 单选结构，已有合适抽象类型直接复用，少量确缺术式以不描述真实手法的游戏标签补齐。新增计划 `supplemental:true`，明确与原完成路径分别结算：仍能仅按原有药械/转介/留观稳定并完成治疗，手术操作另行结算原 +50，单病例只获一次成功，重复/错误沿用原规则。不改变原药械治疗45分或金币计数、医生手术准备时段、手术期间危重暂停、完成/错术/跨班。已配置旧计划维持原语义。新增 supplemental 不应排除原强制药械路线的交叠补时（+10/+20/+25），仅调整 `clinical/rescue.rs::forced_joint_route`，因为该函数原来以无手术选项作为附加延时条件；否则可用新手术反而削弱旧路径。保持全部1082索引不变，无远端操作。
-
-**20例批准范围（临床素材仅为游戏）。** `card_dissection_a_01`, `card_pericardial_tamponade_01`, `ext_gastroenterology_crohn_abscess`, `ext_general_surgery_cecal_volvulus`, `ext_general_surgery_diverticulitis_perforation`, `ext_general_surgery_blunt_bowel_injury`, `ext_general_surgery_femoral_strangulated`, `ext_general_surgery_obturator_hernia`, `ext_general_surgery_nec_fasciitis`, `ext_general_surgery_fournier`, `ext_general_surgery_anastomotic_leak`, `ext_general_surgery_fascial_dehiscence`, `ext_general_surgery_deep_surgical_site`, `ext_general_surgery_intersphincteric_abscess`, `ext_hepatobiliary_emphysematous_chole`, `ext_hepatobiliary_variceal_bleeding`, `ext_neurosurgery_obstructive_aqueduct`, `ext_neurosurgery_subdural_empyema`, `ext_ent_retropharyngeal`, `ext_pulmonology_empyema_after_pna`。原已合法无手术选项的 `ext_general_surgery_perianal_fistula`、稳定脾损伤、可回纳择期疝、仅神外减压评估/肿瘤分期等不改变。
-
-**验收。** 先真实WASM RED 缺方案；逐例四难度原生开局病例隔离 fixture（仅移除无关患者以控制随机；保留该病例状态），新增正选、2个显式干扰项、预约准备/术中时间、成功一次+50、repeat/wrong、不使其他原药械/转介计分重复；逐例旧路线通过、与真正同源包存档/响应核心时间字段精确比较，新计划增强补时由独立RED证明；跨班、Hard/Hell原危重暂停续诊检查；真实UI转介代理负责负例、正例合并，完整native/矩阵/包兼容性；数据布局validator与索引不变。源码审计、测试、生成包分别提交，不推送、CI或主目录变更。最终 release-baseline 索引与数据 hash 由整合组统一更新。

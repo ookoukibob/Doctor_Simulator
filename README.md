@@ -66,14 +66,23 @@ python3 -m http.server 8000 --bind 127.0.0.1
 │   └── manifests/         # 科室清单、稳定病例索引与冻结基线
 ├── tests/                 # 数据、WASM、辅助、真实浏览器、观察与旧版测试
 ├── tools/                 # 数据生成、制品校验与本机测试入口
-├── docs/                  # 架构与持续审计文档
+├── docs/                  # 架构、Agent 知识地图、规范与变更记录
 ├── .github/workflows/     # GitHub Actions 测试工作流
 └── wrangler.jsonc         # Cloudflare 静态托管配置
 ```
 
 Rust 引擎负责诊疗资格、时间推进、患者状态和计分；网页负责状态展示、交互、存档持久化与视口适配。病例数据在编译时进入 WebAssembly，网页只需加载内嵌引擎，无需额外运行数据库。
 
-进一步阅读：[架构说明](docs/architecture.md) · [病例与数据结构](database/README.md) · [测试指南](tests/README.md) · [持续审计日志](docs/continuous-audit-log.md)
+进一步阅读：[架构说明](docs/architecture.md) · [病例与数据结构](database/README.md) · [测试指南](tests/README.md) · [代码知识地图](docs/AGENT_CODE_MAP.md) · [Agent 开发规则](docs/AGENT_RULES.md)
+
+## Agent 开发约定（必读）
+
+所有参与本仓库的 AI 编程 Agent，在分析代码、定位问题或修改文件前，必须先阅读以下两份文档：
+
+1. [Agent 开发规则](docs/AGENT_RULES.md)：遵循项目工程约束、验证要求与变更记录规范。
+2. [代码知识地图](docs/AGENT_CODE_MAP.md)：了解模块职责、调用关系和测试入口，再按任务定位实际代码。
+
+每次独立修改代码、配置、数据或测试后，按规则在 [`docs/changes/`](docs/changes/) 新建变更记录，不得覆盖既有记录。
 
 ## 开发与构建
 
