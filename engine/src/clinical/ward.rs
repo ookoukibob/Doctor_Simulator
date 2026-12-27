@@ -6,6 +6,20 @@ impl Patient {
     fn ward_penalize(&mut self, count: i32) {
         self.ward_order_penalty = (self.ward_order_penalty + count * 3).min(30);
     }
+
+    // Preserve actually attempted medication choices across ward-plan retries,
+    // including old saves without an explicit cumulative list.
+    pub(crate) fn ward_prior_drugs(&self) -> Vec<String> {
+        let mut prior = ids(&self.ward_plan_result, "administeredDrugs");
+        let options = &self.data()["wardPlan"]["options"];
+        for id in ids(&self.ward_plan_result, "choices") {
+            if options.as_array().is_some_and(|rows| rows.iter().any(|o| o["id"] == id && o["group"] == "drug"))
+                && !prior.contains(&id) {
+                prior.push(id);
+            }
+        }
+        prior
+    }
 }
 
 impl Game {
@@ -81,6 +95,20 @@ impl Game {
         }
         if duration == 0 {
             return Err("至少选择一项留观处置".into());
+        }
+        if plan["combination"] == true {
+            let prior = p.ward_prior_drugs();
+            let selected_or_prior = |id: &str| choices.iter().chain(prior.iter()).any(|x| x == id);
+            if plan["incompatiblePairs"].as_array().is_some_and(|pairs| pairs.iter().any(|pair|
+                pair.as_array().is_some_and(|ids| ids.len() == 2 && ids.iter().any(|id| id.as_str().is_some_and(|id| choices.iter().any(|choice| choice == id))) && ids.iter().all(|id| id.as_str().is_some_and(selected_or_prior))))) {
+                return Err("存在互斥医嘱：本病例禁止普萘洛尔与右美托咪定同轮或接续叠加，请调整后重试。".into());
+            }
+            for row in options.iter().filter(|o| choices.iter().any(|id| o["id"] == *id) && o["role"] == "adjunct") {
+                let reviewed = ids(row, "requiresExamIds").iter().all(|id| p.exams.iter().any(|e| e["id"] == *id));
+                if !reviewed || !choices.iter().any(|id| id == "icu") {
+                    return Err("辅助医嘱须先完成临床复评，并选择 ICU 专科监护；血清素水平不是用药前提。".into());
+                }
+            }
         }
         p.clear_feedback(ClinicalFeedbackKind::Ward);
         p.ward_plan_due_at = self.now + duration;
@@ -190,10 +218,23 @@ impl Game {
             .iter()
             .filter(|row| row["group"] == "drug")
             .collect();
-        let medication = if meds.len() == 1 {
-            number(&meds[0]["points"])
+        let combination = p.data()["wardPlan"]["combination"] == true;
+        let (medication, medication_complete, invalid_count) = if combination {
+            let sedatives: Vec<_> = meds.iter().filter(|row| row["role"] == "sedation").collect();
+            let bp = meds.iter().any(|row| row["role"] == "bp_control");
+            let invalid = meds.iter().filter(|row| row["role"] == "avoid").count() as i32
+                + if sedatives.len() > 1 { sedatives.len() as i32 } else { 0 };
+            if invalid > 0 {
+                (0, false, invalid)
+            } else {
+                // The 10-point game rubric is divided between symptom and BP
+                // control. Adjuncts neither add points nor replace required care.
+                let symptom = sedatives.first().map_or(0, |row| (number(&row["points"]) - 4).max(0));
+                (symptom + if bp { 4 } else { 0 }, sedatives.len() == 1 && bp, 0)
+            }
         } else {
-            0
+            let score = if meds.len() == 1 { number(&meds[0]["points"]) } else { 0 };
+            (score, score > 0, if score == 0 { meds.len() as i32 } else { 0 })
         };
         let care: i32 = selected
             .iter()
@@ -201,14 +242,18 @@ impl Game {
             .map(|row| number(&row["points"]))
             .sum();
         let labels: Vec<_> = selected.iter().map(|row| row["label"].clone()).collect();
-        if medication == 0 && !meds.is_empty() {
-            p.ward_penalize(meds.len() as i32);
+        if invalid_count > 0 { p.ward_penalize(invalid_count); }
+        let mut administered = p.ward_prior_drugs();
+        for row in &meds {
+            if let Some(id) = row["id"].as_str() {
+                if !administered.iter().any(|x| x == id) { administered.push(id.to_owned()); }
+            }
         }
         let legacy_already_counted =
             p.outcome == "improved" && p.treatment_tier == "first_line" && !p.treated_wrong_dx;
         p.ward_plan_result =
-            json!({"medication":medication,"care":care,"labels":labels,"choices":choices});
-        let complete = medication > 0 && care == 10 && p.ward_plan_requirements().is_empty();
+            json!({"medication":medication,"care":care,"labels":labels,"choices":choices,"administeredDrugs":administered});
+        let complete = medication_complete && care == 10 && p.ward_plan_requirements().is_empty();
         if complete {
             p.outcome = "improved".into();
             p.treatment_tier = "ward_treatment".into();
@@ -225,7 +270,11 @@ impl Game {
             "留观方案未完成，可调整后重试"
         };
         let mut text = format!("{status}：用药 {medication}/10 · 处置 {care}/10");
-        if meds.len() > 1 {
+        if combination && invalid_count > 0 {
+            text.push_str("；不适用或同类重复医嘱不计用药分，并计入处罚。");
+        } else if combination && !medication_complete {
+            text.push_str("；请按复评补全症状控制及血压管理，辅助医嘱不额外加分。");
+        } else if !combination && meds.len() > 1 {
             text.push_str("；留观用药仅可选择一种。");
         } else if medication == 0 && !meds.is_empty() {
             text.push_str("；所选留观用药未取得有效分。");

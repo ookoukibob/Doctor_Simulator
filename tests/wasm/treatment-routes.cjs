@@ -281,9 +281,9 @@ function runMatrix(){
                         if(c.wardPlan){
                             admit();exams(c.wardPlan.requiredExamIds);
                             assert.deepEqual(s.options[0].wardPlan.missing,[],'ward prerequisites remain');
-                            const best=c.wardPlan.options.filter(x=>x.group==='drug'&&x.points>0).sort((a,b)=>b.points-a.points)[0];
+                            const best=c.wardPlan.options.filter(x=>x.group==='drug'&&x.points>0&&(!c.wardPlan.combination||x.role==='sedation')).sort((a,b)=>b.points-a.points)[0];
                             const care=c.wardPlan.options.filter(x=>x.group==='care'&&x.points>0);
-                            step('ward_plan',[best.id,...care.map(o=>o.id)]);
+                            step('ward_plan',[best.id,...(c.wardPlan.combination?['nicardipine_iv']:[]),...care.map(o=>o.id)]);
                             assert(s.patients[0].ward_plan_due_at>0,'ward route did not start');
                             waitWhile(p=>p.ward_plan_due_at>0,'ward plan');assert(s.options[0].wardPlan.complete);
                         }else if(c.carePlan?.some(x=>x.correct)){

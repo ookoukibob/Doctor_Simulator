@@ -193,7 +193,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
         await load({...base,patients:[{...base.patients[0],case:wardIndex,
             diagnosis:cases[wardIndex].correctDiagnosisId,correct:true}]});
         await p.evaluate(() => openWardPlanModal(gameState.patients[0]));
-        assert.match(await p.locator('#wardPlanForm').innerText(),/仅选一种.*多选.*0 分/);
+        assert.match(await p.locator('#wardPlanForm').innerText(),/可组合不同治疗目标.*互斥组合不可提交/);
         // A completed ward episode stays settled when its diagnosis is reopened.
         const wardCase=cases[wardIndex], correct=wardCase.correctDiagnosisId;
         await load({...base,next_arrival:0,patients:[{...base.patients[0],case:wardIndex,

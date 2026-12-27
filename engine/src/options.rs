@@ -282,6 +282,7 @@ impl Game {
         let authored = c["exams"].as_array().unwrap();
         let explicit = authored.iter().any(|e| e["recommended"] == true);
         let mut exam = checks_for(&self.department).clone();
+        exam.retain(|e| exam_available_for_case(c, e["id"].as_str().unwrap_or_default()));
         for e in &mut exam {
             let id = e["id"].as_str().unwrap_or_default();
             let standardized = is_standardized_scale(id);
@@ -428,6 +429,10 @@ impl Game {
                     .flatten()
                     .map(|row| {
                         let mut item = json!({"id":row["id"],"label":row["label"],"group":row["group"],"durationMin":row["durationMin"]});
+                        if plan["combination"] == true {
+                            item["requiresReview"] = json!(row["requiresExamIds"].as_array().is_some_and(|ids| ids.iter().any(|id| !p.exams.iter().any(|e| e["id"] == *id))));
+                            item["needsIcu"] = json!(row["role"] == "adjunct");
+                        }
                         if self.tutorial {
                             item["hint"] = (row["points"] == 10 || (row["group"] == "care"
                                 && row["points"].as_i64().unwrap_or_default() > 0)).into();
@@ -435,7 +440,8 @@ impl Game {
                         item
                     })
                     .collect();
-                json!({"situation":missing.is_empty().then(|| &plan["situation"]),"choices":choices,"missing":missing,"missingCodes":codes,"complete":complete})
+                json!({"situation":missing.is_empty().then(|| &plan["situation"]),"choices":choices,"missing":missing,"missingCodes":codes,"complete":complete,
+                    "combination":plan["combination"]==true,"incompatiblePairs":plan["incompatiblePairs"],"priorDrugs":p.ward_prior_drugs()})
             } else {
                 json!({"missing":missing,"missingCodes":codes,"complete":complete})
             };

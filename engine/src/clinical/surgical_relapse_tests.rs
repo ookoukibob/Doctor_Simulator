@@ -270,7 +270,7 @@ fn actual_ward_rescue_does_not_double_count_a_surgical_relapse() {
         act(
             &mut g,
             "ward_plan",
-            json!(["lorazepam_iv", "icu", "renal_support"]),
+            json!(["lorazepam_iv", "nicardipine_iv", "supportive_care", "icu", "renal_support"]),
         )
         .unwrap();
         let due = g.patients[0].ward_plan_due_at;

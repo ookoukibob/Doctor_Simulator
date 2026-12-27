@@ -110,7 +110,7 @@ impl Game {
             }
             let check = checks_for(&self.department)
                 .iter()
-                .find(|e| e["id"] == id)
+                .find(|e| e["id"] == id && exam_available_for_case(p.data(), &id))
                 .ok_or("未知检查项目")?;
             pending.push(PendingExam {
                 id,
