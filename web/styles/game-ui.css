@@ -523,10 +523,10 @@ body[data-scene] .menu-screen :is(.difficulty-btn,.dept-cell,.shift-route button
 .settings-hint { display: block; font-size: 11px; color: var(--muted, #64748b); margin-top: 2px; max-width: 240px; line-height: 1.35; }
 
 /* 接诊栏保留一个可见入口，避免长病历把评估选项推到首屏之外。 */
-.game-shell .main-hud .action-buttons :is(#btnCareJump, #btnReassessment, #btnWardPlan) {
+.game-shell .main-hud .action-buttons :is(#btnCareJump, #btnReassessment, #btnWardPlan,#btnWardWait) {
     grid-column:1 / -1;
 }
-.game-shell .main-hud .action-buttons :is(#btnCareJump, #btnReassessment, #btnWardPlan):enabled {
+.game-shell .main-hud .action-buttons :is(#btnCareJump, #btnReassessment, #btnWardPlan,#btnWardWait):enabled {
     background:#e2f2ef; border-color:#288776; color:#124448;
 }
 .care-referral-panel #careForm, .reassessment-panel #reassessForm { display:grid; gap:8px; margin-top:10px; }

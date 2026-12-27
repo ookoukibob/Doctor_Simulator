@@ -790,7 +790,7 @@ function openWardPlanModal(patient) {
                 </div>
                 ${patient.ward_plan_result ? '<p class="drug-muted">上一轮处置未完成。可修改已选项后重新提交，分数以最后一次为准。</p>' : ''}
                 ${ready ? group('drug', '用药', '仅选一种。多选用药得 0 分，并计入额外医嘱处罚。') + group('care', '处置与去向', '可多选，按病情选择需要的处置。') : ''}
-                ${ready && !access.wardRequirements.pending ? '<p class="doctor-note">医嘱并行执行，以最长耗时为准。执行期间占床，其他患者可照常接诊。</p>' : ''}
+                ${ready && !access.wardRequirements.pending ? '<p class="doctor-note">医嘱并行执行，以最长耗时为准。提交后患者保留原床位；可接诊其他患者，或点击「等待下一事件」推进游戏时间。</p>' : ''}
             `}
         </div>
         <div class="modal-actions"><button class="btn-secondary" id="wardPlanCancel">${ready ? '取消' : '关闭'}</button>
@@ -827,7 +827,7 @@ function renderWardPlanResult(patient) {
     return `<div class="info-block" data-ward-plan-result>
         <h4>留观处置记录</h4>
         <p>${escapeHtml((result.labels || []).map(stripCaseNotes).join('、') || '未选择医嘱')}</p>
-        <p>${patient.options.wardPlan?.complete ? '病情已稳定。' : '处置尚未完成，可调整方案。'}</p>
+        <p>${patient.options.wardPlan?.complete ? '病情已稳定。可返回患者面板办理出院，查看本病例评分。' : '处置尚未完成，可重新打开留观处置，调整方案后再次提交。'}</p>
         <p>用药 ${result.medication} / 10 · 处置 ${result.care} / 10</p>
     </div>`;
 }

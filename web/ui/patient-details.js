@@ -93,7 +93,7 @@ function renderPatientDetails(p, {medication,workflowGuidance,isFreshOpen,isPati
     ${inWardTreatment ? '<div class="info-block"><h4>留观处置中</h4><p>保留床位 · 剩余约 ' + Math.max(0, p.options.wardPlan.until - now) + ' 分钟</p></div>' : ''}
     ${!inWardTreatment && p.options.wardPlan && !p.ward_plan_result && access.wardRequirements.labels.length
         ? '<div class="info-block"><h4>留观处置</h4><p>待完成：' + escapeHtml(access.wardRequirements.labels.join('、')) + '</p></div>' : ''}
-    ${renderWardPlanResult(p)}
+    ${inWardTreatment ? '' : renderWardPlanResult(p)}
     ${surgeryHistoryHtml}
     <div class="complexity-display">复杂度 ${p.complexity}</div>
     ${criticalCountdownHtml}
@@ -116,7 +116,8 @@ function renderPatientDetails(p, {medication,workflowGuidance,isFreshOpen,isPati
     <button class="btn-ghost${pendingClassFor('btnTransfer')}" id="btnTransfer" ${lockAttr}>${pointerTagFor('btnTransfer')}收治入院/转床</button>
     ${p.options.care ? `<button class="btn-secondary" id="btnCareJump" aria-haspopup="dialog" ${careRequirementsPending ? 'aria-describedby="carePrerequisiteStatus"' : ''}
         ${p.outcome === 'improved' && !p.options.careFallback ? 'disabled title="本次处置已完成"' : lockAttr}>评估转介 ›</button>` : ''}
-    ${p.options.wardPlan ? `<button class="btn-secondary" id="btnWardPlan" aria-haspopup="dialog" ${lockAttr}>留观处置${p.options.wardPlan.complete ? '（已完成）' : ' ›'}</button>` : ''}
+    ${inWardTreatment ? `<button type="button" class="btn-secondary" id="btnWardWait" aria-describedby="medicationStatus">等待下一事件</button>`
+        : p.options.wardPlan ? `<button class="btn-secondary" id="btnWardPlan" aria-haspopup="dialog" ${lockAttr}>留观处置${p.options.wardPlan.complete ? '（已完成）' : ' ›'}</button>` : ''}
     ${p.options.reassessment ? `<button class="btn-secondary" id="btnReassessment" aria-haspopup="dialog" ${lockAttr}>留观复评${p.reassessment_result ? '（已完成）' : ' ›'}</button>` : ''}
     ${exitActionBtn}
   </div>

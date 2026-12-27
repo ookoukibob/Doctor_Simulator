@@ -408,7 +408,8 @@ function medicationNavigation(p, access = clinicalWorkflowView(p)) {
     const {reason,care} = access;
     if (access.inactive) return {text:'患者当前不在接诊中，暂不能开药。'};
     if (access.inSurgery) return {text:p.surgeryState?.phase === 'preparing' ? '术前准备中，暂不能开药。' : '手术进行中，暂不能开药。'};
-    if (access.wardInProgress) return {text:'留观处置执行中，暂不能更改医嘱。'};
+    if (access.wardInProgress) return {text:'留观处置执行中。可接诊其他患者，或等待下一事件推进时间。'};
+    if (access.ward?.complete) return {text:'治疗已完成。可查看留观记录，再办理出院。'};
     if (access.completed) return {text:'治疗已完成，无需重复开药。'};
 
     if (access.wardMedication) {

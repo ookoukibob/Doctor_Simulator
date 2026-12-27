@@ -58,7 +58,7 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
         line-height: 1.2;
         white-space: normal;
     }
-    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan) { grid-column: span 2; }
+    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan,#btnWardWait) { grid-column: span 2; }
     .game-shell .workbench-controls { flex-shrink: 0; }
     .game-shell .main-hud .exam-queue { margin-top: 0; }
 }
@@ -189,7 +189,7 @@ html[lang="en"] .title-main h1 { font-size: min(5vw, 9dvh, 90px); }
         box-shadow: none;
     }
     .game-shell .main-hud #patientActionButtons > button { white-space: normal; text-wrap: balance; padding: 2px; line-height: 1.2; }
-    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan) { grid-column: auto; }
+    .game-shell .main-hud #patientActionButtons :is(#btnCareJump,#btnReassessment,#btnWardPlan,#btnWardWait) { grid-column: auto; }
     .game-shell .main-hud #patientActionButtons .btn-exit-full { grid-column: 1 / -1; }
     .game-shell .main-hud #patientActionButtons #btnCareJump ~ .btn-exit-full { grid-column: span 2; }
     .game-shell .pending-pointer-tag { display: none; }
