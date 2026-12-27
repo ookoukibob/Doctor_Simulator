@@ -3961,3 +3961,73 @@ fn default_settings_enable_hints_and_skin_fields_with_legacy_save_compat() {
     assert_eq!(loaded.settings["hintsEnabled"], false);
     assert_eq!(loaded.settings["patientFaceSkin"], "zhapi");
 }
+
+/// Cover the real campaign clock: no injected patient, edited due time, forced
+/// result, or direct settle_ward_plan() call. Waiting may stop for other patients.
+#[test]
+fn huang_ward_public_actions_return_report_and_score_across_difficulties() {
+    fn order(g: &mut Game, kind: &str, choices: V) {
+        g.apply(&json!({"kind":kind,"i":0,"choices":choices})).unwrap();
+    }
+    fn wait_while(g: &mut Game, pending: impl Fn(&Patient) -> bool) {
+        for _ in 0..128 {
+            if !pending(&g.patients[0]) { return; }
+            let before = g.now;
+            g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+            assert!(g.now > before, "wait made no progress at {before}");
+        }
+        panic!("patient never received a result by {}", g.now);
+    }
+    for difficulty in ["easy", "normal", "hard", "hell"] {
+        let mut g = Game { unlocked:8, ..Game::default() };
+        g.apply(&json!({"kind":"start","mode":"campaign","department":"psychiatry","difficulty":difficulty,"level":8})).unwrap();
+        let c = g.patients[0].data();
+        assert_eq!(c["id"], "psy_acute_toxic_delirium_huang");
+        order(&mut g, "diagnosis", json!([c["correctDiagnosisId"]]));
+        order(&mut g, "device", c["correctDeviceIds"].clone());
+        order(&mut g, "admit", json!([]));
+        order(&mut g, "exam", json!(["renal","abg"]));
+        wait_while(&mut g, |p| p.status != "active");
+        let plan = &g.options(&g.patients[0])["wardPlan"];
+        assert_eq!(plan["missing"], json!([]), "{difficulty}: {plan}");
+        for (choices, complete, points) in [
+            (json!(["diazepam_iv","icu","renal_support"]), true, 45),
+            (json!(["diazepam_iv","icu"]), false, 40),
+            (json!(["propranolol","icu","renal_support"]), false, 35),
+            (json!(["diazepam_iv","lorazepam_iv","icu","renal_support"]), false, 35)
+        ] {
+            // Fork independently from one naturally obtained ready-to-submit chart.
+            let mut game = g.clone();
+            order(&mut game, "ward_plan", choices.clone());
+            let due = game.patients[0].ward_plan_due_at;
+            assert!(due > game.now);
+            assert_eq!(game.patients[0].settled_score, 25);
+            assert!(game.apply(&json!({"kind":"discharge","i":0})).is_err());
+            game = Game::load(&serde_json::to_string(&game).unwrap()).unwrap();
+            assert_eq!(game.patients[0].ward_plan_due_at, due);
+            wait_while(&mut game, |p| p.ward_plan_due_at > 0);
+            assert_eq!(game.now, due);
+            let p = &game.patients[0];
+            assert_eq!(p.ward_plan_result["choices"], choices);
+            assert_eq!(p.settled_score, points);
+            assert_eq!(game.options(p)["wardPlan"]["complete"], complete);
+            assert_eq!(game.stats.correct_treatments, i32::from(complete));
+            order(&mut game, "discharge", json!([]));
+            let report = &game.patients[0].report;
+            if complete {
+                assert_eq!(report["totalScore"], 100, "{difficulty}: {report}");
+                assert_eq!(report["gradeLevel"], "excellent");
+                assert_eq!(report["penaltyTotal"], 0);
+                assert_eq!(report["rawMax"], 90);
+                assert_eq!(report["rawScore"], 90);
+                for (key, expected) in [("treatment", 45), ("diagnosis", 25), ("exams", 20)] {
+                    let row = report["breakdown"].as_array().unwrap().iter()
+                        .find(|row| row["key"] == key).unwrap();
+                    assert_eq!(row["score"], expected);
+                }
+            } else {
+                assert!(report["totalScore"].as_i64().unwrap() < 100);
+            }
+        }
+    }
+}

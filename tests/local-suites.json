@@ -48,6 +48,7 @@
     ["browser/web.cjs"],
     ["browser/repair-browser.cjs"],
     ["browser/medication.cjs"],
+    ["browser/huang-observation-browser.cjs"],
     ["browser/clinical-feedback.cjs"],
     ["browser/rescue-extension-browser.cjs"],
     ["browser/patient-status-browser.cjs"],

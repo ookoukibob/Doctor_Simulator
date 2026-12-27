@@ -72,7 +72,7 @@ test('inactive, in-progress or completed rows do not grant visible medication ac
     for(const [overrides,reason,text] of [
         [{status:'examining'},'inactive','患者当前不在接诊中，暂不能开药。'],
         [{inSurgery:true,surgeryState:{phase:'preparing'}},'surgery','术前准备中，暂不能开药。'],
-        [{},'ward_in_progress','留观处置执行中，暂不能更改医嘱。'],
+        [{},'ward_in_progress','留观处置执行中。可接诊其他患者，或等待下一事件推进时间。'],
         [{outcome:'improved'},'completed','治疗已完成，无需重复开药。'],
     ]){
         const p=patient(overrides,{drugBlockReason:reason,canOrderDrug:false,canOrderDevice:false});

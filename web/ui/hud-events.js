@@ -47,6 +47,12 @@ function bindHudPatientActions(root, p, medication) {
         find('btnExam').addEventListener('click', () => openExamModal(p.uid));
         find('btnDiag').addEventListener('click', () => openDiagnosisModal(p.uid));
         find('btnDrug').addEventListener('click', () => openDrugModal(p.uid));
+        // Only the existing smart-wait action may advance time; another patient's event can come first.
+        find('btnWardWait')?.addEventListener('click', event => {
+            // A late click from the previous render must not become a global wait.
+            if (!event.currentTarget.isConnected || !getSelectedPatient()?.options.wardPlan?.until) return;
+            dispatch({kind:'standby_until_event'});
+        });
         find('btnWardPlan')?.addEventListener('click', () => openWardPlanModal(p));
         find('btnDevice').addEventListener('click', () => openDeviceModal(p.uid));
         find('btnConsult').addEventListener('click', () => openConsultModal(p.uid));
