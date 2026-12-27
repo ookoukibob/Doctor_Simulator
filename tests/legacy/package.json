@@ -2,7 +2,7 @@
   "name": "doctor-simulator",
   "version": "1.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "description": "Browser-based duty doctor simulation game",
   "scripts": {
     "test": "node --test tests/*.test.js",

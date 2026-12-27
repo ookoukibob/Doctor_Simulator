@@ -33,7 +33,7 @@
 
 ### 本地与离线
 
-如已有授权的完整项目副本，可直接双击根目录的 `index.html`，无需后端服务或重新编译。请保留目录结构，并使用支持 `WebAssembly` 和 `DecompressionStream` 的现代浏览器。
+获取完整项目副本后，可直接双击根目录的 `index.html`，无需后端服务或重新编译。请保留目录结构，并使用支持 `WebAssembly` 和 `DecompressionStream` 的现代浏览器。
 
 如浏览器限制本地文件访问，可从项目根目录启动静态服务器：
 
@@ -120,7 +120,7 @@ GitHub Actions 分别验证已提交的发布包和独立重建的候选包，�
 
 ## 静态部署
 
-授权部署环境可使用仓库现有的配置发布至 Cloudflare：
+配置 Cloudflare 账户及部署权限后，可使用仓库现有配置发布：
 
 ```sh
 python3 tools/published_assets.py
@@ -131,14 +131,6 @@ npx wrangler deploy --config wrangler.jsonc
 
 ## 来源与许可
 
-本项目源自 [tianxiao123456/Doctor_Simulator（值班医生模拟器）](https://github.com/tianxiao123456/Doctor_Simulator)。感谢 TianxiaOMO 及上游贡献者。
+本项目现行自有代码及相关文档采用 **MIT 许可证**，版权所有 © 2026 TianxiaOMO。MIT 允许使用、复制、修改、分发和商业使用，但须保留版权声明与许可声明。完整条款见 [LICENSE](LICENSE)。
 
-软件采用 **专有闭源许可协议（保留一切权利）**，版权所有 © 2026 TianxiaOMO。未经版权持有人事先书面许可，不得复制、修改、发布、分发或以其他方式使用软件。具体条款见 [LICENSE](LICENSE)。
-
-部分模拟病例改编自以下数据集，经过中文改写或转换为游戏病例结构，来源记录保留在病例中：
-
-- [MentalBench（Hoyun Song 等，CC BY 4.0）](https://huggingface.co/datasets/hysong/MentalBench)
-- [CMB（Apache 2.0）](https://github.com/FreedomIntelligence/CMB)
-- [medical-o1-reasoning-SFT（Apache 2.0）](https://huggingface.co/datasets/FreedomIntelligence/medical-o1-reasoning-SFT)
-
-上述第三方数据集继续适用各自的许可协议。
+第三方材料适用其独立许可，详见 [第三方许可声明](docs/third-party-notices.md)。
