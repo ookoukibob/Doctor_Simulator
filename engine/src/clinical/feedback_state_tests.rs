@@ -70,6 +70,7 @@ fn persisted_latest_feedback_does_not_depend_on_notifications_or_outcome() {
 #[test]
 fn persisted_feedback_replaced_by_pending_and_successful_orders_and_safe_when_hints_off() {
     let mut g = new_game("gs_appendicitis_01");
+    g.apply(&json!({"kind":"settings","settings":{"hintsEnabled":false}})).unwrap();
     let wrong = g.patients[0].data()["diagnosisOptions"].as_array().unwrap().iter()
         .find(|o| o["correct"] != true).unwrap()["id"].as_str().unwrap();
     act(&mut g, "diagnosis", &[wrong]);

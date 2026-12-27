@@ -53,6 +53,23 @@ async function boot(context) {
 }
 async function preferenceTest(context) {
     const p=await boot(context);
+    const defaultState=await state(p);
+    assert.equal(defaultState.ui.hintsEnabled,true,'new game defaults to hintsEnabled=true');
+    assert.equal(defaultState.engine.hintsEnabled,true);
+    // Start directly with default hints on and verify discount + banner apply.
+    await start(p);
+    await click(p,'[data-slot="op-01"]');
+    const defaultInGame=await state(p);
+    assert.equal(defaultInGame.used,true);
+    assert.equal(defaultInGame.diskUsed,true);
+    assert.equal(defaultInGame.banner,true);
+    // Reset to verify disabling hints before starting a shift, then enabling in-game.
+    await p.evaluate(async()=>{await dispatch({kind:'reset'});});
+    await p.waitForSelector('#btnCampaign');
+    await settings(p);
+    await click(p,'[data-setting=hintsEnabled]');
+    await assertSetting(p,'hintsEnabled',false);
+    await close(p);
     await start(p);
     await click(p,'[data-slot="op-01"]');
     await settings(p);
@@ -88,7 +105,11 @@ async function preferenceTest(context) {
     await p.close();
 }
 async function queuedTest(context) {
-    const p=await boot(context);await start(p);await settings(p);
+    const p=await boot(context);await settings(p);
+    await click(p,'[data-setting=hintsEnabled]');
+    await assertSetting(p,'hintsEnabled',false);
+    await close(p);
+    await start(p);await settings(p);
     const initial=await state(p);
     await failOnce(p);
     await p.evaluate(()=>{navigator.locks.request('clinic-save',()=>new Promise(resolve=>{
@@ -127,18 +148,18 @@ async function queuedTest(context) {
 async function staleTest(context) {
     const owner=await boot(context);await start(owner);
     const stale=await boot(context);await settings(stale);
-    const old=await state(stale);assert.equal(old.ui.hintsEnabled,false);
+    const old=await state(stale);assert.equal(old.ui.hintsEnabled,true);
     await settings(owner);await click(owner,'[data-setting=hintsEnabled]');
-    await assertSetting(owner,'hintsEnabled',true);
+    await assertSetting(owner,'hintsEnabled',false);
     const raw=await owner.evaluate(k=>localStorage.getItem(k),key);
     await click(stale,'[data-setting=hintsEnabled]');
     const s=await state(stale);
     assert.equal(s.dialog,'操作未完成');
     assert.match(await stale.locator('.modal-panel').innerText(),/其他页面/);
-    assert.deepEqual([s.ui.hintsEnabled,s.engine.hintsEnabled,s.disk.hintsEnabled],[false,false,true]);
+    assert.deepEqual([s.ui.hintsEnabled,s.engine.hintsEnabled,s.disk.hintsEnabled],[true,true,false]);
     assert.equal(await owner.evaluate(k=>localStorage.getItem(k),key),raw);
     await stale.reload();await stale.waitForSelector('#btnContinue:enabled');await settle(stale);
-    await assertSetting(stale,'hintsEnabled',true);
+    await assertSetting(stale,'hintsEnabled',false);
     await owner.close();await stale.close();
 }
 
@@ -208,15 +229,88 @@ async function notificationTest(browser) {
         } finally{await context.close();}
     }
 }
+async function skinTest(context) {
+    const p=await boot(context);
+    await start(p);
+    await click(p,'[data-slot="op-01"]');
+    const initial=await state(p);
+    assert.equal(initial.ui.patientFaceSkin,'zhapi');
+    const faceImgs=await p.evaluate(()=>({
+        slotImg:!!document.querySelector('.slot-face img.portrait--zhapi'),
+        detailImg:!!document.querySelector('.patient-name img.portrait--zhapi'),
+        loaded:[...document.querySelectorAll('img.portrait--zhapi')].every(img=>img.complete && img.naturalWidth>0),
+        detailFace:document.querySelector('.patient-name img.portrait--zhapi')?.dataset.face
+    }));
+    assert.equal(faceImgs.slotImg,true,'default bed portrait renders Zhapi PNG');
+    assert.equal(faceImgs.detailImg,true,'default detail portrait renders Zhapi PNG');
+    assert.equal(faceImgs.loaded,true,'all rendered Zhapi face PNGs finish loading');
+    assert.match(faceImgs.detailFace,/^F[0-9]$/);
+    // Test every state without changing the native patient state machine:
+    // the same production portrait renderer must resolve and decode all ten PNGs.
+    const allFaces=await p.evaluate(async()=>Promise.all(Array.from({length:10},async(_,i)=>{
+        const id='F'+i;
+        const template=document.createElement('template');
+        template.innerHTML=portrait({...getSelectedPatient(),faceId:id});
+        const rendered=template.content.firstElementChild;
+        const img=new Image();
+        img.src=rendered.getAttribute('src');
+        await img.decode();
+        return [rendered.dataset.face,rendered.getAttribute('src'),img.naturalWidth,img.naturalHeight];
+    })));
+    assert.deepEqual(allFaces,Array.from({length:10},(_,i)=>[
+        'F'+i,'web/assets/images/faces/zhapi-f'+i+'.png',240,240
+    ]));
+
+    await settings(p,'skin');
+    await click(p,'[data-seg-key=patientFaceSkin][data-seg-val="pixel"]');
+    await assertSetting(p,'patientFaceSkin','pixel');
+    await close(p);
+    assert.equal(await p.locator('.slot-face svg.portrait').count()>0,true,'pixel skin restores SVG portraits');
+    assert.equal(await p.locator('.patient-name svg.portrait').count(),1);
+    await p.reload();await p.waitForSelector('#btnContinue:enabled');await settle(p);
+    await assertSetting(p,'patientFaceSkin','pixel');
+    await click(p,'#btnContinue');
+    await p.waitForSelector('#btnHudSettings');
+    await click(p,'[data-slot="op-01"]');
+    assert.equal(await p.locator('.patient-name svg.portrait').count(),1,'classic skin survives reload');
+    await settings(p,'skin');
+    await click(p,'[data-seg-key=patientFaceSkin][data-seg-val="zhapi"]');
+    await assertSetting(p,'patientFaceSkin','zhapi');
+    await p.reload();await p.waitForSelector('#btnContinue:enabled');await settle(p);
+    await assertSetting(p,'patientFaceSkin','zhapi');
+    await p.close();
+}
+async function narrowSkinTest(browser) {
+    for(const width of [320,390]) {
+        const context=await browser.newContext({
+            offline:true,reducedMotion:'reduce',viewport:{width,height:720},isMobile:true,hasTouch:true
+        });
+        try {
+            const p=await boot(context);
+            await settings(p,'skin');
+            const selected=p.locator('[data-seg-key=patientFaceSkin][data-seg-val=pixel]');
+            await selected.tap();await settle(p);
+            await assertSetting(p,'patientFaceSkin','pixel');
+            // The new fourth tab must not make the General tab unreachable.
+            await p.locator('[data-settings-tab=general]').tap();await settle(p);
+            assert(await p.locator('[data-setting=hintsEnabled]').isVisible());
+            await p.locator('[data-settings-tab=skin]').tap();await settle(p);
+            await p.locator('[data-seg-key=patientFaceSkin][data-seg-val=zhapi]').tap();await settle(p);
+            await assertSetting(p,'patientFaceSkin','zhapi');
+            console.log('skin narrow '+width+' PASS');
+        } finally {await context.close();}
+    }
+}
 (async()=>{
-    const browser=await chromium.launch();
+    const browser=await chromium.launch(process.env.CHROMIUM ? {executablePath:process.env.CHROMIUM} : {});
     try {
         const mode=process.argv[2]||'all';
-        for(const [name,test] of [['settings',preferenceTest],['queued',queuedTest],['stale',staleTest],['audio',audioTest],['zoom',zoomTest]]){
+        for(const [name,test] of [['settings',preferenceTest],['queued',queuedTest],['stale',staleTest],['audio',audioTest],['zoom',zoomTest],['skin',skinTest]]){
             if(mode!=='all'&&mode!==name)continue;
             const context=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:1366,height:850}});
             try{await test(context);console.log(name+' PASS');}finally{await context.close();}
         }
+        if(mode==='all'||mode==='skin-narrow')await narrowSkinTest(browser);
         if(mode==='all'||mode==='notice'){await notificationTest(browser);console.log('notice PASS');}
     } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

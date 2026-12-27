@@ -320,7 +320,7 @@ impl Default for Game {
             recent_cases: Default::default(),
             collection: Default::default(),
             variants: Default::default(),
-            settings: json!({"plainLabGuide":"auto","hintsEnabled":false,"abbrevTipsEnabled":true,"sfx":true,"sfxVolume":80,"music":true,"musicVolume":70,"lastMusicVolume":70,"masterVolume":100,"windowMode":"windowed","resolution":"1280x850","language":"zh-CN","reduceMotion":false,"notifAutoDismissSec":8,"fontScale":100,"keepUnreadInStack":false,"tutorialPromptSeen":false}),
+            settings: json!({"plainLabGuide":"auto","hintsEnabled":true,"abbrevTipsEnabled":true,"sfx":true,"sfxVolume":80,"music":true,"musicVolume":70,"lastMusicVolume":70,"masterVolume":100,"windowMode":"windowed","resolution":"1280x850","language":"zh-CN","reduceMotion":false,"notifAutoDismissSec":8,"fontScale":100,"keepUnreadInStack":false,"tutorialPromptSeen":false,"patientFaceSkin":"zhapi"}),
             diag_streak: 0,
             tx_streak: 0,
             last_feedback_events: Vec::new(),

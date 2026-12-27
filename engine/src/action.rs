@@ -58,6 +58,7 @@ impl Game {
                     )
                     | ("plainLabGuide", Some("auto" | "on" | "off"))
                     | ("language", Some("zh-CN" | "en"))
+                    | ("patientFaceSkin", Some("zhapi" | "pixel"))
             );
             if existing.is_boolean() && v.is_boolean()
                 || existing.is_number() && v.as_u64().is_some_and(|n| n <= 200)

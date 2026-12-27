@@ -19,3 +19,10 @@
 /audio 2.wav
 /video.mp4
 /video 2.mp4
+
+# Local media, expression source library, release packages, and build cache
+/扎啤医院表情/
+/发布包/
+/video_production/
+/值班医生模拟器-*
+/engine/__pycache__/

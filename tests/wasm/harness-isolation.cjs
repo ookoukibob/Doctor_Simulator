@@ -14,12 +14,13 @@ test('same seed reproduces the same full opening in independent WASM instances',
     assert.deepEqual(b.act(start),initial);
     assert.equal(a.saved,b.saved);
     const before = b.saved;
-    const settings = {...initial.settings,hintsEnabled:true};
+    assert.equal(initial.settings.hintsEnabled,true);
+    const settings = {...initial.settings,hintsEnabled:false};
     a.act({kind:'settings',settings});
     assert.notEqual(a.saved,b.saved);
     assert.equal(b.saved,before);
-    assert.equal(b.view().settings.hintsEnabled,false);
-    assert.equal(a.view().settings.hintsEnabled,true);
+    assert.equal(b.view().settings.hintsEnabled,true);
+    assert.equal(a.view().settings.hintsEnabled,false);
     // Rust and JS may stringify integral floating-point values differently.
     assert.equal(a.replyBytes,Buffer.byteLength(a.rawReply));
     assert.deepEqual(JSON.parse(a.rawReply),a.lastResponse);
@@ -33,7 +34,7 @@ test('explicit raw restore uses exact bytes, rejected saves are atomic', () => {
     const before = a.saved, view = a.view(), writes = a.writes;
     // Valid settings change rejected by our deliberately failing storage.
     deny = true;
-    const response = a.submit({kind:'settings',settings:{...view.settings,hintsEnabled:true}});
+    const response = a.submit({kind:'settings',settings:{...view.settings,hintsEnabled:false}});
     assert(response.error);
     assert.equal(a.saved,before);
     assert.equal(a.writes,writes);
@@ -41,7 +42,7 @@ test('explicit raw restore uses exact bytes, rejected saves are atomic', () => {
     deny = false;
     assert.equal(a.restore(before).skipped,null);
     assert.equal(a.view().now,view.now);
-    assert.equal(a.view().settings.hintsEnabled,false);
+    assert.equal(a.view().settings.hintsEnabled,true);
     const invalid = a.submit({kind:'not_a_valid_action',i:999});
     assert(invalid.error);
     assert.equal(a.saved,before);

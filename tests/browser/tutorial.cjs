@@ -212,7 +212,8 @@ async function tutorial(browser, width, height, dept, fixture) {
         await click('#btnSkills.tutorial-learning');
         await click('[data-upgrade="insight"].tutorial-learning');
         await step('scoring_hints');
-        assert.equal(await page.evaluate(() => snapshot.used_hints),false);
+        assert.equal(await page.evaluate(() => snapshot.used_hints),true);
+        assert.equal(await page.locator('#btnTutorialHintsToggle.on').count(),1);
         await next();
         await page.reload();
         await page.waitForSelector('#btnContinue');

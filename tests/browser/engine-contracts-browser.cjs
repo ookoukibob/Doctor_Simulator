@@ -31,12 +31,12 @@ const key='com.antares.clinic-in-session.web.demo-v1';
             return {rating:snapshot.rating,score:snapshot.score,now:snapshot.now,receipt:p.report.receipt,stored:save.patients[0].report.receipt};
         },key);
         const receiptText=await page.locator('.score-receipt').innerText();
-        assert.deepEqual([final.now,final.rating,final.score],[950,48,782]);
+        assert.deepEqual([final.now,final.rating,final.score],[950,48,625]);
         assert.deepEqual(final.receipt,final.stored);
         assert.match(receiptText,/\+59\s*→\s*\+48\s*（-11）/,'rendered receipt must match rating');
-        assert.match(receiptText,/847\s*→\s*782\s*（-65）/,'rendered receipt must match final score');
+        assert.match(receiptText,/677\s*→\s*625\s*（-52）/,'rendered receipt must match final score');
         assert.deepEqual(errors,[]);
-        console.log('PASS actual browser receipt modal reports final 59→48, 847→782');
+        console.log('PASS actual browser receipt modal reports final 59→48, 677→625');
         await start('normal');await act({kind:'exam',i:0,choices:['tsh']});await act({kind:'finish'});
         const before=await page.evaluate(key=>({
             exact:localStorage.getItem(key),

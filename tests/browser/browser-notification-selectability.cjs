@@ -161,7 +161,7 @@ async function unavailableLabDoesNotScrollOtherChart(browser) {
 }
 
 (async () => {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(process.env.CHROMIUM ? {executablePath:process.env.CHROMIUM} : {});
     try {
         await clickActiveNotification(browser,false);
         await clickActiveNotification(browser,true);

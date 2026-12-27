@@ -45,6 +45,7 @@ fn every_imported_case_has_playable_orders_and_surgery_choices() {
                 department: c["department"].as_str().unwrap().into(),
                 ..Game::default()
             };
+            g.settings["hintsEnabled"] = false.into();
             g.spawn(index);
             let options = g.options(&g.patients[0]);
             for exam in c["exams"].as_array().unwrap() {
@@ -593,6 +594,7 @@ fn hard_and_hell_support_new_shifts_timing_and_save_reload() {
         [("hard", 2, 55, 22, 1.1), ("hell", 5, 40, 25, 1.25)]
     {
         let mut g = Game::default();
+        g.settings["hintsEnabled"] = false.into();
         for mode in ["campaign", "endless"] {
             g.apply(&json!({"kind":"start","department":"psychiatry","mode":mode,"difficulty":difficulty,"level":1})).unwrap();
             assert_eq!(g.patients.len(), 3);
@@ -2295,6 +2297,7 @@ mod skills {
     #[test]
     fn intuition_narrows_without_revealing_a_combination() {
         let mut g = game();
+        g.settings["hintsEnabled"] = false.into();
         g.coins = 3000;
         g.patients[0].name = "王明".into();
         g.apply(&json!({"kind":"diagnosis","i":0,"choices":["anxiety"]}))
@@ -3378,6 +3381,7 @@ fn tutorial_hints_fund_a_skill_before_discharge_in_every_case() {
             next_arrival: 2000,
             ..Game::default()
         };
+        g.settings["hintsEnabled"] = false.into();
         g.spawn(index);
         g.apply(&json!({"kind":"tutorial","enabled":true})).unwrap();
         g.apply(&care_action("physical", json!([]))).unwrap();
@@ -3925,4 +3929,35 @@ fn early_retry_cannot_loop_physical_income() {
     g.apply(&start).unwrap();
     g.apply(&care_action("physical", json!([]))).unwrap();
     assert_eq!(g.coins, 30);
+}
+
+#[test]
+fn default_settings_enable_hints_and_skin_fields_with_legacy_save_compat() {
+    let mut g = Game::default();
+    assert_eq!(g.settings["hintsEnabled"], true);
+    assert_eq!(g.settings["patientFaceSkin"], "zhapi");
+
+    g.apply(&json!({"kind":"start","mode":"campaign","level":1,
+        "department":"psychiatry","difficulty":"normal"})).unwrap();
+    assert!(g.used_hints);
+    assert_eq!(g.multiplier(), 0.80);
+
+    // Valid skin updates apply; invalid strings are ignored.
+    g.apply(&json!({"kind":"settings","settings":{
+        "patientFaceSkin":"pixel"
+    }})).unwrap();
+    assert_eq!(g.settings["patientFaceSkin"], "pixel");
+    g.apply(&json!({"kind":"settings","settings":{
+        "patientFaceSkin":"invalid_face"
+    }})).unwrap();
+    assert_eq!(g.settings["patientFaceSkin"], "pixel");
+
+    // Older saves with hintsEnabled=false and no skin fields keep hints off and backfill patientFaceSkin.
+    let mut legacy = serde_json::to_value(&g).unwrap();
+    legacy["settings"]["hintsEnabled"] = false.into();
+    let settings_obj = legacy["settings"].as_object_mut().unwrap();
+    settings_obj.remove("patientFaceSkin");
+    let loaded = Game::load(&serde_json::to_string(&legacy).unwrap()).unwrap();
+    assert_eq!(loaded.settings["hintsEnabled"], false);
+    assert_eq!(loaded.settings["patientFaceSkin"], "zhapi");
 }

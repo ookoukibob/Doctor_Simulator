@@ -61,7 +61,20 @@ function shiftRoute() {
     return `<div class="shift-route" aria-label="选择班次">${stops.join('')}</div>`;
 }
 
-function portrait(p) {
+const ZHAPI_FACE_IMAGES = Object.freeze({
+    F0: 'web/assets/images/faces/zhapi-f0.png',
+    F1: 'web/assets/images/faces/zhapi-f1.png',
+    F2: 'web/assets/images/faces/zhapi-f2.png',
+    F3: 'web/assets/images/faces/zhapi-f3.png',
+    F4: 'web/assets/images/faces/zhapi-f4.png',
+    F5: 'web/assets/images/faces/zhapi-f5.png',
+    F6: 'web/assets/images/faces/zhapi-f6.png',
+    F7: 'web/assets/images/faces/zhapi-f7.png',
+    F8: 'web/assets/images/faces/zhapi-f8.png',
+    F9: 'web/assets/images/faces/zhapi-f9.png'
+});
+
+function renderPixelPortrait(p) {
     const seed = [...p.name].reduce((n,s) => n+s.charCodeAt(0), 0);
     const hair = p.age>=60 ? '#98a7b9' : ['#383048','#724242','#25324a','#563956'][seed%4];
     const clothes = ['#49a7c2','#e37b73','#847bd8','#42aa94','#da9755'][seed%5];
@@ -79,6 +92,16 @@ function portrait(p) {
       <path fill="${clothes}" d="M2 20v-2h1v-1h2v-1h3v1h4v-1h3v1h2v1h1v2z"/>
       <path fill="#fff9df" d="M7 16h2v1h2v-1h2v1h-1v1H8v-1H7z"/>
     </svg>`;
+}
+
+function portrait(p) {
+    const skin = (typeof gameState !== 'undefined' && gameState.settings?.patientFaceSkin) || 'zhapi';
+    if (skin === 'pixel') return renderPixelPortrait(p);
+    const rawFace = p?.faceId ?? p?.face;
+    const rawTier = p?.severityTier ?? p?.severity ?? 2;
+    const faceId = typeof getDisplayFace === 'function' ? getDisplayFace(rawFace, rawTier) : (rawFace || 'F2');
+    const src = ZHAPI_FACE_IMAGES[faceId] || ZHAPI_FACE_IMAGES.F2;
+    return `<img class="portrait portrait--zhapi" data-face="${escapeHtml(faceId)}" src="${src}" alt="" aria-hidden="true" draggable="false">`;
 }
 
 // Only route shortcuts to visible, enabled controls. Modal forms keep native text and keyboard handling.
