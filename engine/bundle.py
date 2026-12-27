@@ -241,10 +241,16 @@ def verify_local_depinfo(root: Path, target: Path, depfile: Path, env: dict) -> 
             continue
         if path.is_relative_to(target):
             parts=path.relative_to(target).parts
-            if (len(parts)==6 and parts[:3]==(TARGET,"release","build")
-                    and parts[3].startswith("clinic-web-")
-                    and parts[4:]==("out","specialty_index.rs")):
-                continue
+            # Cargo 1.100 stabilized the new build-dir layout: the crate
+            # name and its fingerprint occupy separate components. Retain
+            # the older layout, but require the exact generated filename,
+            # crate identity and 16-digit Cargo fingerprint in either case.
+            if parts[:3]==(TARGET,"release","build") and parts[-2:]==("out","specialty_index.rs"):
+                layout=parts[3:-2]
+                if ((len(layout)==1 and re.fullmatch(r"clinic-web-[0-9a-f]{16}",layout[0]))
+                        or (len(layout)==2 and layout[0]=="clinic-web"
+                            and re.fullmatch(r"[0-9a-f]{16}",layout[1]))):
+                    continue
         if path.is_relative_to(registry):
             parts=path.relative_to(registry).parts
             if len(parts)>=3 and parts[1] in packages:

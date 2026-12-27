@@ -138,7 +138,7 @@ class BundleContractTests(unittest.TestCase):
 
     def test_release_dependency_file_rejects_uninventoried_inputs(self):
         target=Path(self.temp.name)/"target with space"
-        generated=target/"wasm32-unknown-unknown/release/build/clinic-web-test/out/specialty_index.rs"
+        generated=target/"wasm32-unknown-unknown/release/build/clinic-web-3050ae2190428e45/out/specialty_index.rs"
         generated.parent.mkdir(parents=True)
         generated.write_text("// from actual build script")
         source=self.project/"engine/src/lib.rs"
@@ -151,6 +151,62 @@ class BundleContractTests(unittest.TestCase):
         self.bundle.verify_local_depinfo(self.project,target,depfile,{})
         depfile.write_text(depfile.read_text().rstrip()+" "+make_path(other)+"\n")
         with self.assertRaisesRegex(ValueError,"uninventoried"):
+            self.bundle.verify_local_depinfo(self.project,target,depfile,{})
+
+    def test_release_dependency_file_accepts_cargo_1_100_generated_index_layout(self):
+        target=Path(self.temp.name)/"target with space"
+        source=self.project/"engine/src/lib.rs"
+        depfile=target/"clinic_web.d"
+        def make_path(path):
+            return str(path).replace(" ", "\\ ")
+        # Captured layouts from real Cargo 1.99 and Cargo 1.102
+        # cross-target builds. Cargo 1.100 stabilized the second one.
+        layouts=(
+            "wasm32-unknown-unknown/release/build/clinic-web-3050ae2190428e45/out/specialty_index.rs",
+            "wasm32-unknown-unknown/release/build/clinic-web/b438f32964855980/out/specialty_index.rs",
+        )
+        for relative in layouts:
+            with self.subTest(relative=relative):
+                generated=target/relative
+                generated.parent.mkdir(parents=True)
+                generated.write_text("// from actual build script")
+                depfile.write_text(f"{make_path(target/'clinic_web.wasm')}: {make_path(source)} {make_path(generated)}\n")
+                self.bundle.verify_local_depinfo(self.project,target,depfile,{})
+
+    def test_generated_index_allowlist_rejects_wrong_location_identity_and_filename(self):
+        target=Path(self.temp.name)/"target"
+        source=self.project/"engine/src/lib.rs"
+        depfile=target/"clinic_web.d"
+        prefix="wasm32-unknown-unknown/release/build"
+        wrong=(
+            target/f"{prefix}/some-other-crate/b438f32964855980/out/specialty_index.rs",
+            target/f"{prefix}/clinic-web/invalid-hash/out/specialty_index.rs",
+            target/f"{prefix}/clinic-web-incorrect/out/specialty_index.rs",
+            target/f"{prefix}/clinic-web/b438f32964855980/extra/specialty_index.rs",
+            target/f"{prefix}/clinic-web/b438f32964855980/out/uninventoried.rs",
+            target/"wasm32-unknown-unknown/debug/build/clinic-web/b438f32964855980/out/specialty_index.rs",
+            Path(self.temp.name)/"other-target"/prefix/"clinic-web/b438f32964855980/out/specialty_index.rs",
+        )
+        for generated in wrong:
+            with self.subTest(path=generated.relative_to(self.temp.name)):
+                generated.parent.mkdir(parents=True,exist_ok=True)
+                generated.write_text("// not an approved build output")
+                depfile.write_text(f"{target/'clinic_web.wasm'}: {source} {generated}\n")
+                with self.assertRaisesRegex(ValueError,"uninventoried"):
+                    self.bundle.verify_local_depinfo(self.project,target,depfile,{})
+
+    def test_generated_index_does_not_replace_fingerprinted_sources(self):
+        target=Path(self.temp.name)/"target"
+        generated=target/"wasm32-unknown-unknown/release/build/clinic-web/b438f32964855980/out/specialty_index.rs"
+        generated.parent.mkdir(parents=True)
+        generated.write_text("// output alone is insufficient")
+        depfile=target/"clinic_web.d"
+        depfile.write_text(f"{target/'clinic_web.wasm'}: {generated}\n")
+        with self.assertRaisesRegex(ValueError,"contains no fingerprinted sources"):
+            self.bundle.verify_local_depinfo(self.project,target,depfile,{})
+        generated.unlink()
+        depfile.write_text(f"{target/'clinic_web.wasm'}: src/lib.rs {generated}\n")
+        with self.assertRaisesRegex(ValueError,"missing file"):
             self.bundle.verify_local_depinfo(self.project,target,depfile,{})
 
     def test_output_must_not_overwrite_an_engine_input(self):
