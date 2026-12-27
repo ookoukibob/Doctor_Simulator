@@ -24,12 +24,17 @@ legacy/
 frames/
 keyframes/
 lc2/
+video_production/
+扎啤医院表情/
+发布包/
+.DS_Store
 tools/
 LICENSE
 *.mp4
 *.wav
 *.zip
 值班医生模拟器-宣传片*
+值班医生模拟器-BilibiliToy*
 # Repository documentation and local build/development configuration
 docs/
 .cargo/

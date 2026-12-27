@@ -6,6 +6,7 @@ function loadPreferences() {
         windowMode: 'windowed',
         resolution: '1280x850',
         language: 'zh-CN', plainLabGuide: 'auto',
+        patientFaceSkin: 'zhapi',
         ...snapshot.settings
     };
     applyMotionPreference();
@@ -61,7 +62,8 @@ function applyConfirmedSettings(view, action) {
         if (changed('windowMode') || changed('resolution')) applyWindowSettings();
         if (changed('language')) renderScreen();
         else if (gameState.screen === 'game' &&
-            ['hintsEnabled','abbrevTipsEnabled','plainLabGuide'].some(changed)) renderHUD();
+            ['hintsEnabled','abbrevTipsEnabled','plainLabGuide','patientFaceSkin'].some(changed)) renderHUD();
+        else if (gameState.screen === 'shift_review' && changed('patientFaceSkin')) renderScreen();
         if (gameState.screen === 'game') syncHudMusicButton();
         if ((changed('language') || changed('windowMode')) &&
             document.querySelector('.modal-panel--settings')) openSettingsModal();

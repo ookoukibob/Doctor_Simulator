@@ -49,17 +49,19 @@ function auditReplay() {
 {
     const e = auditReplay();
     let before = e.start('easy');
+    assert.equal(before.settings.hintsEnabled,true,'default hints must remain enabled');
+    assert.equal(before.used_hints,true,'default-enabled hints lock the shift score discount');
     for (let k=0; k<8; k++) before=e.act('standby_until_event');
-    assert.deepEqual([before.now,before.rating,before.score,before.patients.findIndex(p=>p.slot==='op-01'),before.patients.filter(p=>p.status==='waiting').length],[950,59,847,0,1]);
+    assert.deepEqual([before.now,before.rating,before.score,before.patients.findIndex(p=>p.slot==='op-01'),before.patients.filter(p=>p.status==='waiting').length],[950,59,677,0,1]);
     const final=e.act('discharge',0);
-    assert.deepEqual([final.now,final.rating,final.score,final.patients.findIndex(p=>p.slot==='op-01'),final.patients.filter(p=>p.status==='waiting').length],[950,48,782,9,0]);
+    assert.deepEqual([final.now,final.rating,final.score,final.patients.findIndex(p=>p.slot==='op-01'),final.patients.filter(p=>p.status==='waiting').length],[950,48,625,9,0]);
     const receipt=final.patients[0].report.receipt;
-    assert.deepEqual([receipt.ratingBefore,receipt.scoreBefore,receipt.ratingAfter,receipt.scoreAfter,receipt.ratingNet,receipt.scoreNet],[59,847,48,782,-11,-65],'direct discharge receipt must settle after the same-time bed is assigned');
+    assert.deepEqual([receipt.ratingBefore,receipt.scoreBefore,receipt.ratingAfter,receipt.scoreAfter,receipt.ratingNet,receipt.scoreNet],[59,677,48,625,-11,-52],'direct discharge receipt must settle after the same-time bed is assigned');
     const notice=final.notice_log.find(n=>n.patient===0 && n.kind==='followup');
-    assert(notice.text.endsWith('当班净变化 -11 · 总分 -65'),notice.text);
-    assert(e.save.notices.some(n=>n.endsWith('当班净变化 -11 · 总分 -65')));
+    assert(notice.text.endsWith('当班净变化 -11 · 总分 -52'),notice.text);
+    assert(e.save.notices.some(n=>n.endsWith('当班净变化 -11 · 总分 -52')));
     assert.deepEqual(e.restore().patients[0].report.receipt,receipt);
-    console.log('PASS same-time bed assignment receipt agrees with final rating/score: 48 / 782');
+    console.log('PASS same-time bed assignment receipt agrees with final rating/score: 48 / 625');
 }
 
 {

@@ -78,6 +78,7 @@ function buildSettingsItems(windowMode) {
     const tabs = [
         { id: 'display', label: t('settings.tab.display') },
         { id: 'audio', label: t('settings.tab.audio') },
+        { id: 'skin', label: t('settings.tab.skin') },
         { id: 'general', label: t('settings.tab.general') }
     ];
     const isWindowed = (windowMode || 'windowed') === 'windowed';
@@ -104,6 +105,12 @@ function buildSettingsItems(windowMode) {
             { key: 'masterVolume', label: t('settings.masterVolume'), type: 'slider', min: 0, max: 100, step: 1, fallback: 100 },
             { key: 'musicVolume', label: t('settings.musicVolume'), type: 'slider', min: 0, max: 100, step: 1, fallback: 70 },
             { key: 'sfxVolume', label: t('settings.sfxVolume'), type: 'slider', min: 0, max: 100, step: 1, fallback: 80 }
+        ],
+        skin: [
+            { key: 'patientFaceSkin', label: t('settings.patientFaceSkin'), type: 'segmented', note: t('settings.patientFaceSkinNote'), values: [
+                { value: 'zhapi', label: t('settings.faceSkin.zhapi') },
+                { value: 'pixel', label: t('settings.faceSkin.pixel') }
+            ] }
         ],
         general: [
             { key: 'language', label: t('settings.language'), type: 'segmented', note: t('settings.languageNote'), values: [
@@ -248,7 +255,7 @@ function bindSettingsPanel(panel) {
 }
 
 function openSettingsModal(initialTab = activeSettingsTab) {
-    activeSettingsTab = ['audio', 'display', 'general'].includes(initialTab) ? initialTab : 'display';
+    activeSettingsTab = ['audio', 'display', 'skin', 'general'].includes(initialTab) ? initialTab : 'display';
     const form = settingsFormValues();
     if (typeof syncNormalizedAudioSettings === 'function') syncNormalizedAudioSettings(form);
     showModalHTML(renderSettingsPanelMarkup(form,activeSettingsTab,gameState.settings.windowMode), { panelClass: 'modal-panel--settings' });

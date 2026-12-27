@@ -59,9 +59,10 @@ async function mark(page, step) {
         await click(p,'[data-slot="op-01"]');
         const initial=await mark(p,'start-selected');
         assert.equal(initial.phase,'game');
+        assert.equal(initial.hints,true);assert.equal(initial.used,true);
         await click(p,'#btnHudSettings');await click(p,'[data-settings-tab=general]');
         await click(p,'[data-setting=hintsEnabled]');
-        const hint=await mark(p,'confirmed-hint');assert.equal(hint.hints,true);assert.equal(hint.used,true);
+        const hint=await mark(p,'confirmed-hint');assert.equal(hint.hints,false);assert.equal(hint.used,true);
         await p.evaluate(k=>{
             const write=Storage.prototype.setItem;
             Storage.prototype.setItem=function(name,value){
@@ -71,7 +72,7 @@ async function mark(page, step) {
         },key);
         await click(p,'[data-setting=hintsEnabled]');
         const refused=await mark(p,'rejected-hint');
-        assert.equal(refused.hints,true);assert.equal(refused.rawHash,hint.rawHash);
+        assert.equal(refused.hints,false);assert.equal(refused.rawHash,hint.rawHash);
         assert.equal(refused.snapshotHash,hint.snapshotHash);
         assert.match(await p.locator('.modal-panel').innerText(),/无法保存/);
         await click(p,'#modalClose');

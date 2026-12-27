@@ -214,7 +214,20 @@ body.screen-game-active {
 .game-shell .slot-cell:hover:not(.empty-slot) { border-color:var(--mint); }
 .game-shell .slot-cell .slot-label { color:inherit; opacity:.9; }
 .patient-name { display:flex; align-items:center; gap:12px; }
-.patient-name .portrait { width:50px; height:50px; flex:none; background:#cddaea; border:2px solid #405479; border-radius:5px; }
+.patient-name .portrait, .review-detail-head .portrait { width:50px; height:50px; flex:none; background:#cddaea; border:2px solid #405479; border-radius:5px; }
+.portrait--zhapi { aspect-ratio:1 / 1; object-fit:contain; box-sizing:border-box; user-select:none; image-rendering:pixelated; }
+.patient-name .portrait--zhapi, .review-detail-head .portrait--zhapi { padding:3px; }
+/* Keep all 10 Zhapi Hospital face PNGs inside the static CSS asset closure. */
+.portrait--zhapi[data-face="F0"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f0.png"); }
+.portrait--zhapi[data-face="F1"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f1.png"); }
+.portrait--zhapi[data-face="F2"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f2.png"); }
+.portrait--zhapi[data-face="F3"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f3.png"); }
+.portrait--zhapi[data-face="F4"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f4.png"); }
+.portrait--zhapi[data-face="F5"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f5.png"); }
+.portrait--zhapi[data-face="F6"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f6.png"); }
+.portrait--zhapi[data-face="F7"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f7.png"); }
+.portrait--zhapi[data-face="F8"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f8.png"); }
+.portrait--zhapi[data-face="F9"] { --zhapi-face-asset: url("../assets/images/faces/zhapi-f9.png"); }
 .main-hud .narrative-quote { background:#e2f2ef; color:#124448; padding:10px; border-color:#288776; border-radius:2px; font-size:15px; }
 .main-hud .narrative-meta .narrative-pill { font-size:12px; border-radius:4px; }
 .main-hud #narrativeScroll,.main-hud .patient-workbench,.main-hud .patient-history { border-radius:7px; }
@@ -486,11 +499,17 @@ body[data-scene] .menu-screen :is(.difficulty-btn,.dept-cell,.shift-route button
 .settings-tabs {
     display: flex; gap: 6px; padding: 10px 16px 0;
     border-bottom: 1px solid var(--border, #d8e2e6);
+    overflow-x: auto; scrollbar-width: none;
 }
+.settings-tabs::-webkit-scrollbar { display: none; }
 .settings-tab {
     padding: 8px 14px; border: 1px solid transparent; border-bottom: none;
     border-radius: 8px 8px 0 0; background: transparent; color: var(--muted, #64748b);
-    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: none;
+}
+@media (max-width: 520px) {
+    .settings-tabs { gap: 4px; padding: 10px 10px 0; }
+    .settings-tab { padding: 7px 10px; font-size: 12px; }
 }
 .settings-tab.is-active {
     background: var(--surface, #fff); color: var(--active, #0f766e);
