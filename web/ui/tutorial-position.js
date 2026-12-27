@@ -42,8 +42,20 @@ function positionTutorialElements(step, layer) {
             // Only scroll when the target is clipped; repeated scrollIntoView calls
             // during scroll-driven repositioning can otherwise keep moving the drawer.
             const targetRect = targetEl.getBoundingClientRect();
-            if (targetRect.top < 8 || targetRect.bottom > vh - 8) {
-                targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            // The mobile chart scrolls independently above the workbench.
+            // An in-viewport button can still be clipped by the workbench.
+            // Use the scroll container bounds, not just the screen/drawer.
+            const scrollParent = targetEl.closest('#narrativeScroll, .bed-list');
+            const scrollRect = scrollParent?.getBoundingClientRect();
+            const visibleTop = Math.max(8, scrollRect ? scrollRect.top + 8 : 8);
+            const visibleBottom = Math.min(vh - 8, scrollRect ? scrollRect.bottom - 8 : vh - 8);
+            if (targetRect.top < visibleTop || targetRect.bottom > visibleBottom) {
+                if (scrollParent && scrollRect && scrollParent !== targetEl) {
+                    const targetCenter = (targetRect.top + targetRect.bottom) / 2;
+                    scrollParent.scrollTop += targetCenter - (visibleTop + visibleBottom) / 2;
+                } else {
+                    targetEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+                }
             }
         } else {
             const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
