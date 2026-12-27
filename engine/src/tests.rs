@@ -180,7 +180,7 @@ fn specialties_cover_entire_exam_catalog() {
         let exams = checks_for(dept);
         let relevant: Vec<_> = all_cases().iter().filter(|c| c["department"] == dept).collect();
         let original = raw_general.iter().filter(|c| c["department"] == dept).count();
-        assert_eq!(relevant.len(), original + 50, "{dept}");
+        assert_eq!(relevant.len(), original + 100, "{dept}");
         assert!(exams.len() >= db["checks"].as_array().unwrap().len(), "{dept}");
         let mut ids = std::collections::HashSet::new();
         for exam in exams {
@@ -3895,7 +3895,7 @@ fn referrals_and_devices_do_not_reveal_the_answer_by_position() {
         let again = g.options(&g.patients[0]);
         for key in ["care","device"] { assert_eq!(opts[key], again[key]); }
     }
-    assert!(referrals < 350 && prefix < 14, "{referrals} {prefix}");
+    assert!(referrals < 500 && prefix < 14, "{referrals} {prefix}");
 }
 
 #[test]

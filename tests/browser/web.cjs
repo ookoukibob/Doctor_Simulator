@@ -324,7 +324,7 @@ async function checkCardiology(browser, errors) {
         await page.waitForSelector('#btnDoctor');
         await settle();
         assert.equal(await page.evaluate(() => snapshot.department), 'cardiology');
-        assert.equal(await page.evaluate(() => snapshot.cases.filter(c => c.department === 'cardiology').length), 58);
+        assert.equal(await page.evaluate(() => snapshot.cases.filter(c => c.department === 'cardiology').length), 108);
 
         // Fix the fixture index without bypassing the real UI actions. This exercises loading
         // a real persisted patient index on a new session, not a display-only injected view.
