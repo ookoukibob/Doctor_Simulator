@@ -94,7 +94,7 @@ for(const order of ['drug','device','partial','wrong']){
     let r;for(let i=0;i<10;i++){r=e.wait();if(r.patients[0].status==='active')break;}
     assert.equal(r.patients[0].status,'active');
     const meds=c.wardPlan.options.filter(x=>x.group==='drug'&&x.points>0).sort((a,b)=>b.points-a.points)[0];
-    const orders=[...(meds?[meds.id]:[]),...c.wardPlan.options.filter(x=>x.group==='care'&&x.points>0).map(x=>x.id)];
+    const orders=[...(meds?[meds.id]:[]),...(c.wardPlan.combination?["nicardipine_iv"]:[]),...c.wardPlan.options.filter(x=>x.group==='care'&&x.points>0).map(x=>x.id)];
     r=e.cmd('ward_plan',orders);assert(r.patients[0].ward_plan_due_at>0);
     for(let i=0;i<10&&r.patients[0].ward_plan_due_at>0;i++)r=e.wait();
     assert.equal(r.patients[0].settled_score,45);

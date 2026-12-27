@@ -43,13 +43,14 @@ async function run(browser, difficulty, mobile, retry, extraDrug=false) {
     assert.equal(c.id,'psy_acute_toxic_delirium_huang');
     assert.equal(await page.evaluate(()=>snapshot.level),8);
     assert.equal(await page.evaluate(()=>snapshot.settings.hintsEnabled),difficulty==='easy');
-    await open();
-    await tap('#btnDiag'); await tap('[data-diag-id="'+c.correctDiagnosisId+'"]'); await tap('#diagConfirm');
+    // The emergency stabilization/monitoring entry is usable even before diagnosis.
     await open(); await tap('#btnDevice');
     for (const id of c.correctDeviceIds) await tap('[data-device-choice="'+id+'"]');
     await tap('#devConfirm'); assert((await p()).stabilized);
+    assert.equal((await p()).settled_score,25);
+    await open(); await tap('#btnDiag'); await tap('[data-diag-id="'+c.correctDiagnosisId+'"]'); await tap('#diagConfirm');
     await open(); await tap('#btnExam');
-    for(const id of c.wardPlan.requiredExamIds) await tap('[data-exam-id="'+id+'"]');
+    for(const id of [...c.wardPlan.requiredExamIds,...(extraDrug?[]:['psych_behavior','serotonin_assay'])]) await tap('[data-exam-id="'+id+'"]');
     await tap('#examConfirm');
     for(let n=0;n<32 && (await p()).status!=='active';n++) await waitGlobal();
     await open();
@@ -95,7 +96,18 @@ async function run(browser, difficulty, mobile, retry, extraDrug=false) {
     if (!retry) await select('diazepam_iv');
     else assert.equal(await page.locator('[data-ward-choice="diazepam_iv"]').getAttribute('aria-checked'),'true');
     if (extraDrug) await select('lorazepam_iv');
-    await select('icu'); await select('renal_support'); await tap('#wardPlanConfirm');
+    await select('nicardipine_iv');
+    await select('icu'); await select('renal_support'); await select('supportive_care');
+    if (!extraDrug) {
+      // Valid optional adjunct after clinical review; incompatibility is a true UI blocker.
+      await select('dexmedetomidine');
+      await select('propranolol');
+      assert(await page.locator('#wardPlanConfirm').isDisabled());
+      assert.match(await page.locator('#wardSafetyMessage').innerText(), /互斥/);
+      await select('propranolol');
+      assert(await page.locator('#wardPlanConfirm').isEnabled());
+    }
+    await tap('#wardPlanConfirm');
     await checkWaiting();
     const due=(await p()).ward_plan_due_at;
     await page.reload(); await tap('#btnContinue'); await page.waitForSelector('#btnDoctor'); await open();

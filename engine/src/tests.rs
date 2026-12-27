@@ -275,7 +275,7 @@ fn endless_changes_department_without_resetting_progress() {
 
 #[test]
 fn all_exams() {
-    assert_eq!((cases().len(), checks().len()), (220, 74));
+    assert_eq!((cases().len(), checks().len()), (220, 75));
     assert_eq!(
         cases()
             .iter()
@@ -290,7 +290,7 @@ fn all_exams() {
             .take(108)
             .map(|c| workup_results(c).as_object().unwrap().len())
             .sum::<usize>(),
-        7421
+        7423
     );
     let labs: V = serde_json::from_str(include_str!("../../database/generated/simulated-labs.json")).unwrap();
     for c in cases() {
@@ -304,7 +304,7 @@ fn all_exams() {
                 .and_then(|e| e["result"].as_str())
                 .or_else(|| workup_results(c)[id].as_str())
                 .unwrap_or("暂无检查结果");
-            if c["id"] != "psy_acute_toxic_delirium_huang" {
+            if c["id"] != "psy_acute_toxic_delirium_huang" && id != "serotonin_assay" {
                 assert_ne!(expected, "暂无检查结果");
             }
             let override_value = &labs["refinementsByCase"][c["id"].as_str().unwrap()][id];
@@ -434,14 +434,14 @@ fn huang_followup_scores_only_after_evidence_and_does_not_stack_sedatives() {
         .position(|c| c["id"] == "psy_acute_toxic_delirium_huang")
         .unwrap();
     for (orders, expected) in [
-        (vec!["diazepam_iv", "icu", "renal_support"], 45),
-        (vec!["lorazepam_iv", "icu", "renal_support"], 43),
+        (vec!["diazepam_iv", "nicardipine_iv", "supportive_care", "icu", "renal_support"], 45),
+        (vec!["lorazepam_iv", "nicardipine_iv", "supportive_care", "icu", "renal_support"], 43),
         (
-            vec!["diazepam_iv", "lorazepam_iv", "icu", "renal_support"],
+            vec!["diazepam_iv", "lorazepam_iv", "nicardipine_iv", "supportive_care", "icu", "renal_support"],
             35,
         ),
-        (vec!["propranolol", "icu", "renal_support"], 35),
-        (vec!["diazepam_iv"], 35),
+        (vec!["propranolol", "supportive_care", "icu", "renal_support"], 35),
+        (vec!["diazepam_iv"], 31),
         (vec![], 25),
     ] {
         let mut g = Game {
@@ -536,7 +536,7 @@ fn huang_followup_scores_only_after_evidence_and_does_not_stack_sedatives() {
             retry
                 .apply(&order(
                     "ward_plan",
-                    json!(["diazepam_iv", "icu", "renal_support"]),
+                    json!(["diazepam_iv", "nicardipine_iv", "supportive_care", "icu", "renal_support"]),
                 ))
                 .unwrap();
             retry.now = retry.patients[0].ward_plan_due_at - 1;
@@ -561,7 +561,7 @@ fn huang_followup_scores_only_after_evidence_and_does_not_stack_sedatives() {
             g.apply(&order("admit", json!([]))).unwrap();
             g.apply(&order(
                 "ward_plan",
-                json!(["diazepam_iv", "icu", "renal_support"]),
+                json!(["diazepam_iv", "nicardipine_iv", "supportive_care", "icu", "renal_support"]),
             ))
             .unwrap();
             g.now = g.patients[0].ward_plan_due_at - 1;
@@ -2971,6 +2971,7 @@ fn expansion_reports_and_medication_paths() {
         count += extra.len();
         for exam in checks() {
             let key = exam["id"].as_str().unwrap();
+            if !exam_available_for_case(c,key) { continue; }
             assert_ne!(extra.contains_key(key), is_recommended_exam(c, key));
             assert!(!matches!(exam_result(c, key).as_str(), "" | "暂无检查结果"));
         }
@@ -3762,7 +3763,7 @@ fn ready_ward_patient() -> Game {
 
 fn submit_ward(g: &mut Game) {
     g.apply(&json!({"kind":"ward_plan","i":0,
-        "choices":["diazepam_iv","icu","renal_support"]})).unwrap();
+        "choices":["diazepam_iv","nicardipine_iv","supportive_care","icu","renal_support"]})).unwrap();
 }
 
 #[test]
@@ -3801,7 +3802,7 @@ fn changing_diagnosis_does_not_reopen_settled_ward_orders() {
     assert_eq!(g.patients[0].correct, Some(false));
     assert!(g.apply(&care_action("device", c["correctDeviceIds"].clone())).is_err());
     g.apply(&care_action("diagnosis", json!([c["correctDiagnosisId"]]))).unwrap();
-    assert!(g.apply(&care_action("ward_plan", json!(["diazepam_iv","icu","renal_support"]))).is_err());
+    assert!(g.apply(&care_action("ward_plan", json!(["diazepam_iv","nicardipine_iv","supportive_care","icu","renal_support"]))).is_err());
     assert_eq!((g.coins, g.tx_streak, g.stats.correct_treatments), before);
 }
 
@@ -3991,10 +3992,10 @@ fn huang_ward_public_actions_return_report_and_score_across_difficulties() {
         let plan = &g.options(&g.patients[0])["wardPlan"];
         assert_eq!(plan["missing"], json!([]), "{difficulty}: {plan}");
         for (choices, complete, points) in [
-            (json!(["diazepam_iv","icu","renal_support"]), true, 45),
-            (json!(["diazepam_iv","icu"]), false, 40),
-            (json!(["propranolol","icu","renal_support"]), false, 35),
-            (json!(["diazepam_iv","lorazepam_iv","icu","renal_support"]), false, 35)
+            (json!(["diazepam_iv","nicardipine_iv","supportive_care","icu","renal_support"]), true, 45),
+            (json!(["diazepam_iv","icu"]), false, 34),
+            (json!(["propranolol","supportive_care","icu","renal_support"]), false, 35),
+            (json!(["diazepam_iv","lorazepam_iv","nicardipine_iv","supportive_care","icu","renal_support"]), false, 35)
         ] {
             // Fork independently from one naturally obtained ready-to-submit chart.
             let mut game = g.clone();
@@ -4030,4 +4031,43 @@ fn huang_ward_public_actions_return_report_and_score_across_difficulties() {
             }
         }
     }
+}
+
+#[test]
+fn huang_combination_reassessment_and_conflicts_are_safe_across_save() {
+    let mut g = ready_ward_patient();
+    let act = |kind: &str, choices: V| json!({"kind":kind,"i":0,"choices":choices});
+    let mixed = json!(["propranolol","dexmedetomidine","icu"]);
+    let before = serde_json::to_value(&g).unwrap();
+    assert!(g.apply(&act("ward_plan", mixed)).unwrap_err().contains("互斥"));
+    assert_eq!(serde_json::to_value(&g).unwrap(),before);
+    assert!(g.apply(&act("ward_plan",json!(["cyproheptadine","icu"]))).unwrap_err().contains("临床复评"));
+    assert_eq!(serde_json::to_value(&g).unwrap(),before);
+    // The blood assay is available, but neither confirms toxicity nor replaces
+    // clinical reassessment. No actual prescription/dose is authored here.
+    assert!(g.options(&g.patients[0])["exam"].as_array().unwrap().iter().any(|e| e["id"]=="serotonin_assay"));
+    g.apply(&act("exam",json!(["serotonin_assay","psych_behavior"]))).unwrap();
+    while g.patients[0].status=="examining" {
+        g.apply(&json!({"kind":"standby_until_event"})).unwrap();
+    }
+    let base=g.clone();
+    for optional in ["cyproheptadine","dexmedetomidine"] {
+        let mut x=base.clone();
+        x.apply(&act("ward_plan",json!(["diazepam_iv","nicardipine_iv","supportive_care","icu","renal_support",optional]))).unwrap();
+        while x.patients[0].ward_plan_due_at>0 {x.apply(&json!({"kind":"standby_until_event"})).unwrap();}
+        assert_eq!(x.patients[0].settled_score,45);
+        assert_eq!(x.patients[0].ward_order_penalty,0);
+        assert_eq!(x.stats.correct_treatments,1);
+    }
+    // Sequential unsafe attempts remain blocked after a save, and an invalid
+    // earlier order cannot be concealed by submitting an intermediate plan.
+    let mut x=base;
+    x.apply(&act("ward_plan",json!(["propranolol"]))).unwrap();
+    while x.patients[0].ward_plan_due_at>0 {x.apply(&json!({"kind":"standby_until_event"})).unwrap();}
+    x.apply(&act("ward_plan",json!(["supportive_care"]))).unwrap();
+    while x.patients[0].ward_plan_due_at>0 {x.apply(&json!({"kind":"standby_until_event"})).unwrap();}
+    x=Game::load(&serde_json::to_string(&x).unwrap()).unwrap();
+    let before=serde_json::to_value(&x).unwrap();
+    assert!(x.apply(&act("ward_plan",json!(["dexmedetomidine","icu"]))).unwrap_err().contains("互斥"));
+    assert_eq!(serde_json::to_value(&x).unwrap(),before);
 }

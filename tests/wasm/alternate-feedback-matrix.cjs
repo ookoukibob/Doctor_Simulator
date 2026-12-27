@@ -143,6 +143,27 @@ for(c of target){
   test('ward_before_dx',()=>{load({dx:'none'});denied('ward_plan',[best.id],/先开具诊断/)});
   test('ward_before_requirements',()=>{load();const s=ok('ward_plan',[best.id]);assert.match(msg(s),/条件未齐/);assert.equal(s.patients[0].ward_plan_due_at,0);assert(s.patients[0].ward_plan_result==null);assert(s.patients[0].clinical_feedback?.text,'ward requirement feedback absent')});
   const ready=()=>{load();full(req);setReady({slot:'wd-01',admitted:true,exams:c.wardPlan.requiredExamIds.map(id=>c.exams.find(x=>x.id===id))})};
+  if(c.wardPlan.combination) {
+   const bp=opts.find(o=>o.role==='bp_control'),care=goodCare.map(o=>o.id);
+   for(const x of opts.filter(o=>o.group==='drug'))test('ward_combination_role',()=>{
+    ready();
+    if(x.role==='adjunct'){
+     denied('ward_plan',[x.id,...care],/临床复评/);return;
+    }
+    const chosen=x.role==='sedation'?[x.id,bp.id,...care]:[x.id,...care];
+    const s=wait(ok('ward_plan',chosen),'ward_plan_due_at'),p=s.patients[0],m=msg(s);
+    const expected=x.role==='sedation'?x.points:x.role==='bp_control'?4:0;
+    const completed=x.role==='sedation';
+    assert.equal(p.ward_plan_result.medication,expected);assert.equal(p.ward_plan_result.care,10);
+    assert.equal(p.outcome,completed?'improved':'partial');assert.equal(s.options[0].wardPlan.complete,completed);
+    assert.match(m,completed?/留观治疗完成/:/留观方案未完成/);
+    if(completed)denied('ward_plan',[x.id],/已完成/);
+   },{choice:x.id,points:x.points});
+   test('ward_med_only',()=>{ready();const s=wait(ok('ward_plan',[best.id,bp.id]),'ward_plan_due_at');assert.match(msg(s),/留观方案未完成.*用药 10\/10 · 处置 0\/10/)});
+   test('ward_care_only',()=>{ready();const s=wait(ok('ward_plan',care),'ward_plan_due_at');assert.match(msg(s),/留观方案未完成.*用药 0\/10 · 处置 10\/10/)});
+   test('ward_duplicate_sedatives',()=>{ready();const second=opts.find(o=>o.role==='sedation'&&o.id!==best.id);const s=wait(ok('ward_plan',[best.id,second.id,bp.id,...care]),'ward_plan_due_at');assert.match(msg(s),/留观方案未完成.*用药 0\/10 · 处置 10\/10/)});
+   test('ward_incompatible_pair',()=>{ready();denied('ward_plan',['propranolol','dexmedetomidine',...care],/互斥医嘱/)});
+  }else{
   for(const x of opts.filter(o=>o.group==='drug'))test(x.points>0?'ward_valid_medication':'ward_wrong_medication',()=>{
    ready();const s=wait(ok('ward_plan',[x.id,...goodCare.map(y=>y.id)]),'ward_plan_due_at'),p=s.patients[0],m=msg(s);
    assert.equal(p.ward_plan_result.medication,x.points);assert.equal(p.ward_plan_result.care,10);assert.equal(p.outcome,x.points>0?'improved':'partial');assert.equal(s.options[0].wardPlan.complete,x.points>0);assert.match(m,x.points>0?/留观治疗完成/:/留观方案未完成/);if(x.points===0)assert.equal(p.clinical_feedback?.kind,'ward');if(x.points>0)denied('ward_plan',[x.id],/已完成/)
@@ -150,6 +171,7 @@ for(c of target){
   test('ward_med_only',()=>{ready();const s=wait(ok('ward_plan',[best.id]),'ward_plan_due_at');assert.match(msg(s),/留观方案未完成.*用药 10\/10 · 处置 0\/10/);assert.equal(s.patients[0].clinical_feedback?.kind,'ward')});
   test('ward_care_only',()=>{ready();const s=wait(ok('ward_plan',goodCare.map(x=>x.id)),'ward_plan_due_at');assert.match(msg(s),/留观方案未完成.*用药 0\/10 · 处置 10\/10/)});
   test('ward_multiple_medications',()=>{ready();const second=opts.find(o=>o.group==='drug'&&o.points>0&&o.id!==best.id);const s=wait(ok('ward_plan',[best.id,second.id,...goodCare.map(x=>x.id)]),'ward_plan_due_at');assert.match(msg(s),/留观方案未完成.*用药 0\/10 · 处置 10\/10/)});
+  }
  }
  if(report.caseCount%100===0)console.log('cases',report.caseCount,'tests',tests,'failures',report.failures.length);
 }

@@ -2267,6 +2267,88 @@
         "精麻"
       ],
       "harmful": false
+    },
+    {
+      "id": "nicardipine_iv",
+      "displayName": "盐酸尼卡地平注射液",
+      "indication": "特定高血压急症的监护下静脉降压【审】",
+      "category": "心血管",
+      "pinyin": "nikadiping",
+      "pinyinInitials": "nkdp",
+      "tags": [
+        "心血管",
+        "降压"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "dexmedetomidine",
+      "displayName": "盐酸右美托咪定",
+      "indication": "特定重症监护下专科镇静辅助；警惕低血压和心动过缓【审】",
+      "category": "麻醉镇静",
+      "pinyin": "youmeituomiding",
+      "pinyinInitials": "ymtmd",
+      "tags": [
+        "急诊",
+        "麻醉"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "amlodipine",
+      "displayName": "苯磺酸氨氯地平片（络活喜）",
+      "indication": "高血压及部分心绞痛；不作为急症静脉降压药【审】",
+      "category": "降压",
+      "pinyin": "anlvdiping",
+      "pinyinInitials": "aldp",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "valsartan",
+      "displayName": "缬沙坦胶囊（代文）",
+      "indication": "高血压及部分稳定期心衰；需评估肾功能和血钾【审】",
+      "category": "降压",
+      "pinyin": "xieshatan",
+      "pinyinInitials": "xst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "losartan",
+      "displayName": "氯沙坦钾片（科素亚）",
+      "indication": "高血压及部分伴蛋白尿情况；需评估肾功能和血钾【审】",
+      "category": "降压",
+      "pinyin": "lvshatan",
+      "pinyinInitials": "lst",
+      "tags": [
+        "降压",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
+    },
+    {
+      "id": "furosemide_iv",
+      "displayName": "呋塞米注射液（速尿）",
+      "indication": "静脉袢利尿剂；有充血的急性心衰等需静脉利尿场景【审】",
+      "category": "利尿",
+      "pinyin": "fusaimi",
+      "pinyinInitials": "fsm",
+      "tags": [
+        "利尿",
+        "心内",
+        "肾内"
+      ],
+      "harmful": false
     }
   ],
   "rules": [

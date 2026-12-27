@@ -192,6 +192,19 @@ def validate_route(c, known, by_exam, by_drug, surgeries):
                 # Ward-stage choices live in their own authored option
                 # namespace: e.g. lorazepam_iv has no ordinary prescription
                 # catalog entry. The engine resolves these IDs in this plan.
+        if name == "wardPlan" and plan.get("combination") is True:
+            pairs = plan.get("incompatiblePairs")
+            check(isinstance(pairs, list) and all(isinstance(pair,list) and len(pair)==2 and pair[0]!=pair[1] and all(item in rows for item in pair) for pair in pairs),
+                  f"{cid}: invalid incompatiblePairs")
+            for option in rows.values():
+                if option["group"] == "drug":
+                    check(option.get("role") in ("sedation","bp_control","adjunct","avoid"), f"{cid}: invalid ward drug role")
+                    if option["role"] == "adjunct":
+                        refs(option.get("requiresExamIds"), by_exam, f"{cid}: adjunct review exams")
+            check(any(o.get("role")=="sedation" and o["points"]==10 for o in rows.values())
+                  and any(o.get("role")=="bp_control" for o in rows.values())
+                  and sum(o["points"] for o in rows.values() if o["group"]=="care")==10,
+                  f"{cid}: incomplete or over-scored combination rubric")
         if name == "reassessment":
             check(text(plan.get("examPrompt")), f"{cid}: reassessment requires examPrompt")
     if "surgeryPlan" in c:

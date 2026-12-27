@@ -766,6 +766,12 @@ function openWardPlanModal(patient) {
     const ready = access.canSubmitWard;
     const selected = new Set(plan.choices?.filter(choice => (patient.ward_plan_result?.choices || []).includes(choice.id)
         || (patient.ward_plan_result?.labels || []).includes(choice.label)).map(choice => choice.id));
+    const violatesWardSafety = () => {
+        const prior = new Set(plan.priorDrugs || []);
+        if ((plan.incompatiblePairs || []).some(pair => pair.some(id => selected.has(id)) && pair.every(id => selected.has(id) || prior.has(id)))) return '互斥医嘱：普萘洛尔与右美托咪定不可同轮或接续叠加，请调整。';
+        if ((plan.choices || []).some(choice => selected.has(choice.id) && (choice.requiresReview || (choice.needsIcu && !selected.has('icu'))))) return '辅助医嘱需先完成临床复评并选择 ICU 专科监护。';
+        return '';
+    };
     const group = (key, title, hint) => {
         const choices = plan.choices.filter(choice => choice.group === key);
         return `<section class="drug-group ward-plan-group" aria-labelledby="wardGroup-${key}">
@@ -773,8 +779,8 @@ function openWardPlanModal(patient) {
             <p class="drug-muted">${hint}</p>
             <div class="drug-grid">
                 ${choices.map(choice => `<button type="button" class="short-list-option treatment-choice-card${choice.hint && isTutorialTempHintActive('ward_plan') ? ' hint-highlight' : ''}${selected.has(choice.id) ? ' selected' : ''}"
-                    data-ward-choice="${escapeHtml(choice.id)}" role="checkbox" aria-checked="${selected.has(choice.id)}">
-                    ${renderSelectionCheckMarkup()}<span class="choice-label-text">${escapeHtml(stripCaseNotes(choice.label))}</span><small class="ward-choice-time">${choice.durationMin} 分钟</small>
+                    data-ward-choice="${escapeHtml(choice.id)}" role="checkbox" aria-checked="${selected.has(choice.id)}" ${choice.requiresReview && !selected.has(choice.id) ? 'disabled' : ''}>
+                    ${renderSelectionCheckMarkup()}<span class="choice-label-text">${escapeHtml(stripCaseNotes(choice.label))}</span><small class="ward-choice-time">${choice.requiresReview ? '待临床复评 · ' : ''}${choice.durationMin} 分钟</small>
                 </button>`).join('')}
             </div>
         </section>`;
@@ -789,7 +795,7 @@ function openWardPlanModal(patient) {
                     ${plan.situation ? `<p>${escapeHtml(plan.situation)}</p>` : observationPendingText(plan, ready)}
                 </div>
                 ${patient.ward_plan_result ? '<p class="drug-muted">上一轮处置未完成。可修改已选项后重新提交，分数以最后一次为准。</p>' : ''}
-                ${ready ? group('drug', '用药', '仅选一种。多选用药得 0 分，并计入额外医嘱处罚。') + group('care', '处置与去向', '可多选，按病情选择需要的处置。') : ''}
+                ${ready ? group('drug', '用药', plan.combination ? '可组合不同治疗目标的医嘱；同类重复与不适用医嘱仍扣分，互斥组合不可提交。辅助医嘱须临床复评，不额外加分。' : '仅选一种。多选用药得 0 分，并计入额外医嘱处罚。') + group('care', '处置与去向', '可多选，按病情选择需要的处置。') + '<p id="wardSafetyMessage" role="status" aria-live="polite" class="drug-muted"></p>' : ''}
                 ${ready && !access.wardRequirements.pending ? '<p class="doctor-note">医嘱并行执行，以最长耗时为准。提交后患者保留原床位；可接诊其他患者，或点击「等待下一事件」推进游戏时间。</p>' : ''}
             `}
         </div>
@@ -799,6 +805,14 @@ function openWardPlanModal(patient) {
     document.querySelector('.ward-plan-panel').setAttribute('aria-labelledby', 'wardPlanTitle');
     document.getElementById('modalClose').addEventListener('click', closeModal);
     document.getElementById('wardPlanCancel').addEventListener('click', closeModal);
+    const updateWardConfirm = () => {
+        const confirm = document.getElementById('wardPlanConfirm');
+        const reason = violatesWardSafety();
+        if (confirm) confirm.disabled = selected.size === 0 || Boolean(reason);
+        const message = document.getElementById('wardSafetyMessage');
+        if (message) message.textContent = reason;
+        updateConfirmCountButton('wardPlanConfirm', '提交留观处置', selected.size);
+    };
     for (const button of document.querySelectorAll('#wardPlanForm [data-ward-choice]')) {
         const id = button.dataset.wardChoice;
         button.addEventListener('click', () => {
@@ -808,14 +822,12 @@ function openWardPlanModal(patient) {
             button.classList.toggle('selected', checked);
             button.setAttribute('aria-checked', String(checked));
             triggerOptionSelectMotion(button, checked);
-            document.getElementById('wardPlanConfirm').disabled = selected.size === 0;
-            updateConfirmCountButton('wardPlanConfirm', '提交留观处置', selected.size, true);
+            updateWardConfirm();
         });
     }
-    const confirm = document.getElementById('wardPlanConfirm');
-    if (confirm) confirm.disabled = selected.size === 0;
-    updateConfirmCountButton('wardPlanConfirm', '提交留观处置', selected.size);
+    updateWardConfirm();
     document.getElementById('wardPlanConfirm')?.addEventListener('click', () => {
+        if (!selected.size || violatesWardSafety()) return;
         closeModal();
         clinical(patient, 'ward_plan', [...selected]);
     });
