@@ -1,0 +1,71 @@
+{
+  "data": [
+    ["data/project-layout.py"],
+    ["data/specialties-manifest.py"],
+    ["data/published-assets.py"],
+    ["data/referral-distractors.py"]
+  ],
+  "wasm": [
+    ["wasm/harness-isolation.cjs"],
+    ["wasm/wasm-compat.py"],
+    ["wasm/bundle-provenance.py"],
+    ["wasm/cardiology-smoke.cjs"],
+    ["wasm/medication-wasm.cjs"],
+    ["wasm/rescue-extension-wasm.cjs"],
+    ["wasm/timing-wasm.cjs"],
+    ["wasm/playtest-wasm.cjs"],
+    ["wasm/feedback-coverage-wasm.cjs"],
+    ["wasm/ordinary-feedback-matrix.cjs"],
+    ["wasm/alternate-feedback-matrix.cjs"],
+    ["wasm/treatment-routes.cjs", "--expect-fixed"],
+    ["wasm/engine-contracts-wasm.cjs"],
+    ["wasm/treatment-ledger.cjs"],
+    ["wasm/engine-critical-transitions.cjs"],
+    ["wasm/engine-action-eligibility.cjs", "--exact"],
+    ["wasm/engine-treatment-characterization.cjs"],
+    ["wasm/playtest-ui-contracts.cjs"],
+    ["wasm/playtest-case-report-data.cjs"],
+    ["wasm/followup-history-wasm.cjs"],
+    ["wasm/device-equivalence.cjs"],
+    ["wasm/playtest-surgery-plans.cjs"]
+  ],
+  "auxiliary": [
+    ["auxiliary/local-runner.test.py"],
+    ["auxiliary/lab-guide.cjs"],
+    ["auxiliary/browser-save-conflict.cjs"],
+    ["auxiliary/catalog-treatment-feedback.cjs"],
+    ["auxiliary/patient-status.cjs"],
+    ["auxiliary/shift-review-return.cjs"],
+    ["auxiliary/ordinary-consult.cjs"],
+    ["auxiliary/hud-queue-model.cjs"],
+    ["auxiliary/clinical-workflow-ui.cjs"],
+    ["auxiliary/playtest-ui-contracts.cjs"],
+    ["auxiliary/notification-priority.cjs"]
+  ],
+  "browser": [
+    ["browser/root-layout-browser.cjs"],
+    ["browser/browser-harness-isolation.cjs"],
+    ["browser/web.cjs"],
+    ["browser/repair-browser.cjs"],
+    ["browser/medication.cjs"],
+    ["browser/clinical-feedback.cjs"],
+    ["browser/rescue-extension-browser.cjs"],
+    ["browser/patient-status-browser.cjs"],
+    ["browser/shift-review-return-browser.cjs"],
+    ["browser/tutorial.cjs"],
+    ["browser/overtime-standby-browser.cjs"],
+    ["browser/engine-contracts-browser.cjs"],
+    ["browser/web-preference-contracts.cjs"],
+    ["browser/browser-notification-selectability.cjs"],
+    ["browser/encyclopedia-index.cjs"],
+    ["browser/runtime-state-trace.cjs"],
+    ["browser/local-medication-names-browser.cjs"],
+    ["browser/ui-screen-characterization.cjs"],
+    ["browser/playtest-ui-contracts.cjs"],
+    ["browser/history-notification-browser.cjs"]
+  ],
+  "observations": [
+    ["observations/characterization-baseline.cjs"],
+    ["observations/encyclopedia-perf.cjs"]
+  ]
+}

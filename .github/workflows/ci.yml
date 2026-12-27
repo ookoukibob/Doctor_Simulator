@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Unit tests, browser E2E, and syntax checks
+  source:
+    name: Source data, native Rust, and debug WebAssembly
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,85 +29,173 @@ jobs:
         with:
           toolchain: 1.100.1
           targets: wasm32-unknown-unknown
-      - name: Validate all active specialty data
-        run: python3 tools/validate_specialties.py
-      - name: Verify simulated lab data is reproducible
+      - name: Fetch locked Rust dependencies
+        run: cargo fetch --locked --manifest-path engine/Cargo.toml
+      - name: Validate source and native tests and build debug Wasm
+        shell: bash
         run: |
-          python3 tools/build_simulated_labs.py
-          git diff --exit-code -- database/simulated-labs.json
-      - name: Run active Rust engine regressions
-        run: cargo test --locked --manifest-path engine/Cargo.toml --lib
-      - name: Verify debug WebAssembly build remains supported
-        run: cargo build --lib --locked --target wasm32-unknown-unknown --manifest-path engine/Cargo.toml
-      - name: Rebuild shipped WebAssembly bundle
-        id: build_wasm
-        run: python3 engine/build.py
-      - name: Validate rebuilt WebAssembly without reference-types
-        run: npm exec --yes --package=wabt@1.0.39 -- python3 tests/wasm-compat.py
-      - name: Verify committed WebAssembly bundle is up to date
-        run: git diff --exit-code -- engine.js
-      - name: Check active JavaScript syntax
-        run: |
-          find . -maxdepth 1 -type f -name '*.js' -print0 | xargs -0 -n 1 node --check
-          find tests -maxdepth 1 -type f -name '*.cjs' -print0 | xargs -0 -n 1 node --check
-      - name: Check active lab guide regressions
-        run: node tests/lab-guide.cjs
-      - name: Check browser save conflict regression
-        run: node tests/browser-save-conflict.cjs
-      - name: Check shipped WebAssembly bridge
-        run: |
-          node tests/cardiology-smoke.cjs
-          node tests/medication-wasm.cjs
-          node tests/rescue-extension-wasm.cjs
-          node tests/timing-wasm.cjs
-          node tests/playtest-wasm.cjs
-          node tests/catalog-treatment-feedback.cjs
-          node tests/patient-status.cjs
-          node tests/shift-review-return.cjs
-          node tests/ordinary-consult.cjs
-          node tests/feedback-coverage-wasm.cjs
-          node tests/ordinary-feedback-matrix.cjs
-          node tests/alternate-feedback-matrix.cjs
-          node tests/treatment-routes.cjs --expect-fixed
-      - name: Install test dependencies
-        working-directory: legacy
-        run: npm install --no-package-lock --no-audit --no-fund
-      - name: Install Chromium
-        working-directory: legacy
-        run: npx playwright install --with-deps chromium
-      - name: Run legacy regression tests
-        working-directory: legacy
-        run: npm test
-      - name: Check legacy JavaScript syntax
-        working-directory: legacy
-        run: npm run check
-      - name: Run active browser end-to-end tests
-        run: |
-          NODE_PATH="$PWD/legacy/node_modules" node tests/web.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/repair-browser.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/medication.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/clinical-feedback.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/rescue-extension-browser.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/patient-status-browser.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/shift-review-return-browser.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/tutorial.cjs
-          NODE_PATH="$PWD/legacy/node_modules" node tests/overtime-standby-browser.cjs
-      - name: Run legacy browser end-to-end tests
-        working-directory: legacy
-        run: npm run test:e2e
-      - name: Upload Playwright diagnostics
-        if: failure()
+          mkdir -p "$RUNNER_TEMP/clinic-ci/source"
+          result=0
+          python3 tools/validate-local.py data --keep-going --log-dir "$RUNNER_TEMP/clinic-ci/source/data" || result=1
+          python3 tools/validate-local.py rust --keep-going --log-dir "$RUNNER_TEMP/clinic-ci/source/rust" || result=1
+          cargo build --offline --lib --locked --target wasm32-unknown-unknown --manifest-path engine/Cargo.toml 2>&1 | tee "$RUNNER_TEMP/clinic-ci/source/debug.log" || result=1
+          exit "$result"
+      - name: Upload source diagnostics
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-diagnostics
-          path: legacy/test-results/
+          name: source-diagnostics
+          path: ${{ runner.temp }}/clinic-ci/source/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Upload rebuilt WebAssembly bundle
+
+  active-committed:
+    name: Published (committed) WebAssembly and active application tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Verify the actual committed bundle before any application tests
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/clinic-ci/committed"
+          python3 tools/verify-engine-bundle.py --bundle web/generated/engine.js 2>&1 | tee "$RUNNER_TEMP/clinic-ci/committed/provenance.log"
+          npm exec --yes --package=wabt@1.0.39 -- python3 tests/wasm/wasm-compat.py --bundle web/generated/engine.js 2>&1 | tee "$RUNNER_TEMP/clinic-ci/committed/wasm-compat.log"
+      - name: Install locked active test dependencies
+        working-directory: tests
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for the active package
+        working-directory: tests
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run all active package tests against the untouched committed bundle
+        run: npm exec --yes --package=wabt@1.0.39 -- python3 tools/validate-local.py package --keep-going --log-dir "$RUNNER_TEMP/clinic-ci/committed/suites"
+      - name: Upload committed bundle diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: committed-bundle-diagnostics
+          path: ${{ runner.temp }}/clinic-ci/committed/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  active-rebuilt:
+    name: Rebuilt candidate WebAssembly and active application tests
+    needs: active-committed
+    # A broken/stale checked-in bundle remains a failed job, but a fresh
+    # candidate is still useful for diagnosis. Nothing here publishes it.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out a separate repository workspace
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Set up Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-unknown-unknown
+      - name: Fetch locked Rust dependencies
+        run: cargo fetch --locked --manifest-path engine/Cargo.toml
+      - name: Rebuild WebAssembly into the candidate-only scratch directory
+        id: build_wasm
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/clinic-ci/rebuilt"
+          CARGO_TARGET_DIR="$RUNNER_TEMP/clinic-ci/target" python3 engine/build.py --output "$RUNNER_TEMP/clinic-ci/rebuilt/engine.js" 2>&1 | tee "$RUNNER_TEMP/clinic-ci/rebuilt/build.log"
+          cp "$RUNNER_TEMP/clinic-ci/target/wasm32-unknown-unknown/release/clinic_web.wasm" "$RUNNER_TEMP/clinic-ci/rebuilt/engine.wasm"
+      - name: Verify candidate provenance, raw Wasm, ABI, and reference-types-off
+        id: verify_rebuilt
+        shell: bash
+        run: |
+          python3 tools/verify-engine-bundle.py --bundle "$RUNNER_TEMP/clinic-ci/rebuilt/engine.js" --raw-wasm "$RUNNER_TEMP/clinic-ci/rebuilt/engine.wasm" 2>&1 | tee "$RUNNER_TEMP/clinic-ci/rebuilt/provenance.log"
+          npm exec --yes --package=wabt@1.0.39 -- python3 tests/wasm/wasm-compat.py --bundle "$RUNNER_TEMP/clinic-ci/rebuilt/engine.js" 2>&1 | tee "$RUNNER_TEMP/clinic-ci/rebuilt/wasm-compat.log"
+          # Only this isolated checkout uses the candidate for actual app tests.
+          cp "$RUNNER_TEMP/clinic-ci/rebuilt/engine.js" web/generated/engine.js
+      - name: Install locked active test dependencies
+        working-directory: tests
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for the active package
+        working-directory: tests
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run all active package tests against the rebuilt bundle
+        id: bundle_regressions
+        run: npm exec --yes --package=wabt@1.0.39 -- python3 tools/validate-local.py package --keep-going --log-dir "$RUNNER_TEMP/clinic-ci/rebuilt-suites"
+      - name: Record actual candidate validation outcomes
+        if: ${{ !cancelled() && steps.build_wasm.outcome == 'success' }}
+        env:
+          BUILD_OUTCOME: ${{ steps.build_wasm.outcome }}
+          VERIFY_OUTCOME: ${{ steps.verify_rebuilt.outcome || 'skipped' }}
+          REGRESSIONS_OUTCOME: ${{ steps.bundle_regressions.outcome || 'skipped' }}
+        run: |
+          python3 tools/write-ci-bundle-status.py \
+            --output "$RUNNER_TEMP/clinic-ci/rebuilt/status.json" \
+            --git-sha "$GITHUB_SHA" \
+            --build-outcome "$BUILD_OUTCOME" \
+            --verify-outcome "$VERIFY_OUTCOME" \
+            --regressions-outcome "$REGRESSIONS_OUTCOME"
+      - name: Upload rebuilt WebAssembly candidate (not a release)
         if: ${{ !cancelled() && steps.build_wasm.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: generated-engine-bundle
-          path: engine.js
+          path: ${{ runner.temp }}/clinic-ci/rebuilt/
           if-no-files-found: error
           retention-days: 1
+      - name: Upload rebuilt candidate diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: rebuilt-bundle-diagnostics
+          path: |
+            ${{ runner.temp }}/clinic-ci/rebuilt/*.log
+            ${{ runner.temp }}/clinic-ci/rebuilt-suites/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  legacy:
+    name: Isolated legacy application tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install locked legacy test dependencies
+        working-directory: tests/legacy
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for legacy tests
+        working-directory: tests/legacy
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run independent legacy regressions
+        run: python3 tools/validate-local.py legacy --keep-going --log-dir "$RUNNER_TEMP/clinic-ci/legacy"
+      - name: Upload legacy diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: legacy-playwright-diagnostics
+          path: |
+            ${{ runner.temp }}/clinic-ci/legacy/
+            tests/legacy/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

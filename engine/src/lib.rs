@@ -5,6 +5,7 @@ mod tests;
 use rand::{seq::SliceRandom, Rng};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as V};
+mod action;
 mod clinical;
 mod doctor;
 mod options;
@@ -483,8 +484,13 @@ impl Game {
         // Reserve legitimate carryovers before considering ordinary charts, regardless
         // of save ordering. A closed gate still admits zero new crises.
         let mut fresh = g.critical_capacity().unwrap_or(usize::MAX).saturating_sub(inherited);
+        let live_shift = g.phase == "game";
         for patient in &mut g.patients {
-            if patient.status == "examining" && patient.pending_exams.is_empty() {
+            // Only a live chart can resume a stranded service. Early handoff
+            // cancels the pending orders but keeps the patient's historical
+            // examination status; reading that settled snapshot must not mark
+            // the cancelled examination as completed or queue a new return.
+            if live_shift && patient.status == "examining" && patient.pending_exams.is_empty() {
                 patient.status = "waiting".into();
                 patient.slot.clear();
                 patient.exam_returning = true;
@@ -529,200 +535,5 @@ impl Game {
         self.used_hints = self.settings["hintsEnabled"] == true;
         self.tutorial = false;
         self.start_shift();
-    }
-    pub fn apply(&mut self, a: &V) -> Result<(), String> {
-        let kind = a["kind"].as_str().ok_or("缺少操作")?;
-        self.last_feedback_events.clear();
-        match kind {
-            "view" => {}
-            "reset" => *self = Self::default(),
-            "settings" => {
-                let input = a["settings"].as_object().ok_or("设置格式错误")?;
-                for (k, v) in input {
-                    let existing = &self.settings[k];
-                    let allowed_string = matches!(
-                        (k.as_str(), v.as_str()),
-                        ("windowMode", Some("windowed" | "fullscreen" | "borderless"))
-                            | (
-                                "resolution",
-                                Some(
-                                    "1024x640"
-                                        | "1280x720"
-                                        | "1280x850"
-                                        | "1440x900"
-                                        | "1600x900"
-                                        | "1920x1080",
-                                ),
-                            )
-                            | ("plainLabGuide", Some("auto" | "on" | "off"))
-                            | ("language", Some("zh-CN" | "en"))
-                    );
-                    if existing.is_boolean() && v.is_boolean()
-                        || existing.is_number() && v.as_u64().is_some_and(|n| n <= 200)
-                        || allowed_string
-                    {
-                        self.settings[k] = v.clone();
-                    }
-                }
-                if self.phase == "game" && self.settings["hintsEnabled"] == true {
-                    self.used_hints = true;
-                    self.refresh_score();
-                }
-            }
-            "tutorial" => {
-                self.tutorial = a["enabled"] == true;
-                self.settings["tutorialPromptSeen"] = true.into();
-            }
-            "start" => {
-                let mode = a["mode"].as_str().unwrap_or_default();
-                let department = a["department"].as_str().unwrap_or_default();
-                let level = a["level"].as_i64().unwrap_or(1);
-                let valid_level = match mode {
-                    "campaign" => (1..=self.unlocked as i64).contains(&level),
-                    "endless" => level >= 1 && level <= i32::MAX as i64,
-                    _ => false,
-                };
-                if !valid_level
-                    || !playable(department)
-                    || !matches!(
-                        a["difficulty"].as_str(),
-                        Some("easy" | "normal" | "hard" | "hell")
-                    )
-                {
-                    return Err("请选择有效的科室、难度、模式和班次".into());
-                }
-                self.department = department.into();
-                self.mode = mode.into();
-                self.difficulty = a["difficulty"].as_str().unwrap().into();
-                self.level = level as i32;
-                self.begin()
-            }
-            "next"
-                if self.phase == "handoff"
-                    && !self.early
-                    && (self.mode == "endless" || self.level < self.unlocked) =>
-            {
-                let mut same_department = true;
-                if self.mode == "endless" {
-                    if let Some(dept) = a["department"].as_str() {
-                        if !playable(dept) {
-                            return Err("请选择有效的科室".into());
-                        }
-                        same_department = dept == self.department;
-                        self.department = dept.into();
-                    }
-                }
-                self.level += 1;
-                self.used_hints = self.settings["hintsEnabled"] == true;
-                self.tutorial = false;
-                if same_department { self.continue_shift() } else { self.start_shift() }
-            }
-            "retry" if matches!(self.phase.as_str(), "handoff" | "fail") => self.begin(),
-            _ if self.phase != "game" => return Err("请先开始值班".into()),
-            "upgrade" => self.upgrade(a["skill"].as_str().ok_or("请选择技能")?)?,
-            "finish" => {
-                if self.patients.iter().any(|p| p.pending_referral.is_some() || p.referral_returning) {
-                    return Err("还有转介患者尚未返回床位，不能离岗".into());
-                }
-                if self.patients.iter().any(|p| p.ward_plan_due_at > 0) {
-                    return Err("还有留观处置正在执行，完成后才能离岗".into());
-                }
-                self.finish(true);
-            }
-            "standby_until_event" => self.standby_until_event()?,
-            "standby" => {
-                match a["minutes"].as_i64() {
-                    Some(n @ (15 | 30 | 60)) => self.advance(n as i32, true),
-                    _ => return Err("无效的待命时长".into()),
-                }
-            }
-            _ => {
-                if self.expire_current_critical_deadlines() {
-                    if self.phase == "game" {
-                        self.assign_waiting();
-                        if self.now >= self.end {
-                            self.register_exam_followthrough();
-                            self.finish_empty_overtime();
-                        }
-                    }
-                    return Ok(());
-                }
-                let i = a["i"].as_u64().ok_or("请选择患者")? as usize;
-                let p = self.patients.get(i).ok_or("患者不存在")?;
-                if p.status == "referring" {
-                    return Err("患者正在转介，回来后才能继续接诊".into());
-                }
-                if p.status == "examining" {
-                    return Err("患者正在检查，回来后才能继续接诊".into());
-                }
-                if p.status != "active" || p.surgery_until > 0 {
-                    return Err("患者不在床位或正在手术".into());
-                }
-                if p.ward_plan_due_at > 0 {
-                    return Err("留观处置正在执行，床位保留；完成后可继续接诊".into());
-                }
-                if self.exam_overtime && self.now >= self.end.saturating_add(60)
-                    && !p.exam_followthrough && !(kind == "discharge" && self.unblocks_followthrough(i)) {
-                    return Err("抢救加班已结束，仅可处理续诊患者".into());
-                }
-                if kind == "insight" {
-                    return self.use_insight(i);
-                }
-                let off_bed_order = kind == "exam" || kind == "care"
-                    && p.data()["carePlan"].as_array().is_some_and(|rows| !rows.is_empty());
-                if off_bed_order && self.exam_overtime && !p.exam_followthrough {
-                    return Err("延时接诊期间仅处理续诊患者的新增检查或转介".into());
-                }
-                let mut choices = ids(a, "choices");
-                if kind == "drug" {
-                    // Resolve exact legacy aliases before checking offered options
-                    // and duplicate IDs, so both aliases cannot be ordered.
-                    for id in &mut choices {
-                        if canonical_drug_id(id) != id.as_str() {
-                            *id = canonical_drug_id(id).to_owned();
-                        }
-                    }
-                }
-                if matches!(kind, "diagnosis" | "drug" | "device" | "exam" | "surgery") {
-                    let opts = self.options(p);
-                    if kind == "drug" {
-                        if let Some(reason) = opts["treatment"]["drugBlockReason"].as_str() {
-                            let message = match reason {
-                                "ward_plan" => clinical::WARD_DRUG_REDIRECT.into(),
-                                "no_route" => "本病例没有普通用药治疗路线".into(),
-                                "completed" => "患者已完成有效治疗".into(),
-                                "prerequisites" => format!(
-                                    "用药前请完成：{}",
-                                    p.medication_missing().join("、")
-                                ),
-                                _ => "当前没有可开立的普通用药".into(),
-                            };
-                            return Err(message);
-                        }
-                    }
-                    let available = opts[kind].as_array().ok_or("该操作不可用")?;
-                    for (n, id) in choices.iter().enumerate() {
-                        if choices[..n].contains(id) || !available.iter().any(|v| v["id"] == *id) {
-                            return Err("选项重复或不可用".into());
-                        }
-                    }
-                }
-                // 诊断可能推进到交班，先保留本次接诊的身份。
-                let identity = (p.case, p.variant);
-                self.clinical(i, kind, choices)?;
-                if kind == "diagnosis" {
-                    let (case, variant) = identity;
-                    let mut id = all_cases()[case]["id"].as_str().unwrap().to_owned();
-                    if variant > 0 {
-                        id.push_str(&format!("__v{variant}"));
-                    }
-                    let seen = self.variants.entry(case).or_default();
-                    if !seen.contains(&id) {
-                        seen.push(id);
-                    }
-                }
-            }
-        }
-        Ok(())
     }
 }

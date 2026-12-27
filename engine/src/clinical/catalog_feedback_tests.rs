@@ -146,3 +146,43 @@ fn catalog_feedback_all_six_device_only_cases_report_device_completion() {
     assert_eq!(count, 6);
     assert!(mismatches.is_empty(), "{mismatches:#?}");
 }
+
+#[test]
+fn no_drug_disposition_ledger_describes_the_credited_route_not_the_risky_extra() {
+    let case = all_cases().iter().position(|c| c["id"] == "onc_rectal_01").unwrap();
+    let c = &all_cases()[case];
+    for (choices, points, coins, correct, harmful, expected_reasons) in [
+        (json!(["no_drug"]), 45, 29, 1, 0, vec![("治疗好转 · 70 分", 20), ("有效处置", 9)]),
+        (json!(["loperamide"]), 0, 0, 0, 0, vec![]),
+        (json!(["no_drug","loperamide"]), 35, 26, 1, 1,
+            vec![("治疗好转 · 60 分", 20), ("有效处置", 9), ("多余治疗 × 1", -3)]),
+    ] {
+        let mut g = Game {
+            phase: "game".into(),
+            now: 480,
+            end: 1020,
+            next_arrival: 1000,
+            department: "oncology".into(),
+            difficulty: "normal".into(),
+            ..Game::default()
+        };
+        g.spawn(case);
+        g.apply(&json!({"kind":"diagnosis","i":0,"choices":[c["correctDiagnosisId"]]})).unwrap();
+        let before = g.coins;
+        let before_ledger = serde_json::to_value(&g.doctor).unwrap()["entries"].as_array().unwrap().len();
+        let notice = order(&mut g, "drug", choices.clone());
+        assert_eq!(g.patients[0].settled_score, points, "{choices}");
+        assert_eq!(g.coins - before, coins, "{choices}");
+        assert_eq!(g.stats.correct_treatments, correct, "{choices}");
+        assert_eq!(g.patients[0].harmful, harmful, "{choices}");
+        if correct > 0 {
+            assert!(notice.contains("暂不开药方案已选"), "{notice}");
+            assert_eq!(notice.contains("处方包含不适用或存在风险"), harmful > 0, "{notice}");
+        }
+        let ledger = serde_json::to_value(&g.doctor).unwrap();
+        let entries: Vec<_> = ledger["entries"].as_array().unwrap()[before_ledger..].iter()
+            .map(|e| (e["reason"].as_str().unwrap(), e["delta"].as_i64().unwrap() as i32))
+            .collect();
+        assert_eq!(entries, expected_reasons, "{choices}");
+    }
+}

@@ -1,4 +1,4 @@
-# engine.js embeds the game engine and case data. Only publish runtime assets.
+# web/generated/engine.js embeds the game engine and case data. Only publish runtime assets.
 engine/
 database/
 README.md
@@ -18,13 +18,22 @@ playwright-report
 test-results
 tests
 e2e
+# The retired root directories may still contain user-local, untracked files.
+# Exclude those remnants even though no tracked files remain there.
 legacy/
-tools/
-LICENSE
 frames/
 keyframes/
 lc2/
+tools/
+LICENSE
 *.mp4
 *.wav
 *.zip
 值班医生模拟器-宣传片*
+# Repository documentation and local build/development configuration
+docs/
+.cargo/
+.assetsignore
+.npmrc
+__pycache__/
+runtime-assets.json

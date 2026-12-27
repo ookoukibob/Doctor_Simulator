@@ -6,6 +6,25 @@ mod browser {
     use super::*;
     use std::cell::RefCell;
 
+    // The release builder sets the exact canonical source digest before
+    // compiling. Keep it in the raw Wasm (not just the generated JS comments).
+    // Ordinary debug builds use an untagged sentinel and are not publishable.
+    const BUILD_INPUT_TAG: &str = match option_env!("CLINIC_BUILD_INPUT_SHA256") {
+        Some(tag) => tag,
+        None => "0000000000000000000000000000000000000000000000000000000000000000",
+    };
+    const fn build_tag_bytes(digest: &str) -> [u8; 64] {
+        let data = digest.as_bytes();
+        assert!(data.len() == 64);
+        let mut out = [0u8; 64];
+        let mut i = 0;
+        while i < 64 { out[i] = data[i]; i += 1; }
+        out
+    }
+    #[used]
+    #[link_section = ".custom_section.clinic_build_input"]
+    static BUILD_PROVENANCE: [u8; 64] = build_tag_bytes(BUILD_INPUT_TAG);
+
     #[link(wasm_import_module = "browser")]
     extern "C" {
         fn random_bytes(ptr: *mut u8, len: usize);

@@ -4,8 +4,18 @@
 /engine/target/
 
 # Legacy browser test dependencies and generated diagnostics
-/legacy/node_modules/
-/legacy/test-results/
-/legacy/playwright-report/
-/legacy/blob-report/
+/tests/legacy/node_modules/
+/tests/legacy/test-results/
+/tests/legacy/playwright-report/
+/tests/legacy/blob-report/
 
+# Retired root paths: keep any user-local remnants out of accidental staging.
+# The tracked legacy project now lives under tests/legacy.
+/legacy/
+/frames/
+/keyframes/
+/lc2/
+/audio.wav
+/audio 2.wav
+/video.mp4
+/video 2.mp4

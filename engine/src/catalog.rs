@@ -3,21 +3,21 @@ use std::sync::LazyLock;
 
 fn catalogs_data() -> &'static V {
     static DATA: LazyLock<V> = LazyLock::new(|| {
-        serde_json::from_str(include_str!("../../database/catalogs.json")).unwrap()
+        serde_json::from_str(include_str!("../../database/shared/catalogs.json")).unwrap()
     });
     &DATA
 }
 
 fn drugs_data() -> &'static V {
     static DATA: LazyLock<V> = LazyLock::new(|| {
-        serde_json::from_str(include_str!("../../database/psychiatry/drugs.json")).unwrap()
+        serde_json::from_str(PRIMARY_DRUGS).unwrap()
     });
     &DATA
 }
 
 fn exams_data() -> &'static V {
     static DATA: LazyLock<V> = LazyLock::new(|| {
-        serde_json::from_str(include_str!("../../database/psychiatry/exams.json"))
+        serde_json::from_str(PRIMARY_EXAMS)
             .expect("invalid psychiatry exams data")
     });
     &DATA
@@ -26,7 +26,7 @@ fn exams_data() -> &'static V {
 // Psychiatry data is also used separately to build its examination catalog.
 pub(crate) fn cases() -> &'static Vec<V> {
     static DATA: LazyLock<Vec<V>> = LazyLock::new(|| {
-        serde_json::from_str(include_str!("../../database/psychiatry/cases.json")).unwrap()
+        serde_json::from_str(PRIMARY_CASES).unwrap()
     });
     &DATA
 }
@@ -48,7 +48,7 @@ catalog_list!(drug_rules, drugs_data, "rules");
 
 fn general() -> &'static V {
     static DATA: LazyLock<V> = LazyLock::new(|| {
-        serde_json::from_str(include_str!("../../database/general.json")).unwrap()
+        serde_json::from_str(include_str!("../../database/shared/general.json")).unwrap()
     });
     &DATA
 }
@@ -140,14 +140,14 @@ struct CaseCatalog {
 // Each entry is [stable ID, pre-versioning slot]. Append new IDs with a null old slot.
 static CASE_CATALOG: LazyLock<CaseCatalog> = LazyLock::new(|| {
     let slots: Vec<(&str, Option<usize>)> =
-        serde_json::from_str(include_str!("../../database/case-index.json")).unwrap();
+        serde_json::from_str(include_str!("../../database/manifests/case-index.json")).unwrap();
     let mut by_id = std::collections::HashMap::new();
     for case in cases().iter().chain(specialties().iter().flat_map(|(_, s)| s.cases())) {
         let id = case["id"].as_str().unwrap();
         assert!(by_id.insert(id, case).is_none(), "duplicate case {id}");
     }
     let mut rows = Vec::with_capacity(slots.len());
-    let mut legacy_slots = vec![usize::MAX; 1082];
+    let mut legacy_slots = vec![usize::MAX; LEGACY_SLOT_COUNT];
     for (index, (id, old)) in slots.into_iter().enumerate() {
         rows.push(by_id.remove(id).unwrap_or_else(|| panic!("missing or repeated case {id}")).clone());
         if let Some(old) = old {
@@ -156,7 +156,7 @@ static CASE_CATALOG: LazyLock<CaseCatalog> = LazyLock::new(|| {
         }
     }
     assert!(!legacy_slots.contains(&usize::MAX), "incomplete legacy case index");
-    assert!(by_id.is_empty(), "append new cases to database/case-index.json");
+    assert!(by_id.is_empty(), "append new cases to database/manifests/case-index.json");
     CaseCatalog { rows, legacy_slots }
 });
 
@@ -170,13 +170,17 @@ pub(crate) fn legacy_case_index(old: usize) -> Option<usize> {
 
 #[test]
 fn published_slots_match_both_catalog_orders() {
-    let original: Vec<_> = cases().iter().chain(general_cases()).collect();
+    // Release facts are independent of the editable department manifests. New
+    // cases can be appended without re-numbering this original publication.
+    let baseline: V = serde_json::from_str(include_str!("../../database/manifests/release-baseline.json")).unwrap();
+    let count = |dept: &str| baseline["departmentCounts"][dept].as_u64().unwrap() as usize;
+    let original: Vec<_> = cases().iter().take(count(PRIMARY_DEPARTMENT)).chain(general_cases()).collect();
     let ids: std::collections::HashSet<_> =
         original.iter().map(|c| c["id"].as_str().unwrap()).collect();
     let mut legacy = original;
-    let mut next = cases().len();
+    let mut next = count(PRIMARY_DEPARTMENT);
     for (dept, specialty) in specialties() {
-        for case in specialty.cases() {
+        for case in specialty.cases().iter().take(count(dept)) {
             assert_eq!(all_cases()[next]["id"], case["id"], "{dept} slot {next}");
             next += 1;
             if !ids.contains(case["id"].as_str().unwrap()) {
@@ -184,12 +188,12 @@ fn published_slots_match_both_catalog_orders() {
             }
         }
     }
-    assert_eq!(next, 1082);
-    assert_eq!(legacy.len(), 1082);
+    assert_eq!(next, baseline["caseCount"].as_u64().unwrap() as usize);
+    assert_eq!(legacy.len(), LEGACY_SLOT_COUNT);
     for (old, case) in legacy.iter().enumerate() {
         assert_eq!(all_cases()[legacy_case_index(old).unwrap()]["id"], case["id"], "{old}");
     }
-    assert_eq!(legacy_case_index(1082), None);
+    assert_eq!(legacy_case_index(LEGACY_SLOT_COUNT), None);
 }
 
 pub(crate) fn playable(dept: &str) -> bool {
@@ -214,6 +218,31 @@ pub(crate) fn all_drugs() -> &'static [V] {
     &ALL
 }
 
+// Preserve the canonical catalog for rules and the global drug reference.
+// The browser additionally needs the prescribing catalog's label even when
+// an order is archived and the patient's current drug options are disabled.
+pub(crate) fn display_drugs() -> &'static [V] {
+    static DISPLAY: LazyLock<Vec<V>> = LazyLock::new(|| {
+        let mut rows = all_drugs().to_vec();
+        let index: std::collections::HashMap<_, _> = rows.iter().enumerate()
+            .map(|(i, row)| (row["id"].as_str().unwrap().to_owned(), i)).collect();
+        for department in departments() {
+            let dept = department["id"].as_str().unwrap();
+            let catalog = if dept == PRIMARY_DEPARTMENT { drugs() } else { prescribing_catalog(dept) };
+            for local in catalog {
+                let Some(&i) = local["id"].as_str().and_then(|id| index.get(id)) else { continue };
+                if let Some(label) = local["displayName"].as_str() {
+                    if rows[i]["displayName"].as_str() != Some(label) {
+                        rows[i]["prescribingLabels"][dept] = label.into();
+                    }
+                }
+            }
+        }
+        rows
+    });
+    &DISPLAY
+}
+
 pub(crate) fn surgery_plan(c: &V) -> &'static V {
     if let Some(s) = c["department"].as_str().and_then(specialty) {
         // Only explicit plans for the upgraded case are playable.
@@ -225,7 +254,7 @@ pub(crate) fn surgery_plan(c: &V) -> &'static V {
 }
 
 pub(crate) fn surgery_choices(c: &V) -> Vec<&'static V> {
-    if c["department"] == "psychiatry" {
+    if c["department"] == PRIMARY_DEPARTMENT {
         return surgeries().iter().collect();
     }
     let plan = surgery_plan(c);
@@ -252,7 +281,7 @@ pub(crate) fn surgery_choices(c: &V) -> Vec<&'static V> {
 }
 
 pub(crate) fn checks_for(dept: &str) -> &'static Vec<V> {
-    if dept == "psychiatry" {
+    if dept == PRIMARY_DEPARTMENT {
         return checks();
     }
     if let Some(s) = specialty(dept) {
@@ -351,7 +380,7 @@ pub(crate) fn checks() -> &'static Vec<V> {
 }
 fn simulated_lab_data() -> &'static V {
     static DATA: LazyLock<V> = LazyLock::new(|| {
-        serde_json::from_str(include_str!("../../database/simulated-labs.json"))
+        serde_json::from_str(include_str!("../../database/generated/simulated-labs.json"))
             .expect("invalid simulated lab reports")
     });
     &DATA
@@ -398,7 +427,7 @@ pub(crate) fn exam_result(c: &V, id: &str) -> String {
         .or_else(|| {
             // Only the general catalog has no separate workup reports. Psychiatry can
             // author distinct timing/notes for aliases, including intentional gaps.
-            if c["department"] != "psychiatry" {
+            if c["department"] != PRIMARY_DEPARTMENT {
                 return lab_alias(id).iter().find_map(|alias| authored(alias));
             }
             None

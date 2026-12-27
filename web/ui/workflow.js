@@ -1,0 +1,216 @@
+// Workflow progress is presentation, not an additional clinical gate. Read
+// blockers from the engine-coded view while retaining existing hint/lesson text.
+function getPatientWorkflowGuidance(p, navigation, access = clinicalWorkflowView(p)) {
+    if (access.inactive) {
+        return { inSurgery: false, steps: [], primaryActionId: null, pendingActionIds: [], doneActionIds: [], readyToExit: false };
+    }
+    navigation ??= medicationNavigation(p, access);
+    const isOutpatientOrER = Boolean(p.slotKey && p.slotKey.startsWith('op-'));
+    const hintsOn = Boolean(gameState.settings && gameState.settings.hintsEnabled);
+    const caseData = p.caseData || {};
+
+    if (access.inSurgery && p.surgeryState) {
+        return {
+            inSurgery: true,
+            surgeryText: `${surgeryStageName(p.surgeryState.phase)} · ${surgeryStageTiming(p.surgeryState)}`,
+            steps: [],
+            primaryActionId: null,
+            pendingActionIds: [],
+            doneActionIds: [],
+            readyToExit: false
+        };
+    }
+
+    const recExamIds = p.options.exam.filter(item => item.hint).map(item => item.id);
+    const matchedRecCount = recExamIds.filter(id => (p.examsDone || []).some(e => e.id === id)).length;
+    const examDone = hintsOn
+        ? (recExamIds.length === 0 || matchedRecCount >= recExamIds.length)
+        : ((p.examsDone || []).length > 0);
+
+    const diagDone = hintsOn
+        ? (p.diagnosisCorrect === true)
+        : Boolean(p.diagnosisId);
+
+    const surgeryPlan = p.options.surgery ? surgeryPresentation(p) : { hasSurgicalIndication: false };
+    const treatDone = access.completed;
+    // The status shortcut explains where ward medication lives, while the
+    // workflow should still lead to initial monitoring before ward orders.
+    const treatActionId = navigation.actionId === 'btnWardPlan' && access.wardRequirements.has(REQUIREMENT_CODE.initialMonitoring) && access.canOrderDevice
+        ? 'btnDevice' : navigation.actionId || null;
+    const steps = [
+        { key: 'physical', label: '查体', actionId: 'btnPhysicalExam', done: Boolean(p.hasSeenPhysicalExam) },
+        {
+            key: 'exam',
+            label: hintsOn && recExamIds.length > 0 ? `检查 ${matchedRecCount}/${recExamIds.length}` : '检查',
+            actionId: 'btnExam',
+            done: examDone
+        },
+        { key: 'diag', label: '诊断', actionId: 'btnDiag', done: diagDone },
+        { key: 'treat', label: '治疗', actionId: treatActionId, done: treatDone }
+    ];
+
+    // Cross-department consult: show after cross-dept diagnosis (no spoilers), or upfront when hints are ON.
+    const selectedDiag = p.diagnosisId
+        ? (caseData.diagnosisOptions || []).find(o => o.id === p.diagnosisId)
+        : null;
+    const correctDiag = (caseData.diagnosisOptions || []).find(o => o.correct);
+    const needsConsultNoSpoiler = Boolean(selectedDiag && selectedDiag.primaryDept && selectedDiag.primaryDept !== gameState.department);
+    const needsConsultWithHint = Boolean(hintsOn && correctDiag && correctDiag.primaryDept && correctDiag.primaryDept !== gameState.department);
+    if (needsConsultNoSpoiler || needsConsultWithHint) {
+        steps.push({
+            key: 'consult',
+            label: '会诊',
+            actionId: 'btnConsult',
+            done: Boolean(p.consultCompleted)
+        });
+    }
+
+    // Hints-only clinical indications (admission & surgery) so zero spoilers when hints are OFF.
+    if (hintsOn && p.needsAdmission) {
+        steps.push({
+            key: 'admit',
+            label: '入院',
+            actionId: 'btnTransfer',
+            done: !isOutpatientOrER
+        });
+    }
+    if (hintsOn && surgeryPlan.hasSurgicalIndication) {
+        const needsAdmitBeforeSurgery = clinicalSurgeryView(p, access).reason === 'needs_admission';
+        steps.push({
+            key: 'surgery',
+            label: '手术',
+            actionId: needsAdmitBeforeSurgery ? 'btnTransfer' : 'btnSurgery',
+            done: Boolean(p.surgeryResolved)
+        });
+    }
+
+    const pendingSteps = steps.filter(s => !s.done);
+    const doneActionIds = [...new Set(steps.filter(s => s.done).map(s => s.actionId))];
+    const pendingActionIds = [...new Set(pendingSteps.map(s => s.actionId))];
+
+    const exitBtnId = isOutpatientOrER ? 'btnFinishDiagnosis' : 'btnDischarge';
+    let primaryActionId = null;
+    let primaryLabel = '待完成';
+    if (pendingSteps.length > 0) {
+        // Skip disabled consult button until diagnosis is placed
+        const firstActionable = pendingSteps.find(s => s.actionId && !(s.actionId === 'btnConsult' && !needsConsultNoSpoiler));
+        primaryActionId = firstActionable?.actionId || null;
+        primaryLabel = '待完成';
+    } else {
+        primaryActionId = exitBtnId;
+        primaryLabel = isOutpatientOrER ? '可结束诊断' : '可办理出院';
+    }
+
+    // If interactive tutorial is running on a specific target, let tutorial spotlight own the bounce.
+    const tutorialOwnsBounce = Boolean(tutorialState.active && TUTORIAL_STEPS[tutorialState.stepIndex]?.interactive);
+
+    return {
+        inSurgery: false,
+        steps,
+        primaryActionId: tutorialOwnsBounce ? null : primaryActionId,
+        primaryLabel,
+        pendingActionIds,
+        doneActionIds,
+        readyToExit: pendingSteps.length === 0
+    };
+}
+
+function buildPatientClinicalHintBanner(p) {
+    if (!p || p.inSurgery || !gameState.settings || !gameState.settings.hintsEnabled) return '';
+    const caseData = p.caseData || {};
+    const isOutpatientOrER = Boolean(p.slotKey && p.slotKey.startsWith('op-'));
+    const tags = [];
+
+    const recExamIds = p.options.exam.filter(item => item.hint).map(item => item.id);
+    if (recExamIds.length > 0) {
+        const matched = recExamIds.filter(id => (p.examsDone || []).some(e => e.id === id)).length;
+        tags.push(matched >= recExamIds.length ? '推荐检查已齐' : `推荐检查 ${matched}/${recExamIds.length}`);
+    }
+
+    if (p.diagnosisCorrect === true) {
+        tags.push('诊断已确认');
+    } else {
+        tags.push('待确认诊断');
+    }
+
+    const deferred = typeof isDeferredCareCase === 'function' && isDeferredCareCase(caseData);
+    const needDrug = (caseData.correctDrugIds || []).length > 0;
+    const needDev = (caseData.correctDeviceIds || []).length > 0;
+    if (p.outcome === 'improved') {
+        tags.push('治疗已完成');
+    } else if (p.options.care?.length && !p.options.careFallback) {
+        tags.push(p.options.treatment?.hasDrugRoute ? '用药或评估转介' : '评估转介');
+    } else if (deferred) {
+        tags.push('建议暂不开药并评估');
+    } else if (needDrug && needDev) {
+        tags.push('需用药 + 仪器');
+    } else if (needDrug) {
+        tags.push('需用药治疗');
+    } else if (needDev) {
+        tags.push('需仪器治疗');
+    }
+
+    if (p.needsAdmission && isOutpatientOrER) {
+        tags.push('建议收治入院');
+    }
+
+    const surgeryPlan = p.options.surgery
+        ? surgeryPresentation(p)
+        : { hasSurgicalIndication: false };
+    if (surgeryPlan.hasSurgicalIndication) {
+        if (p.surgeryResolved) {
+            tags.push('对症手术已完成');
+        } else {
+            tags.push(isOutpatientOrER && !p.critical ? '有手术指征（需先入院）' : '有手术指征');
+        }
+    } else {
+        tags.push('无手术指征');
+    }
+
+    const correctDiag = (caseData.diagnosisOptions || []).find(o => o.correct);
+    if (correctDiag && correctDiag.primaryDept && correctDiag.primaryDept !== gameState.department && !p.consultCompleted) {
+        tags.push(`需请${getDeptName(correctDiag.primaryDept)}会诊`);
+    }
+
+    return `<div class="clinical-hint-banner" id="clinicalHintBanner">
+        <span class="clinical-hint-title">临床提示</span>
+        <div class="clinical-hint-tags">${tags.map(t => `<span class="clinical-hint-chip">${escapeHtml(t)}</span>`).join('')}</div>
+    </div>`;
+}
+
+function buildWorkflowProgressHtml(guidance) {
+    if (!guidance) return '';
+    if (guidance.inSurgery) {
+        return `<div class="workflow-progress-strip is-surgery" id="workflowProgressStrip">
+            <span class="workflow-strip-label">诊疗进度</span>
+            <span class="workflow-pill is-surgery-pill">${escapeHtml(guidance.surgeryText)}</span>
+        </div>`;
+    }
+    if (!guidance.steps || !guidance.steps.length) return '';
+    const firstPendingKey = guidance.steps.find(s => !s.done)?.key || null;
+    const pillsHtml = guidance.steps.map(step => {
+        const cls = step.done
+            ? 'is-done'
+            : (step.key === firstPendingKey ? 'is-current' : 'is-pending');
+        const content = `<span class="workflow-pill-icon" aria-hidden="true">${step.done ? '✓' : '•'}</span>
+            <span>${escapeHtml(step.label)}</span>`;
+        return step.actionId
+            ? `<button type="button" class="workflow-pill ${cls}" data-focus-action="${escapeHtml(step.actionId)}" title="${step.done ? '已完成' : '待完成：点击定位按钮'}">${content}</button>`
+            : `<span class="workflow-pill ${cls}">${content}</span>`;
+    }).join('');
+    return `<div class="workflow-progress-strip" id="workflowProgressStrip" aria-label="诊疗待完成进度">
+        <span class="workflow-strip-label">流程</span>
+        <div class="workflow-pills">${pillsHtml}</div>
+    </div>`;
+}
+
+const starRule = '正常交班即可晋级。正确治疗至少 1 人才有星，达到本班新患者的 25% 才可获二星，达到 50% 且零死亡才可获三星。仍需满足分数线。';
+
+// On narrow screens the open chart hides the notification strip. Keep the latest
+// corrective message readable until the relevant order is corrected.
+function clinicalCorrection(p) {
+    const entry = p.clinical_feedback;
+    if (!entry?.text) return '';
+    const text = gameState.settings.hintsEnabled && entry.hint_text ? entry.hint_text : entry.text;
+    return '<div class="clinical-correction" role="status">' + escapeHtml(text) + '</div>';
+}

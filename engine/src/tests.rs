@@ -161,7 +161,7 @@ fn migrate_unversioned_visits_and_history_only_once() {
 
 #[test]
 fn specialties_cover_entire_exam_catalog() {
-    let db: V = serde_json::from_str(include_str!("../../database/general.json")).unwrap();
+    let db: V = serde_json::from_str(include_str!("../../database/shared/general.json")).unwrap();
     let raw_general = db["cases"].as_array().unwrap();
     assert_eq!(raw_general.len(), 112);
     for (i, raw) in raw_general.iter().enumerate() {
@@ -291,7 +291,7 @@ fn all_exams() {
             .sum::<usize>(),
         7421
     );
-    let labs: V = serde_json::from_str(include_str!("../../database/simulated-labs.json")).unwrap();
+    let labs: V = serde_json::from_str(include_str!("../../database/generated/simulated-labs.json")).unwrap();
     for c in cases() {
         for item in checks() {
             let id = item["id"].as_str().unwrap();
@@ -320,7 +320,7 @@ fn all_exams() {
 #[test]
 fn simulated_labs_cover_general_catalog_without_rewriting_orders_or_results() {
     let ids = "ua cbc renal bun egfr cmp electrolytes abg ck ctn bnp d_dimer hba1c glu ketone tsh ft4 anca anti_gbm ana coag crp lip amy lipase hepatic plasma_osmo uric_acid hcg hiv_screen pt_inr ferritin serum_iron lf_panel trop urine_protein albumin culture_blood culture_sputum gas_stool complement";
-    let labs: V = serde_json::from_str(include_str!("../../database/simulated-labs.json")).unwrap();
+    let labs: V = serde_json::from_str(include_str!("../../database/generated/simulated-labs.json")).unwrap();
     assert_eq!(labs["fillsByCase"].as_object().unwrap().len(), 112);
     assert_eq!(labs["fillsByCase"].as_object().unwrap().values().map(|by_type| by_type.as_object().unwrap().len()).sum::<usize>(), 3801);
     for raw in general_cases().iter().filter(|c| c["department"] != "cardiology") {

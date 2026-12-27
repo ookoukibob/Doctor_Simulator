@@ -1,12 +1,77 @@
 use super::*;
+use crate::clinical::eligibility::{missing_codes, missing_labels, DrugBlockReason};
 use rand::{rngs::StdRng, SeedableRng};
 
 fn choice(row: &V, hint: bool) -> V {
     json!({"id":row["id"],"displayName":row["displayName"],"hint":hint,"description":row["description"].as_str().unwrap_or("")})
 }
 
+/// Only these commands validate submitted IDs against ordinary option rows.
+/// Other clinical commands have route-specific rules (including corrective
+/// success and unsupported-order penalties), not a generic option filter.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum OrderKind {
+    Diagnosis, Drug, Device, Exam, Surgery,
+}
+
+impl OrderKind {
+    pub(crate) fn from_action(kind: &str) -> Option<Self> {
+        match kind {
+            "diagnosis" => Some(Self::Diagnosis),
+            "drug" => Some(Self::Drug),
+            "device" => Some(Self::Device),
+            "exam" => Some(Self::Exam),
+            "surgery" => Some(Self::Surgery),
+            _ => None,
+        }
+    }
+    pub(crate) fn canonicalize(self, choices: &mut [String]) {
+        if self == Self::Drug {
+            // Treat the documented catalog alias as the same ID before
+            // duplicate and availability checks.
+            for id in choices {
+                if canonical_drug_id(id) != id.as_str() {
+                    *id = canonical_drug_id(id).to_owned();
+                }
+            }
+        }
+    }
+}
+
+/// Ordered ordinary choices shared by the view and command revalidation.
+/// Keep these rows distinct from the patient's ability to act right now:
+/// historical diagnosis/exam/surgery choices may still be projected off bed.
+struct OrderProjection {
+    diagnosis: Vec<V>,
+    drug: Vec<V>,
+    device: Vec<V>,
+    exam: Vec<V>,
+    surgery: Vec<V>,
+    treatment: V,
+    drug_block_reason: Option<DrugBlockReason>,
+    seed: u64,
+}
+impl OrderProjection {
+    fn rows(&self, kind: OrderKind) -> &[V] {
+        match kind {
+            OrderKind::Diagnosis => &self.diagnosis,
+            OrderKind::Drug => &self.drug,
+            OrderKind::Device => &self.device,
+            OrderKind::Exam => &self.exam,
+            OrderKind::Surgery => &self.surgery,
+        }
+    }
+    fn into_view(self) -> V {
+        json!({"diagnosis":self.diagnosis,"drug":self.drug,"device":self.device,
+            "surgery":self.surgery,"exam":self.exam,"treatment":self.treatment})
+    }
+}
+
 impl Game {
-    pub(crate) fn options(&self, p: &Patient) -> V {
+    // Build the ordinary option rows exactly once for a given projection.
+    // Submission checks consume this same typed representation, rather than
+    // serializing and parsing unrelated ward, referral or reassessment metadata.
+    fn project_order_choices(&self, p: &Patient) -> OrderProjection {
         let c = p.data();
         let psychiatry = c["department"] == "psychiatry";
         let full_catalog = matches!(self.difficulty.as_str(), "hard" | "hell");
@@ -23,7 +88,7 @@ impl Game {
             .as_str()
             .unwrap_or("")
             .bytes()
-            .chain(p.name.bytes())
+            .chain(p.option_seed_name_bytes())
             .fold(
                 (p.legacy_display_index.unwrap_or(p.case) as u64)
                     .wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ (p.variant as u64),
@@ -265,25 +330,58 @@ impl Game {
             }
         }
         let can_order_drug = !drug.is_empty();
-        let drug_block_reason = (!can_order_drug).then(|| drug_block_reason.unwrap_or("no_options"));
-        let mut result = json!({ "diagnosis":diagnosis,"drug":drug,"device":device,"surgery":surgery,"exam":exam });
-        result["treatment"] = json!({
+        let drug_block_reason = (!can_order_drug)
+            .then(|| drug_block_reason.unwrap_or(DrugBlockReason::NoOptions));
+        let requirements = p.medication_requirements();
+        let treatment = json!({
             "hasDrugRoute": has_drug_route,
             "hasDeviceRoute": !needed.is_empty(),
             "canOrderDrug": can_order_drug,
-            "drugBlockReason": drug_block_reason,
+            "drugBlockReason": drug_block_reason.map(DrugBlockReason::code),
             "canOrderDevice": !device.is_empty(),
             "canOrderConsult": staged && active && !p.diagnosis.is_empty(),
             "requiresReview": regimens::requires_review(c),
             "selectionMode": if regimens::single_selection(c) { "single" } else { "multiple" },
-            "missing": p.medication_missing(),
+            "missing": missing_labels(&requirements),
+            "missingCodes": missing_codes(&requirements),
             "note": if show { regimens::medication_note(c) } else { None }
         });
+        OrderProjection {diagnosis, drug, device, exam, surgery, treatment, drug_block_reason, seed}
+    }
+
+    pub(crate) fn validate_order_choices(&self, p: &Patient, kind: OrderKind, choices: &[String]) -> Result<(), String> {
+        let projected = self.project_order_choices(p);
+        if kind == OrderKind::Drug {
+            if let Some(reason) = projected.drug_block_reason {
+                return Err(reason.order_error(p));
+            }
+        }
+        let available = projected.rows(kind);
+        for (n, id) in choices.iter().enumerate() {
+            if choices[..n].contains(id) || !available.iter().any(|v| v["id"] == *id) {
+                return Err("选项重复或不可用".into());
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn options(&self, p: &Patient) -> V {
+        let c = p.data();
+        let psychiatry = c["department"] == "psychiatry";
+        let show = self.settings["hintsEnabled"] == true || self.tutorial;
+        let projected = self.project_order_choices(p);
+        let seed = projected.seed;
+        let mut result = projected.into_view();
         if c["interview"].is_object() {
             result["interviewMinutes"] = self.minutes(5).into();
         }
         if let Some(rows) = c["carePlan"].as_array().filter(|rows| !rows.is_empty()) {
             result["careMinutes"] = self.minutes(10).into();
+            let requirements = p.referral_missing_requirements();
+            result["careRequirements"] = json!({
+                "missing": missing_labels(&requirements),
+                "missingCodes": missing_codes(&requirements)
+            });
             let mut ordered: Vec<_> = rows.iter().collect();
             ordered.shuffle(&mut StdRng::seed_from_u64(seed ^ 0xca));
             result["care"] = json!(ordered
@@ -298,27 +396,31 @@ impl Game {
         }
         let review = &c["reassessment"];
         if let Some(rows) = review["options"].as_array() {
-            let missing = p.reassessment_requirements();
+            let requirements = p.reassessment_missing_requirements();
+            let missing = missing_labels(&requirements);
+            let codes = missing_codes(&requirements);
             result["reassessment"] = if !p.diagnosis.is_empty() && p.reassessment_result.is_null() {
                 let choices: Vec<_> = rows
                     .iter()
                     .map(|o| json!({"id":o["id"],"label":o["label"]}))
                     .collect();
-                json!({"missing":missing,"choices":choices,"situation":missing.is_empty().then(|| &review["situation"])})
+                json!({"missing":missing,"missingCodes":codes,"choices":choices,"situation":missing.is_empty().then(|| &review["situation"])})
             } else {
-                json!({"missing":missing})
+                json!({"missing":missing,"missingCodes":codes})
             };
         } else if psychiatry && !c["wardPlan"].is_object() {
-            result["reassessment"] = json!({"fallback":true,"missing":[],"choices":[
+            result["reassessment"] = json!({"fallback":true,"missing":[],"missingCodes":[],"choices":[
                 {"id":clinical::UNPLANNED_OBSERVATION,"label":"安排留观复评"}
             ]});
         }
         let plan = &c["wardPlan"];
         if plan.is_object() {
-            let missing = p.ward_plan_requirements();
+            let requirements = p.ward_plan_missing_requirements();
+            let missing = missing_labels(&requirements);
+            let codes = missing_codes(&requirements);
             let complete = p.ward_plan_complete();
             result["wardPlan"] = if p.ward_plan_due_at > 0 {
-                json!({"missing":missing,"complete":false,"until":p.ward_plan_due_at})
+                json!({"missing":missing,"missingCodes":codes,"complete":false,"until":p.ward_plan_due_at})
             } else if !p.diagnosis.is_empty() && !complete {
                 let choices: Vec<_> = plan["options"]
                     .as_array()
@@ -333,9 +435,9 @@ impl Game {
                         item
                     })
                     .collect();
-                json!({"situation":missing.is_empty().then(|| &plan["situation"]),"choices":choices,"missing":missing,"complete":complete})
+                json!({"situation":missing.is_empty().then(|| &plan["situation"]),"choices":choices,"missing":missing,"missingCodes":codes,"complete":complete})
             } else {
-                json!({"missing":missing,"complete":complete})
+                json!({"missing":missing,"missingCodes":codes,"complete":complete})
             };
         }
         result
@@ -363,7 +465,7 @@ impl Game {
         if include_catalogs {
             state["cases"] = json!(all_cases());
             state["departments"] = json!(departments());
-            state["drugs"] = json!(all_drugs());
+            state["drugs"] = json!(display_drugs());
             state["devices"] = json!(devices());
             state["surgeries"] = json!(all_surgeries());
             state["abbreviations"] = json!(abbreviations());

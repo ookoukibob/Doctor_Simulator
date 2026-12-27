@@ -1,6 +1,11 @@
 """Build fictional lab-only returns, separate from recommendations and real-world reference ranges."""
 import json
 from pathlib import Path
+import sys
+
+# This standalone generator must not leave Python cache files in the source tree.
+sys.dont_write_bytecode = True
+from validate_specialties import load_manifest
 
 ROOT = Path(__file__).resolve().parent.parent / 'database'
 ALIASES = {'bun':'renal', 'electrolytes':'cmp', 'trop':'ctn', 'lf_panel':'hepatic'}
@@ -114,11 +119,13 @@ def fabricate(i, sex, key, available):
 
 def main():
     read=lambda p:json.loads((ROOT/p).read_text(encoding='utf-8'))
-    g=read('general.json')
-    psy=read('psychiatry/cases.json')
-    extra=read('psychiatry/exams.json')['resultsByCase']
+    g=read('shared/general.json')
+    primary=next(e for e in load_manifest(ROOT) if e['profile']=='primary')
+    primary_dir=Path(primary['directory'])
+    psy=read(primary_dir/'cases.json')
+    extra=read(primary_dir/'exams.json')['resultsByCase']
     old={c['id']:c for c in [*g['cases'],*psy]}
-    manual=read('simulated-lab-refinements.json')
+    manual=read('shared/simulated-lab-refinements.json')
     output={'fillsByCase':{}, 'refinementsByCase':{}}
     for i, adjustments in sorted(manual.items()):
         local={e['id']:e['result'] for e in old[i]['exams']}
@@ -134,11 +141,11 @@ def main():
         for key in sorted(LABS-known.keys()):
             out[key]=LABEL+fabricate(i,c['sex'],key,known)
     # The existing psychiatry exception is deliberately not assigned the shared workup table.
-    psyitems={x['id'] for x in read('psychiatry/exams.json')['checks']}
+    psyitems={x['id'] for x in read(primary_dir/'exams.json')['checks']}
     for c in psy:
         if c.get('fixedName'): continue
         known={x['id'] for x in c['exams'] if x.get('result','').strip()}|extra[c['id']].keys()
         assert (psyitems & (LABS | ALIASES.keys() | {'tdm_lithium_valproate'})) <= known,c['id']
-    (ROOT/'simulated-labs.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    (ROOT/'generated/simulated-labs.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(f"{sum(len(x) for x in output['fillsByCase'].values())} canonical fills; {sum(len(x) for x in output['refinementsByCase'].values())} contextual refinements")
 if __name__=='__main__': main()

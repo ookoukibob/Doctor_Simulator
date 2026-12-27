@@ -1,0 +1,13 @@
+{
+  "name": "clinic-in-session-active-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local tests for the shipped Rust/WASM web application",
+  "engines": {"node": ">=22"},
+  "devDependencies": {"playwright": "1.66.0"},
+  "scripts": {
+    "test": "python3 ../tools/validate-local.py all",
+    "test:wasm": "python3 ../tools/validate-local.py wasm",
+    "test:browser": "python3 ../tools/validate-local.py browser"
+  }
+}
