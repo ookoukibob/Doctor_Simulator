@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn all_departments_start_resume_and_stay_in_their_own_pool() {
     assert_eq!(departments().len(), 16);
-    assert_eq!(all_cases().len(), 1082);
+    assert_eq!(all_cases().len(), 1832);
     assert_eq!(&all_cases()[..cases().len()], cases());
     for d in departments() {
         for mode in ["campaign", "endless"] {
@@ -150,7 +150,7 @@ fn migrate_unversioned_visits_and_history_only_once() {
     save.as_object_mut().unwrap().remove("recent_cases");
     save.as_object_mut().unwrap().remove("variants");
     assert!(Game::load(&save.to_string()).is_ok());
-    save["patients"][0]["case"] = 1082.into();
+    save["patients"][0]["case"] = 1832.into();
     assert!(Game::load(&save.to_string()).is_err());
     save["patients"][0]["case"] = 230.into();
     assert!(Game::load(&save.to_string()).is_err());

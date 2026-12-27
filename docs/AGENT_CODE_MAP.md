@@ -6,7 +6,7 @@
 > - **引擎版本**: `clinic-web` `0.1.2`（Rust Edition 2021，目标 `wasm32-unknown-unknown`）
 > - **活跃测试包版本**: `clinic-in-session-active-tests` `0.1.0`（Node.js `>=22`，Playwright `1.66.0`）
 > - **文件数量**: 源码基线 `308` 个 tracked 文件（文档 `48` 个）；本次文档整理按待提交文件集合核对为 `268` 个（`docs/` 共 `8` 个，含变更记录；数据库 JSON `55` 个）。以下符号导航沿用源码基线索引，未在本轮重跑完整 AST 扫描。
-> - **游戏数据规模**: `16` 个科室、`1,082` 个模拟病例（精神科 `220` 例 + 15 个专科 `862` 例）、`30` 种器械、`33` 种手术
+> - **游戏数据规模**: `16` 个科室、`1,832` 个模拟病例（精神科 `220` 例 + 15 个专科 `1,612` 例）、`30` 种器械、`33` 种手术
 
 ---
 
@@ -42,7 +42,7 @@
 ## 1. 项目概览
 
 ### 1.1 项目目标与技术栈
-**值班医生模拟器（Doctor Simulator / Clinic in Session）** 是一款纯离线可运行的浏览器医院值班模拟游戏，支持闯关模式（8 班白/夜班）与无尽模式，覆盖 4 档难度、16 个科室、1,082 个病例，包含病史询问、体格检查、检查开单与异步回报、诊断、用药/器械/转介/留观/手术处置、危重倒计时与并发抢救、医生精力/压力/士气/经济与技能成长、12 步交互式新手教程及病例/药品图鉴。
+**值班医生模拟器（Doctor Simulator / Clinic in Session）** 是一款纯离线可运行的浏览器医院值班模拟游戏，支持闯关模式（8 班白/夜班）与无尽模式，覆盖 4 档难度、16 个科室、1,832 个病例，包含病史询问、体格检查、检查开单与异步回报、诊断、用药/器械/转介/留观/手术处置、危重倒计时与并发抢救、医生精力/压力/士气/经济与技能成长、12 步交互式新手教程及病例/药品图鉴。
 
 | 层次 | 技术栈 | 核心约束 |
 | --- | --- | --- |
@@ -402,13 +402,13 @@ sequenceDiagram
 | --- | --- | --- | --- | --- |
 | `database/README.md` | 数据文档 | 数据库目录结构、新增病例与 `deviceAlternatives` 规则说明 | 人工/Agent 参考 | 无代码影响 |
 | `database/manifests/specialties.json` | 科室注册清单 | 有序注册 16 个科室（`id`, `directory`, `profile`），`ent` 映射 `departments/otorhinolaryngology` | `engine/build.rs`, `tools/validate_specialties.py`, `tools/build_simulated_labs.py`, `tests/support/wasm.cjs` | **极高**：单点路径权威 |
-| `database/manifests/case-index.json` | 稳定病例索引 | 1,082 行 `[case_id, legacy_slot]`；前 1,082 行前缀冻结，新病例仅可末尾追加 `[id, null]` | `engine/build.rs`, `engine/src/catalog.rs`, `tools/validate_specialties.py`, `tools/verify-engine-abi.cjs` | **极高**：破坏顺序会导致存档错位 |
+| `database/manifests/case-index.json` | 稳定病例索引 | 1,832 行 `[case_id, legacy_slot]`；前 1,082 行前缀冻结，新病例仅可末尾追加 `[id, null]` | `engine/build.rs`, `engine/src/catalog.rs`, `tools/validate_specialties.py`, `tools/verify-engine-abi.cjs` | **极高**：破坏顺序会导致存档错位 |
 | `database/manifests/release-baseline.json` | 冻结发布基线 | 冻结 16 科顺序、1,082 病例前缀 SHA-256 及 53 源文件 SHA-256 | `engine/build.rs`, `tools/validate_specialties.py --release-baseline` | **高**：冻结审计基线 |
 | `database/shared/catalogs.json` | 共享目录 | 30 器械、3 精神科手术、16 科室字典、49 医学缩写 | `engine/src/catalog.rs`, `tools/validate_specialties.py` | **高**：需重建引擎 |
 | `database/shared/general.json` | 通用与历史槽资料 | 112 历史通用病例、222 通用药、60 通用检查、33 全部手术、29 手术方案、16 科室干扰术式 | `engine/src/catalog.rs`, `tools/build_simulated_labs.py`, `tools/validate_specialties.py` | **高**：手术全集 (`surgeries`) 来源，需重建引擎 |
 | `database/shared/simulated-lab-refinements.json` | 手工检验修订输入 | 62 病例共 138 条上下文检验修订输入 | `tools/build_simulated_labs.py` | **中**：改动后需重跑 `build_simulated_labs.py` 并重建引擎 |
 | `database/generated/simulated-labs.json` | 生成产物 | 确定性生成的 3,801 条补全 + 138 条修订（只读文案，不计分） | `engine/src/catalog.rs::exam_result` | **禁止手改**：由 `build_simulated_labs.py` 生成 |
-| `database/departments/<16科>/{cases,drugs,exams}.json`（共 48 文件） | 专科数据源 | 16 科各自三文件：`psychiatry`(220例/171药/2规则/74检), `cardiology`(58/188/89), `nephrology`(60/56/65), `neurology`(57/54/69), `neurosurgery`(56/50/69), `endocrinology`(58/34/74), `gastroenterology`(57/39/76), `oncology`(57/45/80), `immunology`(57/27/82), `pulmonology`(58/35/80), `otorhinolaryngology`（`id=ent`，57/26/88）, `dermatology`(57/28/74), `general_internal`(58/62/93), `general_surgery`(57/25/68), `hematology`(57/27/75), `hepatobiliary`(58/27/75) | `engine/build.rs` → `catalog.rs` 编译嵌入；`validate_specialties.py` 校验 | **高**：修改后必须跑 `validate_specialties.py` 并用 `engine/build.py` 重建 `web/generated/engine.js` |
+| `database/departments/<16科>/{cases,drugs,exams}.json`（共 48 文件） | 专科数据源 | 16 科各自三文件：`psychiatry`(220例/171药/2规则/74检), `cardiology`(108/189/89), `nephrology`(110/56/65), `neurology`(107/54/69), `neurosurgery`(106/50/69), `endocrinology`(108/34/74), `gastroenterology`(107/39/76), `oncology`(107/45/80), `immunology`(107/27/82), `pulmonology`(108/35/80), `otorhinolaryngology`（`id=ent`，107/26/88）, `dermatology`(107/28/74), `general_internal`(108/62/93), `general_surgery`(107/25/68), `hematology`(107/27/75), `hepatobiliary`(108/27/75) | `engine/build.rs` → `catalog.rs` 编译嵌入；`validate_specialties.py` 校验 | **高**：修改后必须跑 `validate_specialties.py` 并用 `engine/build.py` 重建 `web/generated/engine.js` |
 
 ### 4.6 测试套件与历史归档（`tests/`，98 文件）与项目文档（`docs/`，8 文件）
 - **`tests/` 顶层配置（5 文件）**：`tests/.gitignore`、`tests/README.md`、`tests/local-suites.json`（5 组共 59 个活跃测试脚本唯一注册表）、`tests/package.json` & `tests/package-lock.json`（锁定 Playwright `1.66.0`）。*(注：含 `tests/package-lock.json` 共 5 顶层文件)*
@@ -473,7 +473,7 @@ sequenceDiagram
 ### 6.1 数据库目录结构与核心 Schema
 - **权威清单**：
   - `database/manifests/specialties.json` (`schemaVersion: 1`)：`departments[] = { id, directory, profile: "primary"|"specialty" }`。首项必须为 `psychiatry (primary)`；`ent` 映射到 `departments/otorhinolaryngology`。
-  - `database/manifests/case-index.json`：二维数组 `[case_id, legacy_slot | null]`，共 1,082 项（旧槽 `0..1082` 双射）。
+  - `database/manifests/case-index.json`：二维数组 `[case_id, legacy_slot | null]`，共 1,832 项（旧槽 `0..1082` 双射，其后为追加病例）。
   - `database/manifests/release-baseline.json` (`schemaVersion: 1`)：冻结 `departmentOrder`、`caseCount: 1082`、`legacySlotCount: 1082`、`caseIndexPrefix` + `caseIndexPrefixSha256`、`departmentCounts` 及 53 个源文件的 `fileSha256`。
 - **科室三文件（`database/departments/<dir>/`）**：
   - `cases.json`：病例数组。核心字段：`id`, `department`, `baseCaseId`, `title`, `sex`, `ageRange: [min,max]`, `critical`, `canBecomeCritical`, `needsAdmission`, `chartType ("outpatient"|"admission")`, `initialLabel/Complexity/Face`, `deteriorationStep/Interval`, `faceProgression/complexityProgression/labelProgression[3]`, `chiefComplaint`, `medicalRecord`, `patientStatement`, `physicalExam`, `interview: {speaker,text}`, `formalChart: {presentIllness, ..., fictionalFields[]}`, `diagnosisOptions[4..5]: {id,label,correct,primaryDept}`, `correctDiagnosisId`, `exams[]: {id,displayName,timeCost,result}`, `correctDrugIds`, `effectiveDrugIds`, `secondaryDrugIds`, `decoyDrugIds`, `effectiveRegimens[][]`, `correctDeviceIds`, `decoyDeviceIds`, `deviceAlternatives?: {slotId: aliasIds[]}`, 可选路由 `carePlan[]` / `wardPlan` / `reassessment` / `surgeryPlan: {correctId, decoyIds[2], supplemental?: true}`, 可选策略 `requiresMedicationReview`, `medicationSelectionMode ("single"|"multiple")`, `medicationNote/Review`, `wardConsultDeptIds[]`, `referenceUrls[1..3]`, `handoffTip`, `sourceNote`。
@@ -513,10 +513,10 @@ sequenceDiagram
 源码基线：59 个现役脚本与 15 个独立 Rust 测试文件。
 - **Rust 原生单元测试（`engine/src/`，304 个 `#[test]`）**：覆盖目录/索引（`catalog.rs`）、用药规则与别名去重（`regimens.rs`, `regimens/order_identity_tests.rs`）、器械替代（`clinical/device_requirements.rs`）、医嘱评估（`clinical/orders.rs`）、临床反馈/资格/会诊/转介时序/抢救补时/手术复发/综合临床（`clinical/*_tests.rs`×9）、待办服务交接（`shift/services.rs`）、截止时间/合并审查/状态转换/时间线（`shift/*_tests.rs`×4）、核心全量集成（`src/tests.rs`×102）。
 - **`tests/data/`（4 文件）**：`project-layout.py`（根布局与脚本序）、`published-assets.py`（发布闭合与禁用 ESM/base）、`referral-distractors.py`（481+ 专科转介干扰项唯一性）、`specialties-manifest.py`（数据 Schema、`deviceAlternatives`、冻结基线与实编 `build.rs` 故障注入）。
-- **`tests/wasm/`（22 文件）**：`harness-isolation.cjs`、`wasm-compat.py`（WABT `--disable-reference-types` + `wasm-objdump` ABI 签名）、`bundle-provenance.py`（溯源门禁）、`cardiology-smoke.cjs`、`medication-wasm.cjs`、`rescue-extension-wasm.cjs`、`timing-wasm.cjs`、`playtest-wasm.cjs`、`feedback-coverage-wasm.cjs`（全 1,082 病例×提示开关）、`ordinary-feedback-matrix.cjs`（全 502 普通用药病例矩阵）、`alternate-feedback-matrix.cjs`（全 580 非普通路由矩阵）、`treatment-routes.cjs`（4,328 路全量矩阵 + 17 心内审定病例时序）、`engine-contracts-wasm.cjs`、`treatment-ledger.cjs`、`engine-critical-transitions.cjs`、`engine-action-eligibility.cjs`、`engine-treatment-characterization.cjs`、`playtest-ui-contracts.cjs`、`playtest-case-report-data.cjs`、`followup-history-wasm.cjs`、`device-equivalence.cjs`、`playtest-surgery-plans.cjs`。
-- **`tests/auxiliary/`（11 文件）**：`local-runner.test.py`（运行器与 CI 契约）、`lab-guide.cjs`（全 1,082 病例通俗解读）、`browser-save-conflict.cjs`（Web Lock/CAS/配额/迁移备份）、`catalog-treatment-feedback.cjs`、`patient-status.cjs`、`shift-review-return.cjs`、`ordinary-consult.cjs`、`hud-queue-model.cjs`、`clinical-workflow-ui.cjs`、`playtest-ui-contracts.cjs`、`notification-priority.cjs`。
+- **`tests/wasm/`（22 文件）**：`harness-isolation.cjs`、`wasm-compat.py`（WABT `--disable-reference-types` + `wasm-objdump` ABI 签名）、`bundle-provenance.py`（溯源门禁）、`cardiology-smoke.cjs`、`medication-wasm.cjs`、`rescue-extension-wasm.cjs`、`timing-wasm.cjs`、`playtest-wasm.cjs`、`feedback-coverage-wasm.cjs`（全 1,832 病例×提示开关）、`ordinary-feedback-matrix.cjs`（全 1,252 普通用药病例矩阵）、`alternate-feedback-matrix.cjs`（非普通路由矩阵）、`treatment-routes.cjs`（全量矩阵 + 17 心内审定病例时序）、`engine-contracts-wasm.cjs`、`treatment-ledger.cjs`、`engine-critical-transitions.cjs`、`engine-action-eligibility.cjs`、`engine-treatment-characterization.cjs`、`playtest-ui-contracts.cjs`、`playtest-case-report-data.cjs`、`followup-history-wasm.cjs`、`device-equivalence.cjs`、`playtest-surgery-plans.cjs`。
+- **`tests/auxiliary/`（11 文件）**：`local-runner.test.py`（运行器与 CI 契约）、`lab-guide.cjs`（全 1,832 病例通俗解读）、`browser-save-conflict.cjs`（Web Lock/CAS/配额/迁移备份）、`catalog-treatment-feedback.cjs`、`patient-status.cjs`、`shift-review-return.cjs`、`ordinary-consult.cjs`、`hud-queue-model.cjs`、`clinical-workflow-ui.cjs`、`playtest-ui-contracts.cjs`、`notification-priority.cjs`。
 - **`tests/browser/`（20 文件，真实 Chromium）**：`root-layout-browser.cjs`（`file://` + HTTP 白名单启动）、`browser-harness-isolation.cjs`、`web.cjs`（4 视口端到端）、`repair-browser.cjs`（安全源多标签/配额/加急腾床）、`medication.cjs`（4 视口全路由工作台）、`clinical-feedback.cjs`、`rescue-extension-browser.cjs`、`patient-status-browser.cjs`、`shift-review-return-browser.cjs`、`tutorial.cjs`（12 步教程×6 组合 + 连击反馈）、`overtime-standby-browser.cjs`、`engine-contracts-browser.cjs`、`web-preference-contracts.cjs`、`browser-notification-selectability.cjs`、`encyclopedia-index.cjs`、`runtime-state-trace.cjs`、`local-medication-names-browser.cjs`、`ui-screen-characterization.cjs`（20 屏 DOM 指纹）、`playtest-ui-contracts.cjs`、`history-notification-browser.cjs`。
-- **`tests/observations/`（2 文件，只读观测）**：`characterization-baseline.cjs`（确定性 50 步响应字节与哈希基线）、`encyclopedia-perf.cjs`（0/220/1,082 病例下 `syncView` 与图鉴渲染 p50/p95 耗时）。
+- **`tests/observations/`（2 文件，只读观测）**：`characterization-baseline.cjs`（确定性 50 步响应字节与哈希基线）、`encyclopedia-perf.cjs`（0/220/1,832 病例下 `syncView` 与图鉴渲染 p50/p95 耗时）。
 - **`tests/legacy/`（历史独立回归）**：5 个 Node 单元测试 + 语法检查 + 2 个 Playwright E2E（独立锁文件 `tests/legacy/package-lock.json`）。
 
 ### 7.2 常用测试运行命令
@@ -915,7 +915,7 @@ node tests/browser/medication.cjs
 | `engine/src/shift/independent_merge_review.rs` | 9 | 返床优先同刻新到诊与同刻死亡床、跨班手术/诊断不误退他人统计、加班上限隔离 |
 | `engine/src/shift/patient_transition_tests.rs` | 2 | 死亡清理幂等与同刻多死按索引完成后再失败 |
 | `engine/src/shift/tests.rs` | 64 | 智能等待、同刻死亡优先、双轨加班、术前/术中时钟、评级无溢出缓冲、出院回执、午休与疲劳边界 |
-| `engine/src/tests.rs` | 102 | 全 16 科/1,082 病例集成、存档迁移、设置回填、二/三线规则、留观/复评、`mod doctor`(12)、`mod skills`(9) |
+| `engine/src/tests.rs` | 102 | 全 16 科/1,832 病例集成、存档迁移、设置回填、二/三线规则、留观/复评、`mod doctor`(12)、`mod skills`(9) |
 
 ---
 

@@ -60,5 +60,5 @@ for (const dept of manifest.departments) {
         }
     }
 }
-assert.deepEqual([departments,cases],[16,1082]);
+assert.deepEqual([departments,cases],[16,1832]);
 console.log('Lab guide OK:', departments,'departments,', cases,'cases,',reports,'reports');

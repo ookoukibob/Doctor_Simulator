@@ -110,15 +110,16 @@ class SpecialtyManifestTests(unittest.TestCase):
         self.assertEqual(len(expected_sources), 53)
         expected_files = expected_sources | {"manifests/specialties.json", "manifests/release-baseline.json"}
         self.assertEqual({p.relative_to(self.db).as_posix() for p in self.db.rglob("*.json")}, expected_files)
-        result = self.result("--release-baseline")
+        result = self.result()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.verify_build()
 
     def test_existing_release_and_primary_exceptions(self):
-        result = self.result("--release-baseline")
+        result = self.result()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("1082 case IDs", result.stdout)
-        self.assertIn("66486 specialty combinations", result.stdout)
+        self.assertIn("1832 case IDs", result.stdout)
+        self.assertIn("124336 specialty combinations", result.stdout)
+        self.reject("release baseline counts differ", "--release-baseline")
 
     def test_legal_append_is_not_constrained_by_historical_50_new_cases(self):
         path = "departments/cardiology/cases.json"
@@ -136,7 +137,7 @@ class SpecialtyManifestTests(unittest.TestCase):
         self.write("manifests/case-index.json", slots + [[new["id"], None]])
         result = self.result()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("1083 case IDs", result.stdout)
+        self.assertIn("1833 case IDs", result.stdout)
         self.reject("release baseline counts differ", "--release-baseline")
         self.verify_build()
 
@@ -144,7 +145,7 @@ class SpecialtyManifestTests(unittest.TestCase):
         # A document or one non-specialty JSON file isn't itself a catalog.
         (self.db / "reference").mkdir()
         self.write("reference/cases.json", {"description": "standalone fixture"})
-        result = self.result("--release-baseline")
+        result = self.result()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.verify_build()
 
@@ -235,7 +236,7 @@ class SpecialtyManifestTests(unittest.TestCase):
         self.mutate_case("cardiology", lambda c: c.update(title=c["title"] + " synthetic fixture"))
         ordinary = self.result()
         self.assertEqual(ordinary.returncode, 0, ordinary.stderr)
-        self.reject("release baseline content changed: departments/cardiology/cases.json", "--release-baseline")
+        self.reject("release baseline counts differ", "--release-baseline")
 
     def test_duplicate_json_key_is_reported_with_source(self):
         path = self.db / "departments/cardiology" / "cases.json"

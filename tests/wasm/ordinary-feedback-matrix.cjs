@@ -9,10 +9,10 @@ const harness=createWasmHarness({artifact,seed:0x61756474});
 const act=harness.submit, must=harness.act;
 function restore(g){assert.equal(harness.restore(g).skipped,null);}
 const cat=must({kind:'view'}), cases=cat.cases, allDevices=cat.devices;
-assert.equal(cases.length,1082);
+assert.equal(cases.length,1832);
 const deptRules=Object.fromEntries(cat.departments.map(d=>[d.id,readDepartmentJson(d.id,'drugs.json').rules||[]]));
 const ordinary=cases.map((c,index)=>({c,index})).filter(({c})=>!c.wardPlan&&(['correctDrugIds','effectiveRegimens','effectiveDrugIds','secondaryDrugIds'].some(k=>c[k]?.length)||deptRules[c.department].some(r=>r.reviewedForGame&&r.caseId===c.id&&r.diagnosisId===c.correctDiagnosisId)));
-assert.equal(ordinary.length,502);
+assert.equal(ordinary.length,1252);
 must({kind:'start',department:'general_surgery',difficulty:'hard',mode:'endless',level:1});
 const template=JSON.parse(harness.saved), src=template.patients.find(p=>p.status==='active');assert(src);
 const report={wasmSha256:wasmHash,catalogCases:cases.length,ordinaryRoutes:ordinary.length,difficulty:'hard',syntheticFixture:'actual shipped case data, engine-generated initial save, isolated patient, timing disabled, real diagnosis and real drug/device actions, exercise both order sequences',counts:{},results:[],failures:[],observations:{completeRiskNotExplicitlyWarned:[],pureDrugOmissionUnavailable:[],deviceOmissionRequiresSubstitute:[],riskNotOffered:[],noIncompatibleNondecoy:[],unavailableAlternate:[],monitorCategoryCatalogMismatch:[]},perCase:[]};

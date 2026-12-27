@@ -67,8 +67,8 @@ async function checkCaseMigration(current) {
         .resultsByCase[caseId].nt_probnp;
     const init = loadBrowserBridge();
     const base = await init({kind: 'view'});
-    assert.equal(base.cases.length, 1082);
-    assert.equal(base.cases.filter(c => c.department === 'cardiology').length, 58);
+    assert.equal(base.cases.length, 1832);
+    assert.equal(base.cases.filter(c => c.department === 'cardiology').length, 108);
     const staleNew = loadBrowserBridge();
     await staleNew({kind:'view'});
     const start = await init({kind: 'start', mode: 'campaign', difficulty: 'easy', level: 1, department: 'cardiology'});

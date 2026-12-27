@@ -33,8 +33,8 @@ const ok=(r,stage)=>{if(r.error)throw Error(stage+': '+r.error);return r;};
 const add=(o,k)=>{o[k]=(o[k]||0)+1;};
 const engine=makeEngine(0x62617365);
 const cases=ok(engine.act({kind:'view'}),'read catalogue').cases;
-assert.equal(cases.length,1082,'case catalogue changed; update the coverage oracle intentionally');
-assert.equal(new Set(cases.map(c=>c.id)).size,1082,'case IDs must be unique');
+assert.equal(cases.length,1832,'case catalogue changed; update the coverage oracle intentionally');
+assert.equal(new Set(cases.map(c=>c.id)).size,1832,'case IDs must be unique');
 const review=c=>c.requiresMedicationReview ?? (typeof c.medicationReview==='string');
 const timingCases=cases.filter(c=>c.department==='cardiology' && review(c) && !c.wardPlan && c.correctDrugIds?.length && c.correctDeviceIds?.length);
 assert.equal(timingCases.length,17);
@@ -341,17 +341,17 @@ function runMatrix(){
         // Independent data/coverage oracle: never allow a lost case or missing
         // route to disappear from a 'green' suite when its UI/engine state changes.
         try{
-            assert.equal(counts.tested,1082);
+            assert.equal(counts.tested,1832);
             if(difficulty==='easy')assert.equal(report.easyPsychiatryCrossDifficultyFixtures.length,11);
-            assert.deepEqual(counts.afterDiagnosis,{available:461,prerequisites:41,no_route:579,ward_plan:1});
-            assert.deepEqual(counts.ready,{available:502,no_route:579,ward_plan:1});
-            assert.equal(counts.ordersAccepted,502);assert.equal(counts.noDrugOnly,1);
+            assert.deepEqual(counts.afterDiagnosis,{available:1211,prerequisites:41,no_route:579,ward_plan:1});
+            assert.deepEqual(counts.ready,{available:1252,no_route:579,ward_plan:1});
+            assert.equal(counts.ordersAccepted,1252);assert.equal(counts.noDrugOnly,1);
             assert.equal(counts.blockedUnchanged,580);assert.equal(counts.alternateDischarged,580);
             // R9 adds 17 supplemental surgery routes to alternate-only cases.
             // 15 CI -> CIS and 2 C -> CS; the 580 cases and their old routes remain.
             assert.deepEqual(counts.alternateTypes,{IW:1,C:398,CI:144,I:6,CIS:24,CS:7});
             const expectedDeaths=flags.baseline&&difficulty==='hell'?bothBaseline.size:0;
-            assert.equal(counts.deaths,expectedDeaths);assert.equal(counts.ordinarySettled,502-expectedDeaths);
+            assert.equal(counts.deaths,expectedDeaths);assert.equal(counts.ordinarySettled,1252-expectedDeaths);
         }catch(err){counts.unexpected++;report.failures.push({suite:'matrix',difficulty,stage:'coverage oracle',message:err.message});}
         console.log('matrix '+difficulty+' '+JSON.stringify(counts));
     }

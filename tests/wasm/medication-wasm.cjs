@@ -13,7 +13,7 @@ function loadBrowserBridge(writeSave) {
 (async () => {
     const init = loadBrowserBridge();
     const base = await init({kind:'view'});
-    assert.equal(base.cases.length,1082);
+    assert.equal(base.cases.length,1832);
     await init({kind:'start',mode:'campaign',difficulty:'easy',level:1,department:'cardiology'});
     const template = JSON.parse(storage.get(key));
     const patient = template.patients.find(p=>p.status==='active');
@@ -56,8 +56,8 @@ function loadBrowserBridge(writeSave) {
             }
         });
     }
-    assert.equal(available,502); assert.equal(blocked,579); assert.equal(ward,1);
-    console.log('All 1082 authored cases without physical exam: 502 available, 579 without an ordinary route, 1 ward');
+    assert.equal(available,1252); assert.equal(blocked,579); assert.equal(ward,1);
+    console.log('All 1832 authored cases without physical exam: 1252 available, 579 without an ordinary route, 1 ward');
 
     const repairs=['ext_general_internal_hp_dyspepsia','ext_gastroenterology_hp_duodenal_ulcer',
         'ext_general_internal_asthma_cough_variant','ext_general_internal_abx_diarrhea'];

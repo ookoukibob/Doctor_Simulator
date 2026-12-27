@@ -24,7 +24,7 @@ const {values:flags}=parseArgs({options:{json:{type:'string'}}});
                     times.sort((a,b)=>a-b);
                     return {median:times[Math.floor(n/2)],p95:times[Math.ceil(n*.95)-1]};
                 }
-                return [0,220,1082].map(n=>{
+                return [0,220,1832].map(n=>{
                     const state={...base,collection:all.slice(0,n)};
                     const sync=measure(()=>syncView(state),30,5);
                     const render=measure(()=>renderEncyclopediaScreen(),20);

@@ -153,10 +153,10 @@ for(c of target){
  }
  if(report.caseCount%100===0)console.log('cases',report.caseCount,'tests',tests,'failures',report.failures.length);
 }
-// Also exercise all 31 cases that offer both ordinary medication and referral.
+// Also exercise all cases that offer both ordinary medication and referral.
 // These did not belong to the original 580 nonordinary matrix.
 const mixed=cases.filter(row=>row.carePlan?.length&&!target.includes(row));
-assert.equal(mixed.length,31);
+assert.equal(mixed.length,631);
 for(c of mixed){
  const valid=c.carePlan.find(x=>x.correct);
  for(const wrong of c.carePlan.filter(x=>!x.correct))test('mixed_wrong_then_referral',()=>{

@@ -2450,6 +2450,18 @@
         "耳鼻喉"
       ],
       "harmful": false
+    },
+    {
+      "id": "tafamidis",
+      "displayName": "氯苯唑酸软胶囊",
+      "indication": "转甲状腺素蛋白淀粉样变心肌病的疾病修饰治疗【审】",
+      "category": "心血管",
+      "pinyin": "lvbenzuosuan",
+      "pinyinInitials": "lbzs",
+      "tags": [
+        "心内"
+      ],
+      "harmful": false
     }
   ],
   "rules": []
