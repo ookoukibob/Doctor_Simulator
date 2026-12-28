@@ -144,4 +144,16 @@ function createWasmHarness({
         get rawReply(){ return rawReply; },
     };
 }
-module.exports = {repoRoot,SAVE_KEY,loadWasmBundle,createWasmHarness,seededRandom,readDepartmentJson,emergencyCatalog,assertEmergencyCatalog};
+// Upstream desktop audit intentionally retired exactly these two ordinary
+// medication routes. Assert the IDs and retained authored care fallback before
+// accepting the corresponding two-row shift in the frozen coverage counts.
+function assertDesktopRetiredMedicationCases(cases) {
+    const retired=Array.from(cases).filter(c=>c.medicationReviewStatus==='unverified');
+    assert.deepEqual(retired.map(c=>c.id).sort(),['add_oncology_breast_her2','add_oncology_mesothelioma']);
+    for(const c of retired) {
+        assert.equal(c.department,'oncology');
+        assert(!['correctDrugIds','effectiveDrugIds','secondaryDrugIds','effectiveRegimens'].some(f=>c[f]?.length),c.id);
+        assert(c.carePlan?.some(x=>x.correct===true),c.id+' retained authored care path');
+    }
+}
+module.exports = {repoRoot,SAVE_KEY,loadWasmBundle,createWasmHarness,seededRandom,readDepartmentJson,emergencyCatalog,assertEmergencyCatalog,assertDesktopRetiredMedicationCases};

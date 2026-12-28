@@ -967,3 +967,8 @@ node tests/browser/medication.cjs
 ### 9.8 奶蛙公告防遮挡（2026-12-29）
 
 公告 DOM 的 `.announcement-art` 只占据自适应网格剩余高度并裁限图像；标题、正文和确认按钮优先占据实际内容高度。公共 `--announcement-unit` 同步窗体和字体缩放，防止容器查询更新滞后；`tests/browser/naiwa-browser.cjs::assertAnnouncementLayout/testAnnouncementResizes` 覆盖真实文本盒、图片槽、连续尺寸及中英文换行。
+
+### 9.9 桌面数据库同步（2026-12-29）
+
+从 Clinic in Session 固定版本导入九个现役病例补丁（109 例），校验共同基线和衍生哈希；保留 2,032 槽、急诊与精神科全部现有内容。
+`engine/src/tests.rs::desktop_unverified_routes_remain_playable_without_retired_options` 对撤下未经核实方案的 50 例四难度走真实游戏处置/检查/结算/存档。具体来源、文件哈希及历史边界见 [同步记录](clinic-upstream-sync.md)。

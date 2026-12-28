@@ -9385,7 +9385,7 @@
     "id": "add_endocrinology_t3_toxicosis",
     "baseCaseId": "add_endocrinology_t3_toxicosis",
     "department": "endocrinology",
-    "title": "T3型甲状腺毒症相关不适",
+    "title": "拿杯子时手发颤",
     "sex": "male",
     "ageRange": [
       31,
@@ -9395,7 +9395,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "T3型甲状腺毒症相关不适",
+    "initialLabel": "拿杯子时手发颤",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -9409,31 +9409,31 @@
       -52
     ],
     "labelProgression": [
-      "T3型甲状腺毒症相关不适",
+      "拿杯子时手发颤",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与T3型甲状腺毒症相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 31 岁。本次因疑似T3型甲状腺毒症就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是T3型甲状腺毒症，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 75 次/分，R 19 次/分，BP 113/71 mmHg，SpO₂ 97%。神清，专科查体见与T3型甲状腺毒症相符的教学体征。",
-    "handoffTip": "按T3型甲状腺毒症路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "这阵子手抖、心跳快，晚上也觉得热。",
+    "medicalRecord": "心悸、出汗和手抖逐渐明显。家属带来的两次院外甲功单，游离 T4 栏都没有越界，但另两栏持续异常。",
+    "patientStatement": "「杯子放在桌上没事，举到嘴边时水面直晃。」",
+    "physicalExam": "伸直双手时指尖细颤，掌心偏湿。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 31 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】T3型甲状腺毒症相关不适",
-      "presentIllness": "【虚构补充】近期出现与T3型甲状腺毒症相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】这阵子手抖、心跳快，晚上也觉得热。",
+      "presentIllness": "【虚构补充】就诊前两次送检均见 TSH 受抑、总 T3 升高而游离 T4 仍在本实验室参考范围。同期 TSH 受体抗体呈阳性。",
+      "pastHistory": "【虚构补充】核对本人带来的日常用药和近期影像检查记录，未见胺碘酮、甲状腺激素制剂或含碘造影剂暴露。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向T3型甲状腺毒症。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与T3型甲状腺毒症相符的教学体征。",
+      "physicalExam": "【虚构补充】伸直双手时指尖细颤，掌心偏湿。",
+      "specialtyExam": "【虚构补充】静坐时仍可触到偏快而规则的脉搏。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】T3型甲状腺毒症相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】已记录此次就诊表现，病因待分辨。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9458,31 +9458,31 @@
         "id": "ua",
         "displayName": "尿常规（UA）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「T3型甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次尿试纸未提示血尿或蛋白尿。"
       },
       {
         "id": "egfr",
         "displayName": "估算肾小球滤过率（eGFR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「T3型甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】估算滤过率未被实验室标记为降低。"
       },
       {
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「T3型甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血糖在报告单对应的参考范围。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「T3型甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】这份报告中转氨酶未升高。"
       },
       {
         "id": "crp",
         "displayName": "C反应蛋白（CRP）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「T3型甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 C 反应蛋白未升高。"
       }
     ],
     "diagnosisOptions": [
@@ -9531,28 +9531,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是T3型甲状腺毒症相关的症状，具体经过按教学情景整理。"
+      "text": "家属说他近来常把短袖穿到晚上，食量没减，腰带却比以前松。"
     },
     "referenceUrls": [
       "https://www.thyroid.org/"
     ],
-    "medicationNote": "本关按T3型甲状腺毒症的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按T3型甲状腺毒症完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对T3型甲状腺毒症相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略T3型甲状腺毒症的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -9561,7 +9561,7 @@
     "id": "add_endocrinology_amiodarone_thyrotoxic",
     "baseCaseId": "add_endocrinology_amiodarone_thyrotoxic",
     "department": "endocrinology",
-    "title": "胺碘酮相关甲状腺毒症相关不适",
+    "title": "心律随访时新出现消瘦",
     "sex": "female",
     "ageRange": [
       34,
@@ -9571,7 +9571,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "胺碘酮相关甲状腺毒症相关不适",
+    "initialLabel": "心律随访时新出现消瘦",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -9585,31 +9585,31 @@
       -30
     ],
     "labelProgression": [
-      "胺碘酮相关甲状腺毒症相关不适",
+      "心律随访时新出现消瘦",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与胺碘酮相关甲状腺毒症相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 34 岁。本次因疑似胺碘酮相关甲状腺毒症就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是胺碘酮相关甲状腺毒症，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 76 次/分，R 20 次/分，BP 114/72 mmHg，SpO₂ 98%。神清，专科查体见与胺碘酮相关甲状腺毒症相符的教学体征。",
-    "handoffTip": "按胺碘酮相关甲状腺毒症路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "衣服这阵子宽了，坐着时心跳也容易快。",
+    "medicalRecord": "心律随访者出现体重下降及手抖，近期甲功与开始心脏用药前不同。",
+    "patientStatement": "「之前心跳一直还算平稳，最近没怎么活动也觉得心慌。」",
+    "physicalExam": "手指伸直可见细颤；静息脉搏比先前随访记录快。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 34 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】胺碘酮相关甲状腺毒症相关不适",
-      "presentIllness": "【虚构补充】近期出现与胺碘酮相关甲状腺毒症相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】衣服这阵子宽了，坐着时心跳也容易快。",
+      "presentIllness": "【虚构补充】心内科既往随访记录显示，在持续服用胺碘酮期间，TSH 由原先范围降至受抑，同时游离 T4 和游离 T3 均升高。就诊前的彩色多普勒检查未见腺内血流增加，也未见明显结节；TSH 受体抗体阴性。",
+      "pastHistory": "【虚构补充】此前因心律问题长期随访，未记录原有甲状腺结构异常。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向胺碘酮相关甲状腺毒症。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与胺碘酮相关甲状腺毒症相符的教学体征。",
+      "physicalExam": "【虚构补充】手指伸直可见细颤；静息脉搏比先前随访记录快。",
+      "specialtyExam": "【虚构补充】颈前未触及明显腺体增大。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】胺碘酮相关甲状腺毒症相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】已记录此次就诊表现，病因待分辨。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9634,31 +9634,31 @@
         "id": "renal",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「胺碘酮相关甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次肾功能报告的肌酐未见升高。"
       },
       {
         "id": "cmp",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「胺碘酮相关甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血钠和血钾在报告所列范围。"
       },
       {
         "id": "hba1c",
         "displayName": "糖化血红蛋白（HbA1c）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「胺碘酮相关甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】糖化血红蛋白未被实验室标记为升高。"
       },
       {
         "id": "coag",
         "displayName": "凝血功能（凝血）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「胺碘酮相关甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】凝血报告所列凝血酶原时间未见延长。"
       },
       {
         "id": "albumin",
         "displayName": "血清白蛋白（Alb）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「胺碘酮相关甲状腺毒症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血清白蛋白在本实验室参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -9706,28 +9706,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是胺碘酮相关甲状腺毒症相关的症状，具体经过按教学情景整理。"
+      "text": "本人核对随身药单：为控制心律一直服用胺碘酮，开始服药前的甲功记录没有异常。近期没有另外接受含碘造影。"
     },
     "referenceUrls": [
       "https://www.thyroid.org/"
     ],
-    "medicationNote": "本关按胺碘酮相关甲状腺毒症的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按胺碘酮相关甲状腺毒症完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对胺碘酮相关甲状腺毒症相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略胺碘酮相关甲状腺毒症的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -9736,7 +9736,7 @@
     "id": "add_endocrinology_iodine_induced",
     "baseCaseId": "add_endocrinology_iodine_induced",
     "department": "endocrinology",
-    "title": "碘致甲状腺功能亢进相关不适",
+    "title": "影像检查之后出现怕热",
     "sex": "male",
     "ageRange": [
       37,
@@ -9746,7 +9746,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "碘致甲状腺功能亢进相关不适",
+    "initialLabel": "影像检查之后出现怕热",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -9760,31 +9760,31 @@
       -30
     ],
     "labelProgression": [
-      "碘致甲状腺功能亢进相关不适",
+      "影像检查之后出现怕热",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与碘致甲状腺功能亢进相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 37 岁。本次因疑似碘致甲状腺功能亢进就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是碘致甲状腺功能亢进，希望先把危险情况排除。」",
-    "physicalExam": "T 36.5℃，P 77 次/分，R 21 次/分，BP 115/73 mmHg，SpO₂ 99%。神清，专科查体见与碘致甲状腺功能亢进相符的教学体征。",
-    "handoffTip": "按碘致甲状腺功能亢进路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "前些日子做完增强扫描，隔了一阵才开始怕热、动不动就心慌。",
+    "medicalRecord": "既往甲状腺有多发结节，增强扫描前尚无心悸，检查数周后才出现持续怕热与心跳快。",
+    "patientStatement": "「扫完片子那天没觉得怎么样，是后来才总出汗，衣服也松了。」",
+    "physicalExam": "手掌偏暖，伸手时可见轻微颤动。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 37 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】碘致甲状腺功能亢进相关不适",
-      "presentIllness": "【虚构补充】近期出现与碘致甲状腺功能亢进相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】前些日子做完增强扫描，隔了一阵才开始怕热、动不动就心慌。",
+      "presentIllness": "【虚构补充】造影前的随访甲功在参考范围；外院增强 CT 使用含碘对比剂，随后数周出现不适。症状发生后的记录见 TSH 受抑，游离 T4、T3 均升高；同期尿碘提示近期碘负荷增加。",
+      "pastHistory": "【虚构补充】既往影像记录颈前腺体有多个结节。核对日常用药未见胺碘酮或甲状腺激素制剂。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向碘致甲状腺功能亢进。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与碘致甲状腺功能亢进相符的教学体征。",
+      "physicalExam": "【虚构补充】手掌偏暖，伸手时可见轻微颤动。",
+      "specialtyExam": "【虚构补充】颈前腺体触感不均，和旧超声记录为多发结节相符。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】碘致甲状腺功能亢进相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】已记录此次就诊表现，病因待分辨。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9809,31 +9809,31 @@
         "id": "bun",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「碘致甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次肾功能报告未标注尿素氮升高。"
       },
       {
         "id": "electrolytes",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「碘致甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血钠和血钾在报告所列范围。"
       },
       {
         "id": "hepatic",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「碘致甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】这份报告中转氨酶未升高。"
       },
       {
         "id": "pt_inr",
         "displayName": "凝血酶原时间/国际标准化比值（PT/INR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「碘致甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】凝血报告所列凝血酶原时间未见延长。"
       },
       {
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「碘致甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血气报告未标记氧分压降低或二氧化碳分压异常。"
       }
     ],
     "diagnosisOptions": [
@@ -9882,12 +9882,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是碘致甲状腺功能亢进相关的症状，具体经过按教学情景整理。"
+      "text": "家属带来两份有日期的记录：先是使用含碘对比剂的增强检查，再是数周后的激素复查，两者不是同一天。"
     },
     "referenceUrls": [
       "https://www.thyroid.org/"
     ],
-    "medicationNote": "本关按碘致甲状腺功能亢进的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -9895,7 +9895,7 @@
     "id": "add_endocrinology_subclinical_hyper",
     "baseCaseId": "add_endocrinology_subclinical_hyper",
     "department": "endocrinology",
-    "title": "亚临床甲状腺功能亢进相关不适",
+    "title": "两次体检同一栏偏低",
     "sex": "female",
     "ageRange": [
       40,
@@ -9905,7 +9905,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "亚临床甲状腺功能亢进相关不适",
+    "initialLabel": "两次体检同一栏偏低",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -9919,31 +9919,31 @@
       -52
     ],
     "labelProgression": [
-      "亚临床甲状腺功能亢进相关不适",
+      "两次体检同一栏偏低",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与亚临床甲状腺功能亢进相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 40 岁。本次因疑似亚临床甲状腺功能亢进就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是亚临床甲状腺功能亢进，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 78 次/分，R 22 次/分，BP 116/74 mmHg，SpO₂ 94%。神清，专科查体见与亚临床甲状腺功能亢进相符的教学体征。",
-    "handoffTip": "按亚临床甲状腺功能亢进路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "偶尔能感觉到心跳，主要是两次抽血都标了一栏偏低。",
+    "medicalRecord": "间歇轻微心悸，与持续数月的化验变化一同转来评估。没有报告明显体重变化。",
+    "patientStatement": "「平时还能照常上班，就是坐着有时会突然留意到心跳。」",
+    "physicalExam": "交流自如，伸臂时未见明显颤动。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 40 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】亚临床甲状腺功能亢进相关不适",
-      "presentIllness": "【虚构补充】近期出现与亚临床甲状腺功能亢进相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】偶尔能感觉到心跳，主要是两次抽血都标了一栏偏低。",
+      "presentIllness": "【虚构补充】间隔约三个月的两份甲功单上，TSH 均低于实验室下限，游离 T4 和总 T3 两次都在各自参考范围；无妊娠或近期急重病背景。",
+      "pastHistory": "【虚构补充】核对院外用药，未见甲状腺激素、胺碘酮或可抑制 TSH 的近期用药记录。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向亚临床甲状腺功能亢进。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与亚临床甲状腺功能亢进相符的教学体征。",
+      "physicalExam": "【虚构补充】交流自如，伸臂时未见明显颤动。",
+      "specialtyExam": "【虚构补充】静息时脉搏规则；检查当时本人未感觉心悸。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】亚临床甲状腺功能亢进相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】已记录此次就诊表现，病因待分辨。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9968,31 +9968,31 @@
         "id": "egfr",
         "displayName": "估算肾小球滤过率（eGFR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「亚临床甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】估算滤过率未被实验室标记为降低。"
       },
       {
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「亚临床甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血糖在报告单对应的参考范围。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「亚临床甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】这份报告中转氨酶未升高。"
       },
       {
         "id": "crp",
         "displayName": "C反应蛋白（CRP）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「亚临床甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 C 反应蛋白未升高。"
       },
       {
         "id": "ecg",
         "displayName": "心电图（ECG）",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「亚临床甲状腺功能亢进」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次记录为窦性心律，采集时未见房颤。"
       }
     ],
     "diagnosisOptions": [
@@ -10041,28 +10041,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是亚临床甲状腺功能亢进相关的症状，具体经过按教学情景整理。"
+      "text": "本人回忆两次抽血间隔约三个月，其间没有急重病，也没有自行服用甲状腺激素或胺碘酮。"
     },
     "referenceUrls": [
       "https://www.thyroid.org/"
     ],
-    "medicationNote": "本关按亚临床甲状腺功能亢进的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按亚临床甲状腺功能亢进完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对亚临床甲状腺功能亢进相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略亚临床甲状腺功能亢进的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -10247,7 +10247,7 @@
     "id": "add_endocrinology_central_hypothyroid",
     "baseCaseId": "add_endocrinology_central_hypothyroid",
     "department": "endocrinology",
-    "title": "中枢性甲减复发评估相关不适",
+    "title": "随访时又见原先的化验变化",
     "sex": "female",
     "ageRange": [
       46,
@@ -10257,7 +10257,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "中枢性甲减复发评估相关不适",
+    "initialLabel": "随访时又见原先的化验变化",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -10271,31 +10271,31 @@
       -30
     ],
     "labelProgression": [
-      "中枢性甲减复发评估相关不适",
+      "随访时又见原先的化验变化",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与中枢性甲减复发评估相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 46 岁。本次因疑似中枢性甲减复发评估就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是中枢性甲减复发评估，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 80 次/分，R 16 次/分，BP 118/76 mmHg，SpO₂ 96%。神清，专科查体见与中枢性甲减复发评估相符的教学体征。",
-    "handoffTip": "按中枢性甲减复发评估路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "最近又容易怕冷，做事比前一阵慢。",
+    "medicalRecord": "垂体区病变随访中，旧记录曾两次出现游离 T4 低于实验室下限而 TSH 不相应升高。此后在原有激素替代用药背景下，游离 T4 一度回到实验室参考区间；最近重新出现怕冷与乏力，复查再见旧日改变。此次评估尚不能确认复发病因。",
+    "patientStatement": "「别人在屋里觉得还好，我得再披件衣服。」",
+    "physicalExam": "皮肤偏干，触脉较慢，交流清楚。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 46 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】中枢性甲减复发评估相关不适",
-      "presentIllness": "【虚构补充】近期出现与中枢性甲减复发评估相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】最近又容易怕冷，做事比前一阵慢。",
+      "presentIllness": "【虚构补充】这次复诊前在同一实验室先后两次复核，游离 T4 均低于参考下限，同期 TSH 在参考范围内而未随之升高。旧随访单曾有同样组合，中间在原有激素替代用药背景下，游离 T4 回到本实验室参考范围。近期无急重病。此次结果与既往状态不同，但不单凭这两份单子确定再次失衡的原因。",
+      "pastHistory": "【虚构补充】有垂体区病变随访史；近数月的替代用药记录没有改变，核对未见自行停用或漏服，以及新加可能影响 TSH 判读的药物。复核报告未标注检验干扰，但这不足以排除全部干扰。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向中枢性甲减复发评估。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与中枢性甲减复发评估相符的教学体征。",
+      "physicalExam": "【虚构补充】皮肤偏干，触脉较慢，交流清楚。",
+      "specialtyExam": "【虚构补充】踝反射可引出，足部由跖屈回位稍慢。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】中枢性甲减复发评估相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】已记录此次就诊表现，病因待分辨。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10320,31 +10320,31 @@
         "id": "electrolytes",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「中枢性甲减复发评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血钠和血钾在报告所列范围。"
       },
       {
         "id": "hepatic",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「中枢性甲减复发评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】这份报告中转氨酶未升高。"
       },
       {
         "id": "pt_inr",
         "displayName": "凝血酶原时间/国际标准化比值（PT/INR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「中枢性甲减复发评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】凝血报告所列凝血酶原时间未见延长。"
       },
       {
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「中枢性甲减复发评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血气报告未标记氧分压降低或二氧化碳分压异常。"
       },
       {
         "id": "cortisol_acth",
         "displayName": "晨间皮质醇／促肾上腺皮质激素",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「中枢性甲减复发评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次晨间皮质醇及 ACTH 均在报告单对应时段的参考范围，未做动态试验。"
       }
     ],
     "diagnosisOptions": [
@@ -10392,28 +10392,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是中枢性甲减复发评估相关的症状，具体经过按教学情景整理。"
+      "text": "本人说多年前因垂体区病变持续随访，以前出现过类似怕冷、乏力，后来按照原有治疗方案随访时好转。近期没有自行改变原有用药，这次因症状再起而来评估。"
     },
     "referenceUrls": [
       "https://www.thyroid.org/"
     ],
-    "medicationNote": "本关按中枢性甲减复发评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按中枢性甲减复发评估完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对中枢性甲减复发评估相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略中枢性甲减复发评估的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -10422,7 +10422,7 @@
     "id": "add_endocrinology_thyroid_nodule",
     "baseCaseId": "add_endocrinology_thyroid_nodule",
     "department": "endocrinology",
-    "title": "甲状腺结节需细针评估相关不适",
+    "title": "扣衬衣领时摸到颈前包块",
     "sex": "male",
     "ageRange": [
       49,
@@ -10432,7 +10432,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "甲状腺结节需细针评估相关不适",
+    "initialLabel": "扣衬衣领时摸到颈前包块",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -10446,31 +10446,31 @@
       -52
     ],
     "labelProgression": [
-      "甲状腺结节需细针评估相关不适",
+      "扣衬衣领时摸到颈前包块",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与甲状腺结节需细针评估相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 49 岁。本次因疑似甲状腺结节需细针评估就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是甲状腺结节需细针评估，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 81 次/分，R 17 次/分，BP 119/77 mmHg，SpO₂ 97%。神清，专科查体见与甲状腺结节需细针评估相符的教学体征。",
-    "handoffTip": "按甲状腺结节需细针评估路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "换衣服时摸到颈前一处凸起，不痛。",
+    "medicalRecord": "查体集中在颈前的一处包块；旧甲功单 TSH 在参考范围。",
+    "patientStatement": "「不去摸都没留意，吃饭、说话没什么变化。」",
+    "physicalExam": "颈前一侧腺体区可触及局灶性包块，无压痛。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 49 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】甲状腺结节需细针评估相关不适",
-      "presentIllness": "【虚构补充】近期出现与甲状腺结节需细针评估相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】换衣服时摸到颈前一处凸起，不痛。",
+      "presentIllness": "【虚构补充】患者带来的颈部超声报告描述一处实性病灶，最大径超过一厘米，边界不规则、呈明显低回声，内部散在微小钙化；报告仅描述影像，尚无细胞学结论。",
+      "pastHistory": "【虚构补充】以往没有针对此处包块的细胞学报告。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向甲状腺结节需细针评估。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与甲状腺结节需细针评估相符的教学体征。",
+      "physicalExam": "【虚构补充】颈前一侧腺体区可触及局灶性包块，无压痛。",
+      "specialtyExam": "【虚构补充】未见弥漫性肿大，局部可触及的隆起与随身超声所标部位一致。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】甲状腺结节需细针评估相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】已记录此次就诊表现，病因待分辨。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10495,31 +10495,31 @@
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「甲状腺结节需细针评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血糖在报告单对应的参考范围。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「甲状腺结节需细针评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】这份报告中转氨酶未升高。"
       },
       {
         "id": "crp",
         "displayName": "C反应蛋白（CRP）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「甲状腺结节需细针评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 C 反应蛋白未升高。"
       },
       {
         "id": "ecg",
         "displayName": "心电图（ECG）",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「甲状腺结节需细针评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】采集时呈窦性心律。"
       },
       {
         "id": "pth",
         "displayName": "甲状旁腺激素（PTH）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「甲状腺结节需细针评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次测得的甲状旁腺激素在报告参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -10568,28 +10568,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是甲状腺结节需细针评估相关的症状，具体经过按教学情景整理。"
+      "text": "家属说这次是本人先摸到包块，随后才去做颈部超声，并非因为心慌或怕热去验血。"
     },
     "referenceUrls": [
       "https://www.thyroid.org/"
     ],
-    "medicationNote": "本关按甲状腺结节需细针评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按甲状腺结节需细针评估完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对甲状腺结节需细针评估相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略甲状腺结节需细针评估的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -10598,7 +10598,7 @@
     "id": "add_endocrinology_graves_orbit",
     "baseCaseId": "add_endocrinology_graves_orbit",
     "department": "endocrinology",
-    "title": "Graves眼病活动期相关不适",
+    "title": "眼胀痛、眼睑越来越红",
     "sex": "female",
     "ageRange": [
       52,
@@ -10608,7 +10608,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "Graves眼病活动期相关不适",
+    "initialLabel": "眼胀痛、眼睑越来越红",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -10622,31 +10622,31 @@
       -30
     ],
     "labelProgression": [
-      "Graves眼病活动期相关不适",
+      "眼胀痛、眼睑越来越红",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与Graves眼病活动期相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 52 岁。本次因疑似Graves眼病活动期就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是Graves眼病活动期，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 82 次/分，R 18 次/分，BP 120/78 mmHg，SpO₂ 98%。神清，专科查体见与Graves眼病活动期相符的教学体征。",
-    "handoffTip": "按Graves眼病活动期路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "两个眼睛后面胀痛，上下看东西更痛。",
+    "medicalRecord": "双眼近期出现软组织红肿，伴静息眼后痛和转动眼球时疼痛；主诉变化集中在眼部。",
+    "patientStatement": "「平视的时候眼后也痛，抬头看公交站牌时更明显。」",
+    "physicalExam": "双侧眼睑发红肿胀，结膜充血。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 52 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】Graves眼病活动期相关不适",
-      "presentIllness": "【虚构补充】近期出现与Graves眼病活动期相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】两个眼睛后面胀痛，上下看东西更痛。",
+      "presentIllness": "【虚构补充】症状先后从眼睑肿胀发展到持续发红和转眼痛。此前因心悸抽血发现 TSH 受抑，游离 T4 升高；就诊前的免疫检测报告显示 TSH 受体抗体阳性。",
+      "pastHistory": "【虚构补充】此前有上述激素和抗体复查记录，此次主要为眼部症状变化而来。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向Graves眼病活动期。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与Graves眼病活动期相符的教学体征。",
+      "physicalExam": "【虚构补充】双侧眼睑发红肿胀，结膜充血。",
+      "specialtyExam": "【虚构补充】双眼略向前突出；上下转动眼球时，患者能明确指出眼后痛比平视时更重。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】Graves眼病活动期相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】已记录此次就诊表现，病因待分辨。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10671,31 +10671,31 @@
         "id": "hba1c",
         "displayName": "糖化血红蛋白（HbA1c）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「Graves眼病活动期」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】糖化血红蛋白未被实验室标记为升高。"
       },
       {
         "id": "coag",
         "displayName": "凝血功能（凝血）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「Graves眼病活动期」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】凝血报告所列凝血酶原时间未见延长。"
       },
       {
         "id": "albumin",
         "displayName": "血清白蛋白（Alb）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「Graves眼病活动期」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血清白蛋白在本实验室参考范围。"
       },
       {
         "id": "cxr",
         "displayName": "胸部 X 线摄影（胸片）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「Graves眼病活动期」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】胸片未报告局灶性肺部阴影。"
       },
       {
         "id": "prolactin",
         "displayName": "泌乳素（PRL）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「Graves眼病活动期」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血中泌乳素未高于报告所列范围。"
       }
     ],
     "diagnosisOptions": [
@@ -10744,12 +10744,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是Graves眼病活动期相关的症状，具体经过按教学情景整理。"
+      "text": "本人说家人最初注意到的是眼皮肿，后来照镜子连眼白也发红。"
     },
     "referenceUrls": [
       "https://www.thyroid.org/"
     ],
-    "medicationNote": "本关按Graves眼病活动期的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -11284,7 +11284,7 @@
     "id": "add_endocrinology_pth_independent_hyperca",
     "baseCaseId": "add_endocrinology_pth_independent_hyperca",
     "department": "endocrinology",
-    "title": "非PTH依赖性高钙血症相关不适",
+    "title": "体检血样的异常标记持续存在",
     "sex": "female",
     "ageRange": [
       64,
@@ -11294,7 +11294,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "非PTH依赖性高钙血症相关不适",
+    "initialLabel": "体检血样的异常标记持续存在",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -11308,31 +11308,31 @@
       -30
     ],
     "labelProgression": [
-      "非PTH依赖性高钙血症相关不适",
+      "体检血样的异常标记持续存在",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与非PTH依赖性高钙血症相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 64 岁。本次因疑似非PTH依赖性高钙血症就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是非PTH依赖性高钙血症，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 86 次/分，R 22 次/分，BP 124/70 mmHg，SpO₂ 96%。神清，专科查体见与非PTH依赖性高钙血症相符的教学体征。",
-    "handoffTip": "按非PTH依赖性高钙血症路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "因上次体检提示钙代谢异常，再带化验单来核对。",
+    "medicalRecord": "第一次体检及另日复查均见离子钙高于参考上限、同期 PTH 受抑。两次抽血的原甲功报告也留有同日测定记录。此次拟明确持续异常的具体病因，尚无病因结论。",
+    "patientStatement": "「最初体检时医生让我复查，我自己并没感觉到明显变化。」",
+    "physicalExam": "就诊时神志清楚，交流顺畅；未观察到明显手部颤动。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 64 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】非PTH依赖性高钙血症相关不适",
-      "presentIllness": "【虚构补充】近期出现与非PTH依赖性高钙血症相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】因上次体检提示钙代谢异常，再带化验单来核对。",
+      "presentIllness": "【虚构补充】第一次体检与另日复查均见轻度离子钙升高、同期 PTH 明显低于参考范围；核对两次同日报告所列 TSH、游离 T4 和总 T3，均在各自参考范围。迄今未明确钙代谢异常的具体病因。",
+      "pastHistory": "【虚构补充】核对既往检查与用药，现有资料还不足以确定具体病因。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向非PTH依赖性高钙血症。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与非PTH依赖性高钙血症相符的教学体征。",
+      "physicalExam": "【虚构补充】就诊时神志清楚，交流顺畅；未观察到明显手部颤动。",
+      "specialtyExam": "【虚构补充】本次查体没有病因定位性的发现。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】非PTH依赖性高钙血症相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，需进一步核对。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11357,31 +11357,31 @@
         "id": "pt_inr",
         "displayName": "凝血酶原时间/国际标准化比值（PT/INR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「非PTH依赖性高钙血症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】凝血报告所列凝血酶原时间未见延长。"
       },
       {
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「非PTH依赖性高钙血症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血气报告未标记氧分压降低或二氧化碳分压异常。"
       },
       {
         "id": "cortisol_acth",
         "displayName": "晨间皮质醇／促肾上腺皮质激素",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「非PTH依赖性高钙血症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次晨间皮质醇及 ACTH 均在报告单对应时段的参考范围，未做动态试验。"
       },
       {
         "id": "igf1",
         "displayName": "胰岛素样生长因子1（IGF-1）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「非PTH依赖性高钙血症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】IGF-1 在报告给出的年龄适用参考范围。"
       },
       {
         "id": "c_peptide",
         "displayName": "胰岛素与C肽",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「非PTH依赖性高钙血症」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告列有同步空腹采样的胰岛素和C肽，未标记低于或高于对应的参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -11430,28 +11430,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是非PTH依赖性高钙血症相关的症状，具体经过按教学情景整理。"
+      "text": "患者本人带来两次不同日期的体检和复查单，说第一次没有察觉不适，后来按约又复查了相关项目，此次希望了解持续异常的原因。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按非PTH依赖性高钙血症的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按非PTH依赖性高钙血症完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对非PTH依赖性高钙血症相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略非PTH依赖性高钙血症的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -11619,7 +11619,7 @@
     "id": "add_endocrinology_paget",
     "baseCaseId": "add_endocrinology_paget",
     "department": "endocrinology",
-    "title": "Paget骨病相关不适",
+    "title": "大腿一侧越来越发沉疼痛",
     "sex": "female",
     "ageRange": [
       70,
@@ -11629,7 +11629,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "Paget骨病相关不适",
+    "initialLabel": "大腿一侧越来越发沉疼痛",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -11643,31 +11643,31 @@
       -30
     ],
     "labelProgression": [
-      "Paget骨病相关不适",
+      "大腿一侧越来越发沉疼痛",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与Paget骨病相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 70 岁。本次因疑似Paget骨病就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是Paget骨病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 88 次/分，R 16 次/分，BP 126/72 mmHg，SpO₂ 98%。神清，专科查体见与Paget骨病相符的教学体征。",
-    "handoffTip": "按Paget骨病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "一条腿长期酸痛，最近走远路更明显。",
+    "medicalRecord": "慢性局灶骨痛，旧股骨片同时见骨质硬化和透亮区、局部骨增粗及形态改变，骨代谢相关化验也有异常。",
+    "patientStatement": "「右边大腿痛了很久，跟另一条腿不太一样。」",
+    "physicalExam": "步行慢，右侧大腿活动牵涉疼痛。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 70 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】Paget骨病相关不适",
-      "presentIllness": "【虚构补充】近期出现与Paget骨病相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】一条腿长期酸痛，最近走远路更明显。",
+      "presentIllness": "【虚构补充】既有下肢 X 线报告记录同段股骨有混合性骨溶解和硬化、皮质增厚、骨外形扩大及变形。院外化验中骨特异性碱性磷酸酶升高。",
+      "pastHistory": "【虚构补充】本次带来的是既往针对疼痛所做下肢影像，和本轮胸部摄影订单不同。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向Paget骨病。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与Paget骨病相符的教学体征。",
+      "physicalExam": "【虚构补充】步行慢，右侧大腿活动牵涉疼痛。",
+      "specialtyExam": "【虚构补充】有局灶骨性外形改变；未据此单项下结论。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】Paget骨病相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，需进一步核对。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11692,31 +11692,31 @@
         "id": "albumin",
         "displayName": "血清白蛋白（Alb）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「Paget骨病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血清白蛋白在本实验室参考范围。"
       },
       {
         "id": "cxr",
         "displayName": "胸部 X 线摄影（胸片）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「Paget骨病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】胸片未报告局灶性肺部阴影。"
       },
       {
         "id": "prolactin",
         "displayName": "泌乳素（PRL）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「Paget骨病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血中泌乳素未高于报告所列范围。"
       },
       {
         "id": "gtt",
         "displayName": "口服葡萄糖耐量试验",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「Paget骨病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告列出的空腹和负荷后血糖未超出该试验适用的界限。"
       },
       {
         "id": "metanephrines",
         "displayName": "血浆游离甲氧基肾上腺素类",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「Paget骨病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告中两项血浆游离甲氧基肾上腺素类均未标记升高。"
       }
     ],
     "diagnosisOptions": [
@@ -11764,28 +11764,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是Paget骨病相关的症状，具体经过按教学情景整理。"
+      "text": "本人说这次是单侧疼痛缓慢加重，起初并未关注，之前骨科因疼痛做过针对性影像检查。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按Paget骨病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按Paget骨病完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对Paget骨病相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略Paget骨病的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -11794,7 +11794,7 @@
     "id": "add_endocrinology_adrenal_incidentaloma",
     "baseCaseId": "add_endocrinology_adrenal_incidentaloma",
     "department": "endocrinology",
-    "title": "肾上腺偶发瘤功能评估相关不适",
+    "title": "另一项影像检查偶然发现团块",
     "sex": "male",
     "ageRange": [
       73,
@@ -11804,7 +11804,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "肾上腺偶发瘤功能评估相关不适",
+    "initialLabel": "另一项影像检查偶然发现团块",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -11818,31 +11818,31 @@
       -30
     ],
     "labelProgression": [
-      "肾上腺偶发瘤功能评估相关不适",
+      "另一项影像检查偶然发现团块",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与肾上腺偶发瘤功能评估相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 73 岁。本次因疑似肾上腺偶发瘤功能评估就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是肾上腺偶发瘤功能评估，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 89 次/分，R 17 次/分，BP 127/73 mmHg，SpO₂ 99%。神清，专科查体见与肾上腺偶发瘤功能评估相符的教学体征。",
-    "handoffTip": "按肾上腺偶发瘤功能评估路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "此前检查腹部时偶然发现一处团块，来咨询这处影像异常。",
+    "medicalRecord": "非肾上腺疾病指征下取得的腹部影像偶然发现单侧肾上腺区团块。既往无系统功能评估记录，本次重点是核对该区域的激素状态。",
+    "patientStatement": "「做片子本来不是因为这个问题，报告上多写了一处发现。」",
+    "physicalExam": "神志清楚，交流自然。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 73 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】肾上腺偶发瘤功能评估相关不适",
-      "presentIllness": "【虚构补充】近期出现与肾上腺偶发瘤功能评估相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】此前检查腹部时偶然发现一处团块，来咨询这处影像异常。",
+      "presentIllness": "【虚构补充】随身 CT 报告描述单侧肾上腺区均匀实性病灶，未报告侵袭周围组织的表现。此次病灶是在别的检查目的下发现，现无足够资料判定具体功能；尚无抑制筛查资料。",
+      "pastHistory": "【虚构补充】病灶发现前未因已知激素异常进行定向肾上腺影像。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向肾上腺偶发瘤功能评估。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与肾上腺偶发瘤功能评估相符的教学体征。",
+      "physicalExam": "【虚构补充】神志清楚，交流自然。",
+      "specialtyExam": "【虚构补充】当前未见明确能够直接确定激素来源的外观体征。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】肾上腺偶发瘤功能评估相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，需进一步核对。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11867,31 +11867,31 @@
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「肾上腺偶发瘤功能评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血气报告未标记氧分压降低或二氧化碳分压异常。"
       },
       {
         "id": "cortisol_acth",
         "displayName": "晨间皮质醇／促肾上腺皮质激素",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「肾上腺偶发瘤功能评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次晨间皮质醇及 ACTH 均在报告单对应时段的参考范围，未做动态试验。"
       },
       {
         "id": "igf1",
         "displayName": "胰岛素样生长因子1（IGF-1）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「肾上腺偶发瘤功能评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】IGF-1 在报告给出的年龄适用参考范围。"
       },
       {
         "id": "c_peptide",
         "displayName": "胰岛素与C肽",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「肾上腺偶发瘤功能评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告列有同步空腹采样的胰岛素和C肽，未标记低于或高于对应的参考范围。"
       },
       {
         "id": "arr_screen",
         "displayName": "醛固酮／肾素比值（ARR）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「肾上腺偶发瘤功能评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告提供醛固酮和肾素比值，未标注超过该实验室筛查界限；尚未单独核实采样条件。"
       }
     ],
     "diagnosisOptions": [
@@ -11939,28 +11939,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是肾上腺偶发瘤功能评估相关的症状，具体经过按教学情景整理。"
+      "text": "家属说腹部扫描最初是为别的情况，没有因激素过多的症状专门寻找病灶；既往未完成全面激素评估。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按肾上腺偶发瘤功能评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按肾上腺偶发瘤功能评估完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对肾上腺偶发瘤功能评估相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略肾上腺偶发瘤功能评估的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -11969,7 +11969,7 @@
     "id": "add_endocrinology_macs",
     "baseCaseId": "add_endocrinology_macs",
     "department": "endocrinology",
-    "title": "轻度自主皮质醇分泌相关不适",
+    "title": "无明显新体征的影像复查",
     "sex": "female",
     "ageRange": [
       76,
@@ -11979,7 +11979,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "轻度自主皮质醇分泌相关不适",
+    "initialLabel": "无明显新体征的影像复查",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -11993,31 +11993,31 @@
       -52
     ],
     "labelProgression": [
-      "轻度自主皮质醇分泌相关不适",
+      "无明显新体征的影像复查",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与轻度自主皮质醇分泌相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 76 岁。本次因疑似轻度自主皮质醇分泌就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是轻度自主皮质醇分泌，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 90 次/分，R 18 次/分，BP 128/74 mmHg，SpO₂ 94%。神清，专科查体见与轻度自主皮质醇分泌相符的教学体征。",
-    "handoffTip": "按轻度自主皮质醇分泌路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "腹部影像有一处团块，近几个月血压随访也不太平稳。",
+    "medicalRecord": "腹部影像曾偶然发现肾上腺区团块。既有晨间 ACTH 偏低，院外过夜地塞米松抑制筛查记录皮质醇未充分下降，未记载典型显性外观；此次尚待本轮复核。",
+    "patientStatement": "「平时不觉得和过去有什么明显不同，上次随访让我把复查资料带来。」",
+    "physicalExam": "本次未见明确宽紫纹或明显自发瘀斑；起身动作未见显著近端无力表现。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 76 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】轻度自主皮质醇分泌相关不适",
-      "presentIllness": "【虚构补充】近期出现与轻度自主皮质醇分泌相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】腹部影像有一处团块，近几个月血压随访也不太平稳。",
+      "presentIllness": "【虚构补充】院外影像描述单侧肾上腺病灶。既往晨间 ACTH 低，已完成的过夜地塞米松抑制筛查未达到该试验报告所列的排除界限；低 ACTH 是解释来源的支持线索，但不能独立确定来源。原记录没有提示明显的外源激素暴露，此次同类别结果尚待本轮复核，与旧单分别解读。",
+      "pastHistory": "【虚构补充】有长期血压随访史。核对旧报告的采样及用药记录，没有发现外源糖皮质激素或明显改变检验解释的近期用药；未知因素尚不能完全排除。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向轻度自主皮质醇分泌。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与轻度自主皮质醇分泌相符的教学体征。",
+      "physicalExam": "【虚构补充】本次未见明确宽紫纹或明显自发瘀斑；起身动作未见显著近端无力表现。",
+      "specialtyExam": "【虚构补充】此次复诊以既有影像和激素结果为主要线索，不单凭外观下结论。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】轻度自主皮质醇分泌相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，需进一步核对。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12042,31 +12042,31 @@
         "id": "ecg",
         "displayName": "心电图（ECG）",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「轻度自主皮质醇分泌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】采集时呈窦性心律。"
       },
       {
         "id": "pth",
         "displayName": "甲状旁腺激素（PTH）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「轻度自主皮质醇分泌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次测得的甲状旁腺激素在报告参考范围。"
       },
       {
         "id": "endo_cortisol_screen",
         "displayName": "皮质醇节律与抑制筛查",
         "timeCost": 40,
-        "result": "【游戏模拟检查】围绕「轻度自主皮质醇分泌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮过夜地塞米松抑制筛查的皮质醇未降到报告所列排除界限内，与既往方向一致；本份报告未列足以独立解释昼夜节律的单项数据。结果仍需与既往 ACTH 和可能影响判读的因素一并评估。"
       },
       {
         "id": "thyroid_antibodies",
         "displayName": "甲状腺自身抗体",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「轻度自主皮质醇分泌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮筛查的甲状腺过氧化物酶抗体及甲状腺球蛋白抗体未被标记为阳性。"
       },
       {
         "id": "bone_density",
         "displayName": "双能X线骨密度",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「轻度自主皮质醇分泌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份报告将腰椎骨量归入降低的范围，其他部位未给出可独立解释的结果。"
       }
     ],
     "diagnosisOptions": [
@@ -12115,28 +12115,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是轻度自主皮质醇分泌相关的症状，具体经过按教学情景整理。"
+      "text": "本人带来院外已经完成的过夜地塞米松抑制筛查报告，病史核对未记录外源性糖皮质激素暴露；最近没有察觉新发的明显瘀斑或宽紫纹。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按轻度自主皮质醇分泌的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按轻度自主皮质醇分泌完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对轻度自主皮质醇分泌相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略轻度自主皮质醇分泌的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -12321,7 +12321,7 @@
     "id": "add_endocrinology_adrenal_ca",
     "baseCaseId": "add_endocrinology_adrenal_ca",
     "department": "endocrinology",
-    "title": "肾上腺皮质癌相关不适",
+    "title": "既往腹部肿物的病理复核",
     "sex": "female",
     "ageRange": [
       24,
@@ -12331,7 +12331,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "肾上腺皮质癌相关不适",
+    "initialLabel": "既往腹部肿物的病理复核",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -12345,31 +12345,31 @@
       -30
     ],
     "labelProgression": [
-      "肾上腺皮质癌相关不适",
+      "既往腹部肿物的病理复核",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与肾上腺皮质癌相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 24 岁。本次因疑似肾上腺皮质癌就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是肾上腺皮质癌，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 92 次/分，R 20 次/分，BP 130/76 mmHg，SpO₂ 96%。神清，专科查体见与肾上腺皮质癌相符的教学体征。",
-    "handoffTip": "按肾上腺皮质癌路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "以前腹部影像发现一处肿物，现在带专科资料来复核。",
+    "medicalRecord": "既往肾上腺区实性肿物有专科切除标本；病理记载皮质来源的细胞、明显异常核分裂及侵袭表现，当前再次复核病程。",
+    "patientStatement": "「前次腹部肿物已有专科切除标本报告，这回带了复核资料来。」",
+    "physicalExam": "神志清楚，可独立讲述既往检查经过。",
+    "handoffTip": "交班时说明症状怎样变化、哪些结果已核实、哪些事项还需要复评。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 24 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】肾上腺皮质癌相关不适",
-      "presentIllness": "【虚构补充】近期出现与肾上腺皮质癌相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】以前腹部影像发现一处肿物，现在带专科资料来复核。",
+      "presentIllness": "【虚构补充】外院既往切除标本报告的组织来源指向肾上腺皮质细胞，非嗜酸细胞型；描述高级别核形态、异常有丝分裂、坏死、静脉及包膜浸润等多项特征。此次尚无新的组织学报告，未宣称新病灶或确定分期。",
+      "pastHistory": "【虚构补充】既往肿物及切除标本为院外已经发生的事件；此关没有安排切除或穿刺，不擅自填写本次术式、分期或治疗决定。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向肾上腺皮质癌。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与肾上腺皮质癌相符的教学体征。",
+      "physicalExam": "【虚构补充】神志清楚，可独立讲述既往检查经过。",
+      "specialtyExam": "【虚构补充】本次查体没有据以确定组织来源或肿物性质的特异体征。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】肾上腺皮质癌相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，需进一步核对。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12394,31 +12394,31 @@
         "id": "cortisol_acth",
         "displayName": "晨间皮质醇／促肾上腺皮质激素",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「肾上腺皮质癌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次晨间皮质醇及 ACTH 均在报告单对应时段的参考范围，未做动态试验。"
       },
       {
         "id": "igf1",
         "displayName": "胰岛素样生长因子1（IGF-1）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「肾上腺皮质癌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】IGF-1 在报告给出的年龄适用参考范围。"
       },
       {
         "id": "c_peptide",
         "displayName": "胰岛素与C肽",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「肾上腺皮质癌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告列有同步空腹采样的胰岛素和C肽，未标记低于或高于对应的参考范围。"
       },
       {
         "id": "arr_screen",
         "displayName": "醛固酮／肾素比值（ARR）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「肾上腺皮质癌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告提供醛固酮和肾素比值，未标注超过该实验室筛查界限；尚未单独核实采样条件。"
       },
       {
         "id": "testosterone_lh",
         "displayName": "性腺激素轴检查",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「肾上腺皮质癌」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮性腺轴报告中睾酮未高于适用范围；LH 有测量记录但缺少对应周期背景，不能独立判读。"
       }
     ],
     "diagnosisOptions": [
@@ -12466,12 +12466,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是肾上腺皮质癌相关的症状，具体经过按教学情景整理。"
+      "text": "本人说明旧影像、切除标本病理及后续检查记录为不同日期；目前还未获得此次复查的完整结论。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按肾上腺皮质癌的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -12479,7 +12479,7 @@
     "id": "add_endocrinology_congenital_adrenal",
     "baseCaseId": "add_endocrinology_congenital_adrenal",
     "department": "endocrinology",
-    "title": "非经典型先天性肾上腺皮质增生相关不适",
+    "title": "多年皮肤和发育记录复查",
     "sex": "male",
     "ageRange": [
       27,
@@ -12489,7 +12489,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "非经典型先天性肾上腺皮质增生相关不适",
+    "initialLabel": "多年皮肤和发育记录复查",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -12503,31 +12503,31 @@
       -52
     ],
     "labelProgression": [
-      "非经典型先天性肾上腺皮质增生相关不适",
+      "多年皮肤和发育记录复查",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与非经典型先天性肾上腺皮质增生相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 27 岁。本次因疑似非经典型先天性肾上腺皮质增生就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是非经典型先天性肾上腺皮质增生，希望先把危险情况排除。」",
-    "physicalExam": "T 36.5℃，P 93 次/分，R 21 次/分，BP 131/77 mmHg，SpO₂ 97%。神清，专科查体见与非经典型先天性肾上腺皮质增生相符的教学体征。",
-    "handoffTip": "按非经典型先天性肾上腺皮质增生路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "因青春期发育记录与近期专科激素化验异常来复查。",
+    "medicalRecord": "童年曾有提前出现的体毛及骨龄超前记录，成年随访时院外类固醇谱提示特定合成途径异常。",
+    "patientStatement": "「小时候的体毛和长个速度比同龄人早，现在主要想弄清旧化验。」",
+    "physicalExam": "患者清醒，交谈顺畅；面部有反复痤疮留下的痕迹。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 27 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】非经典型先天性肾上腺皮质增生相关不适",
-      "presentIllness": "【虚构补充】近期出现与非经典型先天性肾上腺皮质增生相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】因青春期发育记录与近期专科激素化验异常来复查。",
+      "presentIllness": "【虚构补充】专科既往复核记录中，晨间17-羟孕酮已升高，完整的促肾上腺皮质激素刺激后类固醇谱显示该前体明显上升，并与21-羟化环节异常的生化组合相符。院外记录有与较轻表型相符的CYP21A2双等位致病变异判读，未报告婴儿期失盐危象。",
+      "pastHistory": "【虚构补充】既往专科评估过童年及青春期提前出现的发育相关迹象；上述刺激后类固醇谱已在院外完成，与本轮皮质醇节律及抑制筛查不是相同检查。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向非经典型先天性肾上腺皮质增生。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与非经典型先天性肾上腺皮质增生相符的教学体征。",
+      "physicalExam": "【虚构补充】患者清醒，交谈顺畅；面部有反复痤疮留下的痕迹。",
+      "specialtyExam": "【虚构补充】当前查体不能仅凭外观区分激素合成途径。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】非经典型先天性肾上腺皮质增生相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12552,31 +12552,31 @@
         "id": "pth",
         "displayName": "甲状旁腺激素（PTH）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「非经典型先天性肾上腺皮质增生」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮 PTH 位于报告参考范围。原订单未提供同期钙、磷测定，不能据此独立解释钙磷代谢或判断本例肾上腺激素合成环节。"
       },
       {
         "id": "endo_cortisol_screen",
         "displayName": "皮质醇节律与抑制筛查",
         "timeCost": 40,
-        "result": "【游戏模拟检查】围绕「非经典型先天性肾上腺皮质增生」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮皮质醇晚间较晨间降低，已有抑制筛查报告记载达到实验室所列的抑制界限。 本项不是就诊前已经实施的刺激后类固醇谱。"
       },
       {
         "id": "thyroid_antibodies",
         "displayName": "甲状腺自身抗体",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「非经典型先天性肾上腺皮质增生」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮筛查的甲状腺过氧化物酶抗体及甲状腺球蛋白抗体未被标记为阳性。"
       },
       {
         "id": "bone_density",
         "displayName": "双能X线骨密度",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「非经典型先天性肾上腺皮质增生」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份报告将腰椎骨量归入降低的范围，其他部位未给出可独立解释的结果。"
       },
       {
         "id": "vitamin_d",
         "displayName": "25羟维生素D",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「非经典型先天性肾上腺皮质增生」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次25羟维生素D未被报告标记低于适用范围。"
       }
     ],
     "diagnosisOptions": [
@@ -12625,28 +12625,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是非经典型先天性肾上腺皮质增生相关的症状，具体经过按教学情景整理。"
+      "text": "家属记得他童年体毛出现偏早；婴儿期没有反复脱水等病史，儿童期未因明显激素缺乏反复住院。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按非经典型先天性肾上腺皮质增生的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按非经典型先天性肾上腺皮质增生完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，并交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对非经典型先天性肾上腺皮质增生相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略非经典型先天性肾上腺皮质增生的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -12831,7 +12831,7 @@
     "id": "add_endocrinology_apparent_mineralocorticoid",
     "baseCaseId": "add_endocrinology_apparent_mineralocorticoid",
     "department": "endocrinology",
-    "title": "表观盐皮质激素过多相关不适",
+    "title": "从童年起的血压异常复评",
     "sex": "male",
     "ageRange": [
       33,
@@ -12841,7 +12841,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "表观盐皮质激素过多相关不适",
+    "initialLabel": "从童年起的血压异常复评",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -12855,31 +12855,31 @@
       -30
     ],
     "labelProgression": [
-      "表观盐皮质激素过多相关不适",
+      "从童年起的血压异常复评",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与表观盐皮质激素过多相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 33 岁。本次因疑似表观盐皮质激素过多就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是表观盐皮质激素过多，希望先把危险情况排除。」",
-    "physicalExam": "T 36.7℃，P 95 次/分，R 23 次/分，BP 133/79 mmHg，SpO₂ 99%。神清，专科查体见与表观盐皮质激素过多相符的教学体征。",
-    "handoffTip": "按表观盐皮质激素过多路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "年轻时就有血压异常，近来又因疲乏复核。",
+    "medicalRecord": "儿童期开始的高血压和反复低钾，既往肾素、醛固酮同时偏低；旧遗传及代谢报告有支持性资料。",
+    "patientStatement": "「我小时候体检血压就比同龄人偏高，后来一直有随访。」",
+    "physicalExam": "静坐配合测量，登记血压仍高于参考范围。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 33 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】表观盐皮质激素过多相关不适",
-      "presentIllness": "【虚构补充】近期出现与表观盐皮质激素过多相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】年轻时就有血压异常，近来又因疲乏复核。",
+      "presentIllness": "【虚构补充】旧随访单记载血钾降低、碳酸氢盐偏高，肾素和醛固酮均受抑；尿中皮质醇相关代谢物相对可的松相关代谢物的比值升高。专科遗传评估有 HSD11B2 双等位致病变异判读。",
+      "pastHistory": "【虚构补充】有从儿童期起的血压随访史；用药和食品暴露记录未发现可以解释该长期模式的甘草成分暴露。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向表观盐皮质激素过多。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与表观盐皮质激素过多相符的教学体征。",
+      "physicalExam": "【虚构补充】静坐配合测量，登记血压仍高于参考范围。",
+      "specialtyExam": "【虚构补充】床旁没有可单独定位激素病因的特异表现。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】表观盐皮质激素过多相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12904,31 +12904,31 @@
         "id": "igf1",
         "displayName": "胰岛素样生长因子1（IGF-1）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「表观盐皮质激素过多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】IGF-1 在报告给出的年龄适用参考范围。"
       },
       {
         "id": "c_peptide",
         "displayName": "胰岛素与C肽",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「表观盐皮质激素过多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告列有同步空腹采样的胰岛素和C肽，未标记低于或高于对应的参考范围。"
       },
       {
         "id": "arr_screen",
         "displayName": "醛固酮／肾素比值（ARR）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「表观盐皮质激素过多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮同份报告中醛固酮与肾素均被标记偏低；单凭比值不确定病因。"
       },
       {
         "id": "testosterone_lh",
         "displayName": "性腺激素轴检查",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「表观盐皮质激素过多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告睾酮及LH未超出对应参考范围，不就其他性激素作推断。"
       },
       {
         "id": "head_ct",
         "displayName": "头颅计算机断层扫描（头颅 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「表观盐皮质激素过多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次头颅CT未报告明显出血或占位性改变。"
       }
     ],
     "diagnosisOptions": [
@@ -12977,28 +12977,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是表观盐皮质激素过多相关的症状，具体经过按教学情景整理。"
+      "text": "家属说明血压升高在儿童期已有记录，家里保存童年肾素及电解质检查单；既往核对没有长期接触含甘草成分产品。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按表观盐皮质激素过多的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按表观盐皮质激素过多完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，并交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对表观盐皮质激素过多相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略表观盐皮质激素过多的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -13007,7 +13007,7 @@
     "id": "add_endocrinology_licorice_htn",
     "baseCaseId": "add_endocrinology_licorice_htn",
     "department": "endocrinology",
-    "title": "甘草相关假性醛固酮增多相关不适",
+    "title": "近期日常饮食改变与血压偏高",
     "sex": "female",
     "ageRange": [
       36,
@@ -13017,7 +13017,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "甘草相关假性醛固酮增多相关不适",
+    "initialLabel": "近期日常饮食改变与血压偏高",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -13031,31 +13031,31 @@
       -52
     ],
     "labelProgression": [
-      "甘草相关假性醛固酮增多相关不适",
+      "近期日常饮食改变与血压偏高",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与甘草相关假性醛固酮增多相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 36 岁。本次因疑似甘草相关假性醛固酮增多就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是甘草相关假性醛固酮增多，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 96 次/分，R 16 次/分，BP 134/68 mmHg，SpO₂ 94%。神清，专科查体见与甘草相关假性醛固酮增多相符的教学体征。",
-    "handoffTip": "按甘草相关假性醛固酮增多路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "最近一次血压和血钾异常有所缓解，因仍有疲乏来复核。",
+    "medicalRecord": "近期曾因血压升高、低钾就诊，同期肾素及醛固酮均受抑。配料记录核实新近甘草成分暴露先于发病；之后接触结束的院外随访显示血钾及配对激素改善，血压亦回落。",
+    "patientStatement": "「之前血压高、腿发软，后来那阵子日常饮食变回原来习惯，复查结果好了一些，今天想再看一次。」",
+    "physicalExam": "本轮登记血压较此前异常期回落，仍高于个人早期随访记录。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 36 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】甘草相关假性醛固酮增多相关不适",
-      "presentIllness": "【虚构补充】近期出现与甘草相关假性醛固酮增多相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】最近一次血压和血钾异常有所缓解，因仍有疲乏来复核。",
+      "presentIllness": "【虚构补充】较早的体检中血压、血钾未提示异常。接触含甘草的食品或草本制品期间，院外同期记录出现低钾、血压升高及肾素、醛固酮均偏低。之后该段产品接触已结束，另一日期的院外随访单显示血钾回到该实验室参考范围，肾素及醛固酮均较异常期回升，登记血压亦低于那次异常期，但仍较个人早期记录为高。本次因疲乏来复核；本轮尚无新钾或配对激素报告。",
+      "pastHistory": "【虚构补充】既往配料与就诊时间记录核实接触先于上述变化；既往随访记录也明确在接触结束之后检查有相应恢复趋势。没有可靠摄入量记录，也不能仅依这一时间关系排除所有其他病因。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向甘草相关假性醛固酮增多。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与甘草相关假性醛固酮增多相符的教学体征。",
+      "physicalExam": "【虚构补充】本轮登记血压较此前异常期回落，仍高于个人早期随访记录。",
+      "specialtyExam": "【虚构补充】查体未能仅凭外观确定肾素异常的机制。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】甘草相关假性醛固酮增多相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13080,31 +13080,31 @@
         "id": "endo_cortisol_screen",
         "displayName": "皮质醇节律与抑制筛查",
         "timeCost": 40,
-        "result": "【游戏模拟检查】围绕「甘草相关假性醛固酮增多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮皮质醇晚间较晨间降低，已有抑制筛查报告记载达到实验室所列的抑制界限。"
       },
       {
         "id": "thyroid_antibodies",
         "displayName": "甲状腺自身抗体",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「甘草相关假性醛固酮增多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮筛查的甲状腺过氧化物酶抗体及甲状腺球蛋白抗体未被标记为阳性。"
       },
       {
         "id": "bone_density",
         "displayName": "双能X线骨密度",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「甘草相关假性醛固酮增多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份报告将腰椎骨量归入降低的范围，其他部位未给出可独立解释的结果。"
       },
       {
         "id": "vitamin_d",
         "displayName": "25羟维生素D",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「甘草相关假性醛固酮增多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次25羟维生素D未被报告标记低于适用范围。"
       },
       {
         "id": "abd_ct",
         "displayName": "腹部计算机断层扫描（腹部 CT）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「甘草相关假性醛固酮增多」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次影像未报告明确腹部占位；扫描并非针对激素病灶作独立定位结论。"
       }
     ],
     "diagnosisOptions": [
@@ -13152,28 +13152,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是甘草相关假性醛固酮增多相关的症状，具体经过按教学情景整理。"
+      "text": "本人带来此前一段时期规律食用的食品及草本产品配料表，其中含甘草。旧档案显示接触早于血压和血钾变化，之后该段产品接触自然结束，随访的化验与血压变化亦有记录。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按甘草相关假性醛固酮增多的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按甘草相关假性醛固酮增多完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，并交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对甘草相关假性醛固酮增多相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略甘草相关假性醛固酮增多的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -13341,7 +13341,7 @@
     "id": "add_endocrinology_nesidioblastosis",
     "baseCaseId": "add_endocrinology_nesidioblastosis",
     "department": "endocrinology",
-    "title": "胃旁路术后非胰岛素瘤胰源性低血糖相关不适",
+    "title": "旁路术后数月出现餐后异常",
     "sex": "female",
     "ageRange": [
       42,
@@ -13351,7 +13351,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "胃旁路术后非胰岛素瘤胰源性低血糖相关不适",
+    "initialLabel": "旁路术后数月出现餐后异常",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -13365,31 +13365,31 @@
       -30
     ],
     "labelProgression": [
-      "胃旁路术后非胰岛素瘤胰源性低血糖相关不适",
+      "旁路术后数月出现餐后异常",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与胃旁路术后非胰岛素瘤胰源性低血糖相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 42 岁。本次因疑似胃旁路术后非胰岛素瘤胰源性低血糖就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是胃旁路术后非胰岛素瘤胰源性低血糖，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 98 次/分，R 18 次/分，BP 136/70 mmHg，SpO₂ 96%。神清，专科查体见与胃旁路术后非胰岛素瘤胰源性低血糖相符的教学体征。",
-    "handoffTip": "按胃旁路术后非胰岛素瘤胰源性低血糖路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "胃旁路术后隔了很久，反复出现饭后乏力与注意力下降。",
+    "medicalRecord": "胃旁路术后隔数月至更久出现反复自然餐后低血糖；同期内源性胰岛素分泌资料异常。外院此前的专科定位和既往组织学资料提示非局灶性胰岛异常。",
+    "patientStatement": "「刚做完手术时没有这样，后来才不时饭后冒冷汗、说话慢。」",
+    "physicalExam": "本次交流清楚，能复述进食与既往症状间隔。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 42 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】胃旁路术后非胰岛素瘤胰源性低血糖相关不适",
-      "presentIllness": "【虚构补充】近期出现与胃旁路术后非胰岛素瘤胰源性低血糖相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】胃旁路术后隔了很久，反复出现饭后乏力与注意力下降。",
+      "presentIllness": "【虚构补充】胃旁路术后相隔较长时间曾在自发发作时证实低血糖，血糖恢复后症状缓解；同期专科资料支持内源性胰岛素分泌未适当下降，相关用药筛查及胰岛素抗体未见阳性。此前有完整的胰腺专科定位评估及组织学记录：既往标本见弥漫性胰岛细胞肥大、异常增大的细胞核，未报告局灶性胰岛细胞肿瘤。本轮是重新评估类似症状，未重新取得组织学资料。",
+      "pastHistory": "【虚构补充】胃旁路手术及后来的胰腺专科组织学资料均来自既往院外档案。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向胃旁路术后非胰岛素瘤胰源性低血糖。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与胃旁路术后非胰岛素瘤胰源性低血糖相符的教学体征。",
+      "physicalExam": "【虚构补充】本次交流清楚，能复述进食与既往症状间隔。",
+      "specialtyExam": "【虚构补充】当前床旁不能仅凭术后身份定位胰岛异常。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】胃旁路术后非胰岛素瘤胰源性低血糖相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13414,31 +13414,31 @@
         "id": "c_peptide",
         "displayName": "胰岛素与C肽",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胃旁路术后非胰岛素瘤胰源性低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮胰岛素与 C 肽在报告参考范围；采集时未记录同步低血糖，不与既往自发发作时的结果混用。"
       },
       {
         "id": "arr_screen",
         "displayName": "醛固酮／肾素比值（ARR）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「胃旁路术后非胰岛素瘤胰源性低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告提供醛固酮和肾素比值，未标注超过该实验室筛查界限；尚未单独核实采样条件。"
       },
       {
         "id": "testosterone_lh",
         "displayName": "性腺激素轴检查",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胃旁路术后非胰岛素瘤胰源性低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮报告睾酮未超出适用范围；LH有测量但缺对应周期背景，不能独立判读。"
       },
       {
         "id": "head_ct",
         "displayName": "头颅计算机断层扫描（头颅 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胃旁路术后非胰岛素瘤胰源性低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次头颅CT未报告明显出血或占位性改变。"
       },
       {
         "id": "mri",
         "displayName": "磁共振成像（MRI）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「胃旁路术后非胰岛素瘤胰源性低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本项未给出扫描部位及独立定位报告，不据此判断此前的胰腺资料。"
       }
     ],
     "diagnosisOptions": [
@@ -13487,28 +13487,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是胃旁路术后非胰岛素瘤胰源性低血糖相关的症状，具体经过按教学情景整理。"
+      "text": "本人说有既往低血糖专科持续随访，早先曾有多次在自然发作中取血的记录；本次因类似情况重新来访。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按胃旁路术后非胰岛素瘤胰源性低血糖的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按胃旁路术后非胰岛素瘤胰源性低血糖完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，并交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对胃旁路术后非胰岛素瘤胰源性低血糖相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略胃旁路术后非胰岛素瘤胰源性低血糖的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -13517,7 +13517,7 @@
     "id": "add_endocrinology_dumping_hypoglycemia",
     "baseCaseId": "add_endocrinology_dumping_hypoglycemia",
     "department": "endocrinology",
-    "title": "倾倒综合征迟发低血糖相关不适",
+    "title": "胃部手术后延迟出现饥饿和冷汗",
     "sex": "male",
     "ageRange": [
       45,
@@ -13527,7 +13527,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "倾倒综合征迟发低血糖相关不适",
+    "initialLabel": "胃部手术后延迟出现饥饿和冷汗",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -13541,31 +13541,31 @@
       -52
     ],
     "labelProgression": [
-      "倾倒综合征迟发低血糖相关不适",
+      "胃部手术后延迟出现饥饿和冷汗",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与倾倒综合征迟发低血糖相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 45 岁。本次因疑似倾倒综合征迟发低血糖就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是倾倒综合征迟发低血糖，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 99 次/分，R 19 次/分，BP 137/71 mmHg，SpO₂ 97%。神清，专科查体见与倾倒综合征迟发低血糖相符的教学体征。",
-    "handoffTip": "按倾倒综合征迟发低血糖路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "胃部手术以后，常在饭后很久忽然出汗、发抖。",
+    "medicalRecord": "既往胃部手术后自然餐后一段时间发生冷汗、心慌及乏力。院外在症状当时证实低血糖，血糖恢复后缓解。",
+    "patientStatement": "「不是刚吃完就不舒服，常过一阵才突然心慌，身上冒冷汗。」",
+    "physicalExam": "目前交流清楚，未见正在发作时的出汗或颤抖。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 45 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】倾倒综合征迟发低血糖相关不适",
-      "presentIllness": "【虚构补充】近期出现与倾倒综合征迟发低血糖相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】胃部手术以后，常在饭后很久忽然出汗、发抖。",
+      "presentIllness": "【虚构补充】胃部手术后出现症状，隔餐后约一到数小时而非进食即刻；既往自然发作时复查证实血糖下降达到该报告的低血糖判读区间，并伴随后恢复时症状消退。前期没有类似发作。",
+      "pastHistory": "【虚构补充】此前因胃部疾病进行部分胃切除，未做胃旁路；发作时间主要由既往医疗记录和家属记录共同提供。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向倾倒综合征迟发低血糖。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与倾倒综合征迟发低血糖相符的教学体征。",
+      "physicalExam": "【虚构补充】目前交流清楚，未见正在发作时的出汗或颤抖。",
+      "specialtyExam": "【虚构补充】餐后发生时间及同期血糖记录是主要鉴别线索。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】倾倒综合征迟发低血糖相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13590,31 +13590,31 @@
         "id": "thyroid_antibodies",
         "displayName": "甲状腺自身抗体",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「倾倒综合征迟发低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮筛查的甲状腺过氧化物酶抗体及甲状腺球蛋白抗体未被标记为阳性。"
       },
       {
         "id": "bone_density",
         "displayName": "双能X线骨密度",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「倾倒综合征迟发低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份报告将腰椎骨量归入降低的范围，其他部位未给出可独立解释的结果。"
       },
       {
         "id": "vitamin_d",
         "displayName": "25羟维生素D",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「倾倒综合征迟发低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次25羟维生素D未被报告标记低于适用范围。"
       },
       {
         "id": "abd_ct",
         "displayName": "腹部计算机断层扫描（腹部 CT）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「倾倒综合征迟发低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次影像未报告明确腹部占位；扫描并非针对激素病灶作独立定位结论。"
       },
       {
         "id": "us_abd",
         "displayName": "腹部超声检查（腹部 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「倾倒综合征迟发低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告没有腹部游离液体描述；胰腺部分显示受限，未给出可独立判断小病灶的结论。"
       }
     ],
     "diagnosisOptions": [
@@ -13663,28 +13663,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是倾倒综合征迟发低血糖相关的症状，具体经过按教学情景整理。"
+      "text": "家属记下数次日常餐后发作的时间。较早的胃部手术已经结束，此后才开始出现类似症状；这几次并非空腹发作。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按倾倒综合征迟发低血糖的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按倾倒综合征迟发低血糖完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，并交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对倾倒综合征迟发低血糖相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略倾倒综合征迟发低血糖的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -13693,7 +13693,7 @@
     "id": "add_endocrinology_factitious_insulin",
     "baseCaseId": "add_endocrinology_factitious_insulin",
     "department": "endocrinology",
-    "title": "外源性胰岛素相关低血糖相关不适",
+    "title": "用药交接后出现出汗与反应变慢",
     "sex": "female",
     "ageRange": [
       48,
@@ -13703,7 +13703,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "外源性胰岛素相关低血糖相关不适",
+    "initialLabel": "用药交接后出现出汗与反应变慢",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -13717,31 +13717,31 @@
       -30
     ],
     "labelProgression": [
-      "外源性胰岛素相关低血糖相关不适",
+      "用药交接后出现出汗与反应变慢",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与外源性胰岛素相关低血糖相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 48 岁。本次因疑似外源性胰岛素相关低血糖就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是外源性胰岛素相关低血糖，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 100 次/分，R 20 次/分，BP 138/72 mmHg，SpO₂ 98%。神清，专科查体见与外源性胰岛素相关低血糖相符的教学体征。",
-    "handoffTip": "按外源性胰岛素相关低血糖路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "一次住院用药交接之后曾出现出汗、反应变慢，现在复核原因。",
+    "medicalRecord": "近期有明确胰岛素相关治疗事件与自然低血糖时间对应的既往医疗记录，血糖恢复后当时症状消退。",
+    "patientStatement": "「当时一阵发冷、反应迟钝，后来医疗人员记录了血糖异常。」",
+    "physicalExam": "本次就诊时清醒，能回忆当时情况。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 48 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】外源性胰岛素相关低血糖相关不适",
-      "presentIllness": "【虚构补充】近期出现与外源性胰岛素相关低血糖相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】一次住院用药交接之后曾出现出汗、反应变慢，现在复核原因。",
+      "presentIllness": "【虚构补充】此前医疗记录已核对当次胰岛素用药交接与随后发生的低血糖症状，实验室确认低血糖，血糖恢复后症状随之缓解。旧记录明确了药物关联背景；本轮主要复核既往记录，尚无新的发作时采样报告。",
+      "pastHistory": "【虚构补充】以前有糖代谢疾病治疗记录；这是对医疗记录中的非预期不良事件复核，没有推断患者主观意图。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向外源性胰岛素相关低血糖。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与外源性胰岛素相关低血糖相符的教学体征。",
+      "physicalExam": "【虚构补充】本次就诊时清醒，能回忆当时情况。",
+      "specialtyExam": "【虚构补充】这一刻没有发作，病因主要依据原用药记录与自然发作时的检查。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】外源性胰岛素相关低血糖相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13766,31 +13766,31 @@
         "id": "metanephrines",
         "displayName": "血浆游离甲氧基肾上腺素类",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「外源性胰岛素相关低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告中两项血浆游离甲氧基肾上腺素类均未标记升高。"
       },
       {
         "id": "urine_osmo",
         "displayName": "尿渗透压",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「外源性胰岛素相关低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份尿样的渗透压未被实验室标注异常；未提供饮水量与采样前状态。"
       },
       {
         "id": "ct",
         "displayName": "计算机断层扫描（CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「外源性胰岛素相关低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】该订单未注明扫描部位，现有回报未提供可单独定位本次异常的影像结论。"
       },
       {
         "id": "neck_ct",
         "displayName": "颈部计算机断层扫描（颈部 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「外源性胰岛素相关低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次颈部扫描未见明确占位性病灶的描述；这不是激素水平的报告。"
       },
       {
         "id": "us_renal",
         "displayName": "肾脏超声检查（肾脏 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「外源性胰岛素相关低血糖」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮检查未描述明显集合系统扩张。"
       }
     ],
     "diagnosisOptions": [
@@ -13838,28 +13838,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是外源性胰岛素相关低血糖相关的症状，具体经过按教学情景整理。"
+      "text": "本人说明此前医护已记录一次经核实的胰岛素相关用药不良事件，随后出现实验室确认的低血糖；当前是对旧事件的复核。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按外源性胰岛素相关低血糖的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按外源性胰岛素相关低血糖完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，并交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对外源性胰岛素相关低血糖相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略外源性胰岛素相关低血糖的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -13868,7 +13868,7 @@
     "id": "add_endocrinology_glucagonoma",
     "baseCaseId": "add_endocrinology_glucagonoma",
     "department": "endocrinology",
-    "title": "胰高血糖素瘤相关不适",
+    "title": "皮肤破溃反复与体重下降",
     "sex": "male",
     "ageRange": [
       51,
@@ -13878,7 +13878,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "胰高血糖素瘤相关不适",
+    "initialLabel": "皮肤破溃反复与体重下降",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -13892,31 +13892,31 @@
       -30
     ],
     "labelProgression": [
-      "胰高血糖素瘤相关不适",
+      "皮肤破溃反复与体重下降",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与胰高血糖素瘤相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 51 岁。本次因疑似胰高血糖素瘤就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是胰高血糖素瘤，希望先把危险情况排除。」",
-    "physicalExam": "T 36.5℃，P 101 次/分，R 21 次/分，BP 139/73 mmHg，SpO₂ 99%。神清，专科查体见与胰高血糖素瘤相符的教学体征。",
-    "handoffTip": "按胰高血糖素瘤路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "反复出现红斑、浅表破损，近期体重也下降。",
+    "medicalRecord": "迁移性皮肤红斑伴糜烂、口唇改变、体重下降及新发现的血糖升高。院外多次空腹胰高血糖素进入专科报告所列高度异常区间；针对性影像记录胰腺团块，仍待肿物定性。",
+    "patientStatement": "「这处皮肤好一点，别处过几天又起来了，最近裤腰也松。」",
+    "physicalExam": "不同部位可见处在不同阶段的红斑、鳞屑及浅表糜烂；口唇炎性改变。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 51 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】胰高血糖素瘤相关不适",
-      "presentIllness": "【虚构补充】近期出现与胰高血糖素瘤相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】反复出现红斑、浅表破损，近期体重也下降。",
+      "presentIllness": "【虚构补充】不同部位反复出现红斑与糜烂，皮肤变化有不同阶段，同时逐渐减重并首次发现血糖持续偏高。院外在非急重病时期复核的空腹胰高血糖素多次达到该专科报告提示的功能性肿物高度异常区间（不只是轻度超出普通参考范围），针对性胰腺影像已记录局灶肿物。同期旧记录中肾脏滤过指标、肝功能相关化验未标明显异常，无已记录的急性胰腺炎、严重感染等背景；无法完全排除造成激素升高的其他因素。此次尚无新的组织学定性或分期报告。",
+      "pastHistory": "【虚构补充】旧血糖随访没有记录长期明显糖代谢异常；本次相关皮肤/体重变化期间才发现持续高糖。已核对既往肝、肾化验和病史的有限资料，但不能据此将所有其他解释完全排除。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向胰高血糖素瘤。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与胰高血糖素瘤相符的教学体征。",
+      "physicalExam": "【虚构补充】不同部位可见处在不同阶段的红斑、鳞屑及浅表糜烂；口唇炎性改变。",
+      "specialtyExam": "【虚构补充】局部皮肤表现呈反复迁移样病程；仅凭外观不能确定其病因。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】胰高血糖素瘤相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13941,31 +13941,31 @@
         "id": "arr_screen",
         "displayName": "醛固酮／肾素比值（ARR）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「胰高血糖素瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告提供醛固酮和肾素比值，未标注超过该实验室筛查界限；尚未单独核实采样条件。"
       },
       {
         "id": "testosterone_lh",
         "displayName": "性腺激素轴检查",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胰高血糖素瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告睾酮及LH未超出对应参考范围，不就其他性激素作推断。"
       },
       {
         "id": "head_ct",
         "displayName": "头颅计算机断层扫描（头颅 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胰高血糖素瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次头颅CT未报告明显出血或占位性改变。"
       },
       {
         "id": "mri",
         "displayName": "磁共振成像（MRI）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「胰高血糖素瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本项未给出扫描部位及独立定位报告，不据此判断此前的胰腺资料。"
       },
       {
         "id": "us_thyroid",
         "displayName": "甲状腺超声检查（甲状腺 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「胰高血糖素瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告中甲状腺未见明显结构异常的描述。"
       }
     ],
     "diagnosisOptions": [
@@ -14014,28 +14014,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是胰高血糖素瘤相关的症状，具体经过按教学情景整理。"
+      "text": "家属说皮肤改变不是局限在同一处，同时过去随访血糖开始偏高，已经有院外胰腺影像及激素化验记录。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按胰高血糖素瘤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按胰高血糖素瘤完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，并交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对胰高血糖素瘤相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略胰高血糖素瘤的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -14044,7 +14044,7 @@
     "id": "add_endocrinology_gastrinoma_endo",
     "baseCaseId": "add_endocrinology_gastrinoma_endo",
     "department": "endocrinology",
-    "title": "胃泌素瘤内分泌评估相关不适",
+    "title": "反复上腹痛与长期稀便复查",
     "sex": "female",
     "ageRange": [
       54,
@@ -14054,7 +14054,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "胃泌素瘤内分泌评估相关不适",
+    "initialLabel": "反复上腹痛与长期稀便复查",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -14068,31 +14068,31 @@
       -52
     ],
     "labelProgression": [
-      "胃泌素瘤内分泌评估相关不适",
+      "反复上腹痛与长期稀便复查",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与胃泌素瘤内分泌评估相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 54 岁。本次因疑似胃泌素瘤内分泌评估就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是胃泌素瘤内分泌评估，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 72 次/分，R 22 次/分，BP 110/74 mmHg，SpO₂ 94%。神清，专科查体见与胃泌素瘤内分泌评估相符的教学体征。",
-    "handoffTip": "按胃泌素瘤内分泌评估路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "反复烧心、上腹不适，并有多次稀便。",
+    "medicalRecord": "既往多次复发性消化道溃疡伴反酸和腹泻，同期空腹胃泌素显著升高并有胃内酸度资料，院外影像亦有可疑局灶病灶。",
+    "patientStatement": "「以前胃和十二指肠的问题反复来，这次把旧的检查单带来了。」",
+    "physicalExam": "患者清楚应答，诉上腹部不适。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果和有待复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 54 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】胃泌素瘤内分泌评估相关不适",
-      "presentIllness": "【虚构补充】近期出现与胃泌素瘤内分泌评估相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】反复烧心、上腹不适，并有多次稀便。",
+      "presentIllness": "【虚构补充】既往消化专科记录复发性胃十二指肠溃疡、反酸及稀便。院外在已有明确用药背景的情况下留存空腹胃泌素显著升高、胃液仍呈明显酸性的配对资料；既往专科还排查了胃酸缺乏及显著肾功能异常等其他机制。胰十二指肠区域曾报告可疑小病灶。本次尚无新的病理结论。",
+      "pastHistory": "【虚构补充】既往药物情况及当时酸度检查、激素报告均由消化专科存档，此处仅核对已有记录。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向胃泌素瘤内分泌评估。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与胃泌素瘤内分泌评估相符的教学体征。",
+      "physicalExam": "【虚构补充】患者清楚应答，诉上腹部不适。",
+      "specialtyExam": "【虚构补充】当前无单独能确定激素分泌来源的查体特征。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】胃泌素瘤内分泌评估相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录目前表现及既往检查资料，等待进一步评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -14117,31 +14117,31 @@
         "id": "bone_density",
         "displayName": "双能X线骨密度",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胃泌素瘤内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份报告将腰椎骨量归入降低的范围，其他部位未给出可独立解释的结果。"
       },
       {
         "id": "vitamin_d",
         "displayName": "25羟维生素D",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胃泌素瘤内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次25羟维生素D未被报告标记低于适用范围。"
       },
       {
         "id": "abd_ct",
         "displayName": "腹部计算机断层扫描（腹部 CT）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「胃泌素瘤内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮常规腹部影像未给出此前胰十二指肠区域小病灶的独立定位结论；不能据此否定旧资料。"
       },
       {
         "id": "us_abd",
         "displayName": "腹部超声检查（腹部 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「胃泌素瘤内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告没有腹部游离液体描述；胰腺部分显示受限，未给出可独立判断小病灶的结论。"
       },
       {
         "id": "ck",
         "displayName": "肌酸激酶（CK）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「胃泌素瘤内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告肌酸激酶未升高。"
       }
     ],
     "diagnosisOptions": [
@@ -14190,12 +14190,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是胃泌素瘤内分泌评估相关的症状，具体经过按教学情景整理。"
+      "text": "本人说此前消化专科反复检查，记录多个复发性溃疡和空腹激素异常，最近又因相似上腹症状复诊。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按胃泌素瘤内分泌评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -14379,7 +14379,7 @@
     "id": "add_endocrinology_carcinoid_endo",
     "baseCaseId": "add_endocrinology_carcinoid_endo",
     "department": "endocrinology",
-    "title": "类癌综合征内分泌评估相关不适",
+    "title": "阵发脸红及腹泻之后的复诊",
     "sex": "female",
     "ageRange": [
       60,
@@ -14389,7 +14389,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "类癌综合征内分泌评估相关不适",
+    "initialLabel": "阵发脸红及腹泻之后的复诊",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -14403,31 +14403,31 @@
       -30
     ],
     "labelProgression": [
-      "类癌综合征内分泌评估相关不适",
+      "阵发脸红及腹泻之后的复诊",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与类癌综合征内分泌评估相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 60 岁。本次因疑似类癌综合征内分泌评估就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是类癌综合征内分泌评估，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 74 次/分，R 16 次/分，BP 112/76 mmHg，SpO₂ 96%。神清，专科查体见与类癌综合征内分泌评估相符的教学体征。",
-    "handoffTip": "按类癌综合征内分泌评估路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "反复突然脸和颈部发热变红，有时还伴稀便。",
+    "medicalRecord": "既往有小肠神经内分泌肿瘤专科病理记录，随后出现反复潮红及水样腹泻；院外重复尿 5-羟吲哚乙酸升高，此次复核激素相关表现。",
+    "patientStatement": "「脸会突然热起来，不是一整天持续那样，过后才缓下去。」",
+    "physicalExam": "访谈间面颈部有短暂潮红，随后颜色变淡。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 60 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】类癌综合征内分泌评估相关不适",
-      "presentIllness": "【虚构补充】近期出现与类癌综合征内分泌评估相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】反复突然脸和颈部发热变红，有时还伴稀便。",
+      "presentIllness": "【虚构补充】此前在平时活动中反复突发短暂面颈部红热，间歇皮肤颜色恢复，另有腹泻。外院病理档案此前已有小肠神经内分泌肿瘤记录；在专科核对饮食与用药干扰后的重复尿 5-羟吲哚乙酸检查均显著升高。没有本轮心脏影像或新的肿瘤分期结果。",
+      "pastHistory": "【虚构补充】既往肿瘤资料与随后出现的激素相关症状已分开记录。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向类癌综合征内分泌评估。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与类癌综合征内分泌评估相符的教学体征。",
+      "physicalExam": "【虚构补充】访谈间面颈部有短暂潮红，随后颜色变淡。",
+      "specialtyExam": "【虚构补充】红色变化呈发作式，单独不能判定病因。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】类癌综合征内分泌评估相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录当前表现和既往资料，尚待结合本轮结果复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -14452,31 +14452,31 @@
         "id": "testosterone_lh",
         "displayName": "性腺激素轴检查",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「类癌综合征内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮报告睾酮未超过适用参考范围，LH 有测量但报告未提供完整对应参考背景；不能独立解释该激素轴。"
       },
       {
         "id": "head_ct",
         "displayName": "头颅计算机断层扫描（头颅 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「类癌综合征内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次头颅CT未报告明显出血或占位性改变。"
       },
       {
         "id": "mri",
         "displayName": "磁共振成像（MRI）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「类癌综合征内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本项回报未注明足以定位相关器官病灶的明确扫描部位和独立影像结论，不能据此判断此前病史。"
       },
       {
         "id": "us_thyroid",
         "displayName": "甲状腺超声检查（甲状腺 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「类癌综合征内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告中甲状腺未见明显结构异常的描述。"
       },
       {
         "id": "bnp",
         "displayName": "脑钠肽（BNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「类癌综合征内分泌评估」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮 BNP 未被标记为升高；报告不含 NT-proBNP 测量，不能用它排除与既往情况相关的心脏并发病。"
       }
     ],
     "diagnosisOptions": [
@@ -14524,28 +14524,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是类癌综合征内分泌评估相关的症状，具体经过按教学情景整理。"
+      "text": "本人说过去专科随访保存了小肠神经内分泌病灶及其相关激素代谢评估资料；症状后来才渐渐反复。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按类癌综合征内分泌评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按类癌综合征内分泌评估完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对类癌综合征内分泌评估相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略类癌综合征内分泌评估的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -15064,7 +15064,7 @@
     "id": "add_endocrinology_steroid_dm_new",
     "baseCaseId": "add_endocrinology_steroid_dm_new",
     "department": "endocrinology",
-    "title": "新发糖皮质激素性糖尿病相关不适",
+    "title": "开始新药后餐后血糖变化",
     "sex": "female",
     "ageRange": [
       72,
@@ -15074,7 +15074,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "新发糖皮质激素性糖尿病相关不适",
+    "initialLabel": "开始新药后餐后血糖变化",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -15088,31 +15088,31 @@
       -52
     ],
     "labelProgression": [
-      "新发糖皮质激素性糖尿病相关不适",
+      "开始新药后餐后血糖变化",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与新发糖皮质激素性糖尿病相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 72 岁。本次因疑似新发糖皮质激素性糖尿病就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是新发糖皮质激素性糖尿病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 78 次/分，R 20 次/分，BP 116/68 mmHg，SpO₂ 94%。神清，专科查体见与新发糖皮质激素性糖尿病相符的教学体征。",
-    "handoffTip": "按新发糖皮质激素性糖尿病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "因其他疾病开始使用一类药物之后，复查血糖开始持续偏高。",
+    "medicalRecord": "既往没有确诊糖尿病，开始系统性糖皮质激素之前血糖及糖化血红蛋白记录未标记糖尿病；随后多次院外实验室复查血糖达到诊断范围，尤以日间餐后明显。",
+    "patientStatement": "「原先体检没提示这个问题，后来常口渴，下午复查总偏高。」",
+    "physicalExam": "本次清醒能交流，诉近期口渴。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 72 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】新发糖皮质激素性糖尿病相关不适",
-      "presentIllness": "【虚构补充】近期出现与新发糖皮质激素性糖尿病相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】因其他疾病开始使用一类药物之后，复查血糖开始持续偏高。",
+      "presentIllness": "【虚构补充】在原发疾病使用系统性糖皮质激素之前，院外保有血糖和糖化血红蛋白记录，未达糖尿病判读区间。开始用药后出现口渴及多份静脉血糖报告，两次不同日期空腹静脉血糖达到糖尿病判读区间；随后日间尤其餐后记录更显著升高。同类药物暴露在高糖出现之前。",
+      "pastHistory": "【虚构补充】既往糖代谢记录和这次药物暴露的日期明确；不详细写任何药物剂量变化，也不把时间关系当作能完全排除既有易感性的证据。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向新发糖皮质激素性糖尿病。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与新发糖皮质激素性糖尿病相符的教学体征。",
+      "physicalExam": "【虚构补充】本次清醒能交流，诉近期口渴。",
+      "specialtyExam": "【虚构补充】当前没有仅凭查体确定糖代谢异常机制的特异表现。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】新发糖皮质激素性糖尿病相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录当前表现和既往资料，尚待结合本轮结果复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -15137,31 +15137,31 @@
         "id": "abd_ct",
         "displayName": "腹部计算机断层扫描（腹部 CT）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「新发糖皮质激素性糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告未见明确腹部占位描述，未提供用于独立判断本例代谢机制的结果。"
       },
       {
         "id": "us_abd",
         "displayName": "腹部超声检查（腹部 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「新发糖皮质激素性糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮腹部超声报告未见明确腹部游离液体，部分脏器显示受限；不能据此评价激素分泌或代谢状态。"
       },
       {
         "id": "ck",
         "displayName": "肌酸激酶（CK）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「新发糖皮质激素性糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告肌酸激酶未升高。"
       },
       {
         "id": "d_dimer",
         "displayName": "D-二聚体（D-dimer）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「新发糖皮质激素性糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份 D-二聚体报告未标记超过本实验室参考范围。"
       },
       {
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「新发糖皮质激素性糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮游离甲状腺素在该实验室参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -15209,28 +15209,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是新发糖皮质激素性糖尿病相关的症状，具体经过按教学情景整理。"
+      "text": "本人说这次用药是既往专科为另一疾病开具的糖皮质激素；开始前的血糖资料也带来了，用药的开始与出现血糖变化有明确先后。"
     },
     "referenceUrls": [
       "https://diabetes.org/"
     ],
-    "medicationNote": "本关按新发糖皮质激素性糖尿病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按新发糖皮质激素性糖尿病完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对新发糖皮质激素性糖尿病相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略新发糖皮质激素性糖尿病的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -15415,7 +15415,7 @@
     "id": "add_endocrinology_lipodystrophy_dm",
     "baseCaseId": "add_endocrinology_lipodystrophy_dm",
     "department": "endocrinology",
-    "title": "脂肪营养不良相关糖尿病相关不适",
+    "title": "多年四肢外形变化伴糖脂代谢异常",
     "sex": "female",
     "ageRange": [
       78,
@@ -15425,7 +15425,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "脂肪营养不良相关糖尿病相关不适",
+    "initialLabel": "多年四肢外形变化伴糖脂代谢异常",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -15439,31 +15439,31 @@
       -30
     ],
     "labelProgression": [
-      "脂肪营养不良相关糖尿病相关不适",
+      "多年四肢外形变化伴糖脂代谢异常",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与脂肪营养不良相关糖尿病相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 78 岁。本次因疑似脂肪营养不良相关糖尿病就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是脂肪营养不良相关糖尿病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 80 次/分，R 22 次/分，BP 118/70 mmHg，SpO₂ 96%。神清，专科查体见与脂肪营养不良相关糖尿病相符的教学体征。",
-    "handoffTip": "按脂肪营养不良相关糖尿病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "多年来四肢越来越显瘦，但体检血糖和血脂持续异常。",
+    "medicalRecord": "长期区域性皮下脂肪缺失，与后续糖代谢紊乱及显著高甘油三酯并存；旧影像曾提示肝脂肪沉积。既往糖病资料达到实验室诊断范围。",
+    "patientStatement": "「不是全身一起变瘦，胳膊腿很早就细了，腹部却不是这样。」",
+    "physicalExam": "四肢皮下脂肪明显少，肌肉和浅表静脉显露，躯干脂肪相对保留。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 78 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】脂肪营养不良相关糖尿病相关不适",
-      "presentIllness": "【虚构补充】近期出现与脂肪营养不良相关糖尿病相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】多年来四肢越来越显瘦，但体检血糖和血脂持续异常。",
+      "presentIllness": "【虚构补充】从更年轻时起四肢皮下脂肪已逐渐减少，躯干相对保留；变化早于后来的高血糖，也并非近期消耗性消瘦。既往复查有显著高甘油三酯、血糖达到糖尿病判读范围和肝脂肪沉积影像。有区域性体脂分布的既往记录，尚未明确具体遗传或获得性亚型。",
+      "pastHistory": "【虚构补充】此前有多年身体脂肪分布变化与糖脂代谢随访；本轮不新增加遗传检查。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向脂肪营养不良相关糖尿病。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与脂肪营养不良相关糖尿病相符的教学体征。",
+      "physicalExam": "【虚构补充】四肢皮下脂肪明显少，肌肉和浅表静脉显露，躯干脂肪相对保留。",
+      "specialtyExam": "【虚构补充】体脂分布存在局部缺失与其他区域相对保留的差异。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】脂肪营养不良相关糖尿病相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录当前表现和既往资料，尚待结合本轮结果复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -15488,31 +15488,31 @@
         "id": "mri",
         "displayName": "磁共振成像（MRI）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「脂肪营养不良相关糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本项回报未注明足以定位相关器官病灶的明确扫描部位和独立影像结论，不能据此判断此前病史。"
       },
       {
         "id": "us_thyroid",
         "displayName": "甲状腺超声检查（甲状腺 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「脂肪营养不良相关糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告中甲状腺未见明显结构异常的描述。"
       },
       {
         "id": "bnp",
         "displayName": "脑钠肽（BNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「脂肪营养不良相关糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 BNP 未被报告标记为升高；它不是 NT-proBNP 的回报。"
       },
       {
         "id": "tsh",
         "displayName": "促甲状腺激素（TSH）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「脂肪营养不良相关糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 TSH 在报告参考范围。"
       },
       {
         "id": "anti_gbm",
         "displayName": "抗肾小球基底膜抗体（抗 GBM）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「脂肪营养不良相关糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】抗肾小球基底膜抗体未检出阳性。"
       }
     ],
     "diagnosisOptions": [
@@ -15561,28 +15561,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是脂肪营养不良相关糖尿病相关的症状，具体经过按教学情景整理。"
+      "text": "本人说在更年轻阶段就出现不成比例的四肢脂肪减少，并非这次患病之后才消瘦；后来糖脂代谢问题持续随访。"
     },
     "referenceUrls": [
       "https://diabetes.org/"
     ],
-    "medicationNote": "本关按脂肪营养不良相关糖尿病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按脂肪营养不良相关糖尿病完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对脂肪营养不良相关糖尿病相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略脂肪营养不良相关糖尿病的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -15591,7 +15591,7 @@
     "id": "add_endocrinology_hypogonad_male",
     "baseCaseId": "add_endocrinology_hypogonad_male",
     "department": "endocrinology",
-    "title": "男性低促性腺激素性性腺功能减退相关不适",
+    "title": "青春期发育后续复查",
     "sex": "male",
     "ageRange": [
       23,
@@ -15601,7 +15601,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "男性低促性腺激素性性腺功能减退相关不适",
+    "initialLabel": "青春期发育后续复查",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -15615,31 +15615,31 @@
       -52
     ],
     "labelProgression": [
-      "男性低促性腺激素性性腺功能减退相关不适",
+      "青春期发育后续复查",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与男性低促性腺激素性性腺功能减退相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 23 岁。本次因疑似男性低促性腺激素性性腺功能减退就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是男性低促性腺激素性性腺功能减退，希望先把危险情况排除。」",
-    "physicalExam": "T 36.7℃，P 81 次/分，R 23 次/分，BP 119/71 mmHg，SpO₂ 97%。神清，专科查体见与男性低促性腺激素性性腺功能减退相符的教学体征。",
-    "handoffTip": "按男性低促性腺激素性性腺功能减退路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "从青春期起发育变化就不明显，近来因持续乏力和既往抽血异常来复诊。",
+    "medicalRecord": "青年男性既往发育偏迟，相关症状持续；院外两次晨间睾酮结果明显偏低，而同步 LH、FSH 没有相应升高。",
+    "patientStatement": "「同龄人的发育变化明显得早，我自己一直比较慢，也容易没有精力。」",
+    "physicalExam": "胡须及部分体毛稀少；患者诉精力不足。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 23 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】男性低促性腺激素性性腺功能减退相关不适",
-      "presentIllness": "【虚构补充】近期出现与男性低促性腺激素性性腺功能减退相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】从青春期起发育变化就不明显，近来因持续乏力和既往抽血异常来复诊。",
+      "presentIllness": "【虚构补充】青春期至今发育变化相对迟缓，相关乏力持续。两次不同日期的晨间空腹激素报告均记录总睾酮低于参考范围，同期 LH、FSH 偏低或未适当增高。历史报告未提示当时有急重病等明显干扰。具体导致这一激素模式的病因仍待厘清。",
+      "pastHistory": "【虚构补充】既往专科保存上述发育史和重复晨间激素资料，未有确定垂体病因的独立结论。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向男性低促性腺激素性性腺功能减退。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与男性低促性腺激素性性腺功能减退相符的教学体征。",
+      "physicalExam": "【虚构补充】胡须及部分体毛稀少；患者诉精力不足。",
+      "specialtyExam": "【虚构补充】发育相关症状和历史激素资料均需结合解释。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】男性低促性腺激素性性腺功能减退相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录当前表现和既往资料，尚待结合本轮结果复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -15664,31 +15664,31 @@
         "id": "us_abd",
         "displayName": "腹部超声检查（腹部 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「男性低促性腺激素性性腺功能减退」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮腹部超声报告未见明确腹部游离液体，部分脏器显示受限；不能据此评价激素分泌或代谢状态。"
       },
       {
         "id": "ck",
         "displayName": "肌酸激酶（CK）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「男性低促性腺激素性性腺功能减退」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告肌酸激酶未升高。"
       },
       {
         "id": "d_dimer",
         "displayName": "D-二聚体（D-dimer）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「男性低促性腺激素性性腺功能减退」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份 D-二聚体报告未标记超过本实验室参考范围。"
       },
       {
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「男性低促性腺激素性性腺功能减退」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮游离甲状腺素在该实验室参考范围。"
       },
       {
         "id": "ana",
         "displayName": "抗核抗体（ANA）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「男性低促性腺激素性性腺功能减退」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次抗核抗体报告未见阳性。"
       }
     ],
     "diagnosisOptions": [
@@ -15737,28 +15737,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是男性低促性腺激素性性腺功能减退相关的症状，具体经过按教学情景整理。"
+      "text": "家属说患者过去就因青春期发育偏迟到专科评估过；两份不同时点晨间激素报告由病历带来。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按男性低促性腺激素性性腺功能减退的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按男性低促性腺激素性性腺功能减退完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对男性低促性腺激素性性腺功能减退相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略男性低促性腺激素性性腺功能减退的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -16101,7 +16101,7 @@
     "id": "add_endocrinology_premature_ovarian",
     "baseCaseId": "add_endocrinology_premature_ovarian",
     "department": "endocrinology",
-    "title": "早发性卵巢功能不全相关不适",
+    "title": "月经明显改变与间歇潮热",
     "sex": "female",
     "ageRange": [
       32,
@@ -16111,7 +16111,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "早发性卵巢功能不全相关不适",
+    "initialLabel": "月经明显改变与间歇潮热",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -16125,31 +16125,31 @@
       -52
     ],
     "labelProgression": [
-      "早发性卵巢功能不全相关不适",
+      "月经明显改变与间歇潮热",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与早发性卵巢功能不全相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 32 岁。本次因疑似早发性卵巢功能不全就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是早发性卵巢功能不全，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 84 次/分，R 18 次/分，BP 122/74 mmHg，SpO₂ 94%。神清，专科查体见与早发性卵巢功能不全相符的教学体征。",
-    "handoffTip": "按早发性卵巢功能不全路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "过去周期较规律，近半年多月经逐渐稀少，同时反复面部发热。",
+    "medicalRecord": "32岁，既往月经规律，后出现持续数月的周期紊乱及间歇潮热。不同日期的旧化验均记录 FSH 明显升高、雌二醇偏低，院外已核对妊娠及外源性激素背景。",
+    "patientStatement": "「以前大概每月都有，这半年多时有时无，有时晚上忽然热得睡不好。」",
+    "physicalExam": "本次清醒、可完整交谈，普通查体无独立定位病因的特异发现。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 32 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】早发性卵巢功能不全相关不适",
-      "presentIllness": "【虚构补充】近期出现与早发性卵巢功能不全相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】过去周期较规律，近半年多月经逐渐稀少，同时反复面部发热。",
+      "presentIllness": "【虚构补充】数月来周期明显改变，近来有间歇潮热及夜间出汗。旧报告在两个不同日期复核 FSH，均达到本实验室针对该年龄段所标注的明确高值范围，雌二醇偏低。此前核对妊娠相关检查未见阳性，未记录近期使用可能掩盖月经状态的外源性激素。此为既往已完成的检查，与本轮报告分开。",
+      "pastHistory": "【虚构补充】此前没有相同持续周期紊乱；生育和激素检查的时间轴已有院外专科记录，现有资料尚不能确定发生原因。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向早发性卵巢功能不全。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与早发性卵巢功能不全相符的教学体征。",
+      "physicalExam": "【虚构补充】本次清醒、可完整交谈，普通查体无独立定位病因的特异发现。",
+      "specialtyExam": "【虚构补充】既往周期改变及同步激素检查构成主要可核对资料。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】早发性卵巢功能不全相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，尚待复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -16174,31 +16174,31 @@
         "id": "ck",
         "displayName": "肌酸激酶（CK）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「早发性卵巢功能不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告肌酸激酶未升高。"
       },
       {
         "id": "d_dimer",
         "displayName": "D-二聚体（D-dimer）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「早发性卵巢功能不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份 D-二聚体报告未标记超过本实验室参考范围。"
       },
       {
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「早发性卵巢功能不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮游离甲状腺素在该实验室参考范围。"
       },
       {
         "id": "ana",
         "displayName": "抗核抗体（ANA）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「早发性卵巢功能不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次抗核抗体报告未见阳性。"
       },
       {
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「早发性卵巢功能不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮血脂报告中总胆固醇及甘油三酯未被标注升高，其余分项按本报告留存。"
       }
     ],
     "diagnosisOptions": [
@@ -16247,28 +16247,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是早发性卵巢功能不全相关的症状，具体经过按教学情景整理。"
+      "text": "本人描述此前能记录每次周期；近几个月周期越来越少。带来的院外报告已核对抽血与药物背景，并记录妊娠相关检查未见阳性。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按早发性卵巢功能不全的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按早发性卵巢功能不全完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对早发性卵巢功能不全相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略早发性卵巢功能不全的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -16277,7 +16277,7 @@
     "id": "add_endocrinology_hyperprolactin_macro",
     "baseCaseId": "add_endocrinology_hyperprolactin_macro",
     "department": "endocrinology",
-    "title": "高泌乳素大腺瘤相关不适",
+    "title": "头痛与长期精力变化的复诊",
     "sex": "male",
     "ageRange": [
       35,
@@ -16287,7 +16287,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "高泌乳素大腺瘤相关不适",
+    "initialLabel": "头痛与长期精力变化的复诊",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -16301,31 +16301,31 @@
       -30
     ],
     "labelProgression": [
-      "高泌乳素大腺瘤相关不适",
+      "头痛与长期精力变化的复诊",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与高泌乳素大腺瘤相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 35 岁。本次因疑似高泌乳素大腺瘤就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是高泌乳素大腺瘤，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 85 次/分，R 19 次/分，BP 123/75 mmHg，SpO₂ 95%。神清，专科查体见与高泌乳素大腺瘤相符的教学体征。",
-    "handoffTip": "按高泌乳素大腺瘤路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "头痛反复数月，精力及性欲也比以前下降。",
+    "medicalRecord": "反复头痛和性功能变化与院外持续显著高泌乳素的资料并存；垂体专科影像曾记录最大径超过一厘米分层界限的局灶性病灶。",
+    "patientStatement": "「有时头痛，长期精力不好，跟之前不太一样。」",
+    "physicalExam": "当前清醒，能完整交谈。本人未述突然发生视力变化；床旁没有足以确定视野安全的专门检查。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 35 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】高泌乳素大腺瘤相关不适",
-      "presentIllness": "【虚构补充】近期出现与高泌乳素大腺瘤相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】头痛反复数月，精力及性欲也比以前下降。",
+      "presentIllness": "【虚构补充】不同日期的院外泌乳素复查均达到专科报告支持分泌性垂体病灶的明显高值区间，并非只见轻度升高；已有鞍区 MRI 报告显示一处最大径超过一厘米分层界限的垂体局灶性病灶。同步既往性腺轴资料见睾酮下降；已核对旧用药及甲状腺、肾功能相关资料，未发现明确能独立解释上述明显升高的情况。本次尚无新视野、激素或鞍区影像的专科结论。",
+      "pastHistory": "【虚构补充】院外旧影像与重复激素报告分别存档；本次不据此宣称新的病灶生长、垂体其他轴功能或视觉安全。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向高泌乳素大腺瘤。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与高泌乳素大腺瘤相符的教学体征。",
+      "physicalExam": "【虚构补充】当前清醒，能完整交谈。本人未述突然发生视力变化；床旁没有足以确定视野安全的专门检查。",
+      "specialtyExam": "【虚构补充】本轮普通查体不能确定鞍区病灶来源或视觉受累程度。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】高泌乳素大腺瘤相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，尚待复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -16350,31 +16350,31 @@
         "id": "ctn",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「高泌乳素大腺瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮肌钙蛋白未被报告标记超过该试验参考上限。"
       },
       {
         "id": "ketone",
         "displayName": "血酮体（酮体）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「高泌乳素大腺瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血酮未超过报告所列参考上限。"
       },
       {
         "id": "anca",
         "displayName": "抗中性粒细胞胞质抗体（ANCA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「高泌乳素大腺瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮 ANCA 报告中所列抗体未检出阳性。"
       },
       {
         "id": "ctpa",
         "displayName": "计算机断层肺动脉造影（CTPA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「高泌乳素大腺瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】该订单未提供可独立解释的肺动脉影像结论；本轮不据此判断垂体病变或排除肺部其他情况。"
       },
       {
         "id": "amy",
         "displayName": "血淀粉酶（AMY）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「高泌乳素大腺瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血淀粉酶在报告参考范围内。"
       }
     ],
     "diagnosisOptions": [
@@ -16423,28 +16423,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是高泌乳素大腺瘤相关的症状，具体经过按教学情景整理。"
+      "text": "家属说此前已在专科做过激素化验和垂体影像，保存了不同日期的化验单；这次带着旧资料继续复诊。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按高泌乳素大腺瘤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按高泌乳素大腺瘤完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对高泌乳素大腺瘤相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略高泌乳素大腺瘤的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -16628,7 +16628,7 @@
     "id": "add_endocrinology_lymphocytic_hypophysitis",
     "baseCaseId": "add_endocrinology_lymphocytic_hypophysitis",
     "department": "endocrinology",
-    "title": "淋巴细胞性垂体炎相关不适",
+    "title": "既往鞍区炎性病变后随访",
     "sex": "male",
     "ageRange": [
       41,
@@ -16638,7 +16638,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "淋巴细胞性垂体炎相关不适",
+    "initialLabel": "既往鞍区炎性病变后随访",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -16652,31 +16652,31 @@
       -52
     ],
     "labelProgression": [
-      "淋巴细胞性垂体炎相关不适",
+      "既往鞍区炎性病变后随访",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与淋巴细胞性垂体炎相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 41 岁。本次因疑似淋巴细胞性垂体炎就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是淋巴细胞性垂体炎，希望先把危险情况排除。」",
-    "physicalExam": "T 36.5℃，P 87 次/分，R 21 次/分，BP 125/77 mmHg，SpO₂ 97%。神清，专科查体见与淋巴细胞性垂体炎相符的教学体征。",
-    "handoffTip": "按淋巴细胞性垂体炎路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "前一阵反复头痛，近期还容易怕冷、乏力，带来之前病理和化验结果。",
+    "medicalRecord": "既往持续头痛和鞍区影像病变；旧病理材料描述弥漫淋巴细胞为主的炎性浸润及纤维化。后续激素复核提示部分前叶功能指标下降，现仍有怕冷及乏力。",
+    "patientStatement": "「头痛早先已经检查过，现在还是感觉精力不够，容易怕冷。」",
+    "physicalExam": "患者清醒，能回忆病程，皮肤偏干。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 41 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】淋巴细胞性垂体炎相关不适",
-      "presentIllness": "【虚构补充】近期出现与淋巴细胞性垂体炎相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】前一阵反复头痛，近期还容易怕冷、乏力，带来之前病理和化验结果。",
+      "presentIllness": "【虚构补充】以前鞍区 MRI 记有腺体较对称的增大及垂体柄增粗。此前已归档的专科组织病理描述腺体内弥漫且以淋巴细胞为主的炎细胞浸润，并有间质纤维化；报告未记载其他特异组织模式的确证。院外曾测得游离T4低于参考范围，同期 TSH 未适当升高。此次尚无新组织学结果，本轮激素结果尚待复核。",
+      "pastHistory": "【虚构补充】既往 MRI、组织学和激素记录均为院外已经发生的资料，与此次下单时点区分。现有资料不用于推断未核实的全轴功能。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向淋巴细胞性垂体炎。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与淋巴细胞性垂体炎相符的教学体征。",
+      "physicalExam": "【虚构补充】患者清醒，能回忆病程，皮肤偏干。",
+      "specialtyExam": "【虚构补充】本次查体不独立确定鞍区病变的组织学类型。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】淋巴细胞性垂体炎相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，尚待复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -16701,31 +16701,31 @@
         "id": "d_dimer",
         "displayName": "D-二聚体（D-dimer）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「淋巴细胞性垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本份 D-二聚体报告未标记超过本实验室参考范围。"
       },
       {
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「淋巴细胞性垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮游离甲状腺素低于报告下限；本次没有同时的 TSH 回报，不能将本轮单项与既往配对结果混为一组。"
       },
       {
         "id": "ana",
         "displayName": "抗核抗体（ANA）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「淋巴细胞性垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次抗核抗体报告未见阳性。"
       },
       {
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「淋巴细胞性垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮血脂报告中总胆固醇及甘油三酯未被标注升高，其余分项按本报告留存。"
       },
       {
         "id": "plasma_osmo",
         "displayName": "血浆渗透压（渗透压）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「淋巴细胞性垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮血浆渗透压在报告所列范围；此次没有同期尿液独立数据。"
       }
     ],
     "diagnosisOptions": [
@@ -16774,12 +16774,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是淋巴细胞性垂体炎相关的症状，具体经过按教学情景整理。"
+      "text": "家属说患者曾因鞍区影像异常接受专科诊断评估，病理材料已有报告；后来又发现部分激素指标下降。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按淋巴细胞性垂体炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -16787,7 +16787,7 @@
     "id": "add_endocrinology_igG4_hypophysitis",
     "baseCaseId": "add_endocrinology_igG4_hypophysitis",
     "department": "endocrinology",
-    "title": "IgG4相关垂体炎相关不适",
+    "title": "既往鞍区病理资料的复诊",
     "sex": "female",
     "ageRange": [
       44,
@@ -16797,7 +16797,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "IgG4相关垂体炎相关不适",
+    "initialLabel": "既往鞍区病理资料的复诊",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -16811,31 +16811,31 @@
       -30
     ],
     "labelProgression": [
-      "IgG4相关垂体炎相关不适",
+      "既往鞍区病理资料的复诊",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与IgG4相关垂体炎相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 44 岁。本次因疑似IgG4相关垂体炎就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是IgG4相关垂体炎，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 88 次/分，R 22 次/分，BP 126/78 mmHg，SpO₂ 98%。神清，专科查体见与IgG4相关垂体炎相符的教学体征。",
-    "handoffTip": "按IgG4相关垂体炎路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "之前因头部不适和激素异常做过专科评估，此次带来既往病理复诊。",
+    "medicalRecord": "既往鞍区病灶与增粗垂体柄，相关组织病理可见大量淋巴细胞、浆细胞和纤维化；免疫染色的特定IgG4阳性浆细胞达到专科病理记录的支持性异常范围。",
+    "patientStatement": "「之前那个检查的报告有好几页，这次主要来复核后续的情况。」",
+    "physicalExam": "目前清醒，能完整说明病程；普通查体未观察到可定位组织类型的特异表现。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 44 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】IgG4相关垂体炎相关不适",
-      "presentIllness": "【虚构补充】近期出现与IgG4相关垂体炎相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】之前因头部不适和激素异常做过专科评估，此次带来既往病理复诊。",
+      "presentIllness": "【虚构补充】院外既往鞍区 MRI 报告描述垂体病灶并垂体柄增粗。随后归档的专科组织病理描述密集淋巴浆细胞浸润，IgG4阳性浆细胞显著富集，达到病理报告所列该类分型的支持区间，并见纤维化。此前还记录过一些垂体前叶激素异常。本轮无新组织学或新鞍区影像，不能确认本次症状与原病灶的变化关系。",
+      "pastHistory": "【虚构补充】旧组织学与影像资料来自此前专科评估；没有可靠的当前其他器官受累结论。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向IgG4相关垂体炎。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与IgG4相关垂体炎相符的教学体征。",
+      "physicalExam": "【虚构补充】目前清醒，能完整说明病程；普通查体未观察到可定位组织类型的特异表现。",
+      "specialtyExam": "【虚构补充】目前床旁表现不足以重新确定病变的炎细胞类型。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】IgG4相关垂体炎相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，尚待复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -16860,31 +16860,31 @@
         "id": "ketone",
         "displayName": "血酮体（酮体）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「IgG4相关垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血酮未超过报告所列参考上限。"
       },
       {
         "id": "anca",
         "displayName": "抗中性粒细胞胞质抗体（ANCA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「IgG4相关垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮 ANCA 报告中所列抗体未检出阳性。"
       },
       {
         "id": "ctpa",
         "displayName": "计算机断层肺动脉造影（CTPA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「IgG4相关垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】该订单未提供可独立解释的肺动脉影像结论；本轮不据此判断垂体病变或排除肺部其他情况。"
       },
       {
         "id": "amy",
         "displayName": "血淀粉酶（AMY）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「IgG4相关垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血淀粉酶在报告参考范围内。"
       },
       {
         "id": "uric_acid",
         "displayName": "血尿酸（UA）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「IgG4相关垂体炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血尿酸未被标记高于或低于适用参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -16933,28 +16933,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是IgG4相关垂体炎相关的症状，具体经过按教学情景整理。"
+      "text": "本人说此前鞍区影像异常的原因已经有专科组织病理材料，最近仍偶有头部不适和疲乏。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按IgG4相关垂体炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按IgG4相关垂体炎完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对IgG4相关垂体炎相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略IgG4相关垂体炎的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]
@@ -17139,7 +17139,7 @@
     "id": "add_endocrinology_siadh_endo",
     "baseCaseId": "add_endocrinology_siadh_endo",
     "department": "endocrinology",
-    "title": "抗利尿激素分泌不当综合征相关不适",
+    "title": "反复低钠之后的乏力和恶心",
     "sex": "female",
     "ageRange": [
       50,
@@ -17149,7 +17149,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "抗利尿激素分泌不当综合征相关不适",
+    "initialLabel": "反复低钠之后的乏力和恶心",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -17163,31 +17163,31 @@
       -52
     ],
     "labelProgression": [
-      "抗利尿激素分泌不当综合征相关不适",
+      "反复低钠之后的乏力和恶心",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与抗利尿激素分泌不当综合征相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 50 岁。本次因疑似抗利尿激素分泌不当综合征就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是抗利尿激素分泌不当综合征，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 90 次/分，R 16 次/分，BP 128/68 mmHg，SpO₂ 94%。神清，专科查体见与抗利尿激素分泌不当综合征相符的教学体征。",
-    "handoffTip": "按抗利尿激素分泌不当综合征路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "最近反复感到乏力、轻微恶心，旧化验显示血钠持续偏低。",
+    "medicalRecord": "既往重复记录血钠降低且血浆低渗，配对尿液却相对浓缩、尿钠未受到适当抑制；此前已完成部分糖皮质激素、甲状腺和肾功能背景的专科评估。",
+    "patientStatement": "「有时没精神，还会恶心，之前复查那个数字一直偏低。」",
+    "physicalExam": "本次清醒可答，查体未见明显外周水肿或明确容量丢失的体征。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 50 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】抗利尿激素分泌不当综合征相关不适",
-      "presentIllness": "【虚构补充】近期出现与抗利尿激素分泌不当综合征相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】最近反复感到乏力、轻微恶心，旧化验显示血钠持续偏低。",
+      "presentIllness": "【虚构补充】之前同次采样的血钠和血浆渗透压均低于各自范围，尿渗透压未随之降到低渗时应有的稀释水平，尿钠仍处于相对偏高的范围，旧饮食记录未见明确盐摄入限制。同期查体未记录明显脱水或水肿；院外甲状腺轴和肾功能复核未见明显异常，既往专科肾上腺轴评估亦未提示功能不足，药物核对未记录相关利尿剂暴露。近期仍有轻微恶心、乏力，本轮另有血浆渗透压回报，其他项目仍没有新的配对数据。",
+      "pastHistory": "【虚构补充】既往同期低钠和配对血尿资料已存在，病因评估记录与本轮相区分；现有信息仍不足以断定特定触发因素。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向抗利尿激素分泌不当综合征。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与抗利尿激素分泌不当综合征相符的教学体征。",
+      "physicalExam": "【虚构补充】本次清醒可答，查体未见明显外周水肿或明确容量丢失的体征。",
+      "specialtyExam": "【虚构补充】床旁容量观察有局限，需要与同期血尿资料一并解释。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】抗利尿激素分泌不当综合征相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】记录此次表现及既往结果，尚待复核。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -17212,31 +17212,31 @@
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「抗利尿激素分泌不当综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮游离甲状腺素在该实验室参考范围。"
       },
       {
         "id": "ana",
         "displayName": "抗核抗体（ANA）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「抗利尿激素分泌不当综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次抗核抗体报告未见阳性。"
       },
       {
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「抗利尿激素分泌不当综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮血脂报告中总胆固醇及甘油三酯未被标注升高，其余分项按本报告留存。"
       },
       {
         "id": "plasma_osmo",
         "displayName": "血浆渗透压（渗透压）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「抗利尿激素分泌不当综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮血浆渗透压低于报告所列参考范围；此次没有同步血钠、尿钠或尿渗透压独立结果，不能据此单独判断低渗机制。"
       },
       {
         "id": "eeg",
         "displayName": "脑电图（EEG）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「抗利尿激素分泌不当综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮脑电图记录未给出可独立解释本例低渗机制的特异结论，不据此断言排除全部神经系统异常。"
       }
     ],
     "diagnosisOptions": [
@@ -17284,28 +17284,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是抗利尿激素分泌不当综合征相关的症状，具体经过按教学情景整理。"
+      "text": "本人带来此前专科同一时间的血液及尿液报告；当时也核对过药物和其他内分泌指标。"
     },
     "referenceUrls": [
       "https://www.endocrine.org/"
     ],
-    "medicationNote": "本关按抗利尿激素分泌不当综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按抗利尿激素分泌不当综合征完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对抗利尿激素分泌不当综合征相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略抗利尿激素分泌不当综合征的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]

@@ -2,7 +2,7 @@
 // Optional JSON report: node tests/wasm/alternate-feedback-matrix.cjs /tmp/report.json
 'use strict';
 const fs=require('fs'),assert=require('node:assert/strict');
-const {loadWasmBundle,createWasmHarness,emergencyCatalog,assertEmergencyCatalog}=require('../support/wasm.cjs');
+const {loadWasmBundle,createWasmHarness,emergencyCatalog,assertEmergencyCatalog,assertDesktopRetiredMedicationCases}=require('../support/wasm.cjs');
 const artifact=loadWasmBundle(), harness=createWasmHarness({artifact,seed:0x60533002});
 const report={sha256:artifact.sha256,caseCount:0,counts:{},cases:{},failures:[],findings:{},messages:{},summary:{}};
 let c,tests=0,passed=0;
@@ -15,10 +15,10 @@ function msg(s,kind='change'){const n=s.notice_log.findLast(n=>n.patient===0&&n.
 function test(name,fn,details={}){tests++;add(report.counts,name);try{fn();passed++}catch(err){report.failures.push({id:c.id,test:name,...details,error:err.message})}}
 function find(type,details={}){(report.findings[type]??=[]).push({id:c.id,...details})}
 const view=act('view'),cases=view.cases,dev=new Map(view.devices.map(d=>[d.id,d]));
-const emergency=emergencyCatalog();assertEmergencyCatalog(cases,emergency);
+const emergency=emergencyCatalog();assertEmergencyCatalog(cases,emergency);assertDesktopRetiredMedicationCases(cases);
 const target=cases.filter(c=>c.wardPlan||!['correctDrugIds','effectiveDrugIds','secondaryDrugIds','effectiveRegimens'].some(f=>c[f]?.length));
-assert.equal(target.filter(c=>c.department!=='emergency').length,580);
-assert.equal(target.length,580+emergency.noRoute+emergency.ward);
+assert.equal(target.filter(c=>c.department!=='emergency').length,582);
+assert.equal(target.length,582+emergency.noRoute+emergency.ward);
 const templates={};
 function load({dx='correct',hints=false,ward=false}={}){
  if(!templates[c.department]){const g=act('start',[],{mode:'endless',department:c.department,difficulty:'hard',level:1});assert(!g.error);templates[c.department]=JSON.parse(harness.saved)}
@@ -179,10 +179,10 @@ for(c of target){
  if(report.caseCount%100===0)console.log('cases',report.caseCount,'tests',tests,'failures',report.failures.length);
 }
 // Also exercise all cases that offer both ordinary medication and referral.
-// These did not belong to the original 580 nonordinary matrix.
+// These did not belong to the 582 nonordinary matrix (including two audited oncology cases).
 const mixed=cases.filter(row=>row.carePlan?.length&&!target.includes(row));
-assert.equal(mixed.filter(c=>c.department!=='emergency').length,631);
-assert.equal(mixed.length,631+emergency.mixed);
+assert.equal(mixed.filter(c=>c.department!=='emergency').length,629);
+assert.equal(mixed.length,629+emergency.mixed);
 for(c of mixed){
  const valid=c.carePlan.find(x=>x.correct);
  for(const wrong of c.carePlan.filter(x=>!x.correct))test('mixed_wrong_then_referral',()=>{

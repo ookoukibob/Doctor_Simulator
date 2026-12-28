@@ -10020,7 +10020,7 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按胆源性胰腺炎外科评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按胆源性胰腺炎外科评估的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -10040,13 +10040,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "adhesiolysis_lap",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_perforated_ulcer_sealed",
@@ -11064,7 +11058,7 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按复发性乙状结肠扭转的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按复发性乙状结肠扭转的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -11084,13 +11078,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_pci",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_cecal_volvulus",
@@ -12108,7 +12096,7 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按憩室脓肿的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按憩室脓肿的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -12128,13 +12116,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "rectal_radical_resection",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_toxic_megacolon_surg",
@@ -13152,7 +13134,7 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按下消化道大出血外科的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按下消化道大出血外科的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -13172,13 +13154,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "chest_tube_drainage",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_trauma_liver",
@@ -14197,16 +14173,10 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按嵌顿性腹股沟疝的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按嵌顿性腹股沟疝的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
-    "surgeryPlan": {
-      "correctId": "game_abdominal_wall_revision",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_femoral_hernia",
@@ -15223,7 +15193,7 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按Fournier坏疽外科的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按Fournier坏疽外科的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -15243,13 +15213,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "gi_perforation_repair",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_perianal_abscess_deep",
@@ -16268,7 +16232,7 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按压迫性甲状腺肿手术评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按压迫性甲状腺肿手术评估的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -16288,13 +16252,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "aneurysm_coiling_clip",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_hyperpara_surg",
@@ -17312,7 +17270,7 @@
     "referenceUrls": [
       "https://www.facs.org/"
     ],
-    "medicationNote": "本关按早期吻合口漏的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按早期吻合口漏的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -17332,13 +17290,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_ercp",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_general_surgery_postop_ileus_prolonged",

@@ -10001,7 +10001,7 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按免疫抑制者慢性戊肝的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按免疫抑制者慢性戊肝的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -10021,13 +10021,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "adhesiolysis_lap",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_hsv_hepatitis",
@@ -11045,7 +11039,7 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按对乙酰氨基酚迟发肝损伤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按对乙酰氨基酚迟发肝损伤的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -11065,13 +11059,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_pci",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_aih_acute",
@@ -12089,7 +12077,7 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按继发性硬化性胆管炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按继发性硬化性胆管炎的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -12109,13 +12097,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "rectal_radical_resection",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_choledocholithiasis_hep",
@@ -13133,7 +13115,7 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按瓷化胆囊的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按瓷化胆囊的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -13153,13 +13135,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "chest_tube_drainage",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_gallbladder_ca",
@@ -14178,16 +14154,10 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按肝转移瘤内科评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按肝转移瘤内科评估的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
-    "surgeryPlan": {
-      "correctId": "game_abdominal_wall_revision",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_hemangioma_giant",
@@ -15204,7 +15174,7 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按阿米巴肝脓肿破裂风险的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按阿米巴肝脓肿破裂风险的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -15224,13 +15194,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "gi_perforation_repair",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_alcohol_cirrhosis",
@@ -16249,7 +16213,7 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按肝性胸水的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按肝性胸水的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -16269,13 +16233,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "aneurysm_coiling_clip",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_hepatopulmonary",
@@ -17293,7 +17251,7 @@
     "referenceUrls": [
       "https://www.aasld.org/"
     ],
-    "medicationNote": "本关按急性Budd-Chiari综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按急性Budd-Chiari综合征的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -17313,13 +17271,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_ercp",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_hepatobiliary_sinusoidal_obstruction",

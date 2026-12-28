@@ -29,3 +29,7 @@
 ## 其他第三方材料
 
 Rust 和 JavaScript 第三方依赖及独立素材适用其随附或声明的许可证。保留原始版权与许可通知，依赖版本及许可记录见相应的依赖清单和锁文件。旧版压缩归档中的历史声明不因现行项目采用 MIT 而被删除或替换。
+
+## Clinic in Session 桌面病例补丁
+
+现役桌面数据库的九个病例补丁同步自 [Antaresvy/clinic-in-session 973cd13100ae](https://github.com/Antaresvy/clinic-in-session/tree/973cd13100aed87dc584815fe8a2a568e3a67dec)，共同基线及内容哈希见 [同步记录](clinic-upstream-sync.md)。保留上游 [MIT 许可与 TianxiaOMO 版权声明](https://github.com/Antaresvy/clinic-in-session/blob/973cd13100aed87dc584815fe8a2a568e3a67dec/LICENSE)；原第三方病例来源及许可不因本次同步改变。

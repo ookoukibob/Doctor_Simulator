@@ -12579,10 +12579,7 @@
       }
     ],
     "correctDiagnosisId": "mesothelioma",
-    "correctDrugIds": [
-      "meropenem",
-      "no_drug"
-    ],
+    "correctDrugIds": [],
     "effectiveDrugIds": [],
     "secondaryDrugIds": [],
     "decoyDrugIds": [
@@ -12597,7 +12594,7 @@
     "referenceUrls": [
       "https://www.nccn.org/guidelines/category_1"
     ],
-    "medicationNote": "本关按胸膜间皮瘤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本游戏病例的常规处方配置尚未审定，当前仅开放评估与转介路径；不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -12616,7 +12613,8 @@
         "label": "忽略胸膜间皮瘤的红旗征象，且不安排复评或专科交接。",
         "correct": false
       }
-    ]
+    ],
+    "medicationReviewStatus": "unverified"
   },
   {
     "id": "add_oncology_thymoma",
@@ -13089,10 +13087,7 @@
       }
     ],
     "correctDiagnosisId": "breast_her2",
-    "correctDrugIds": [
-      "no_drug",
-      "ondansetron"
-    ],
+    "correctDrugIds": [],
     "effectiveDrugIds": [],
     "secondaryDrugIds": [],
     "decoyDrugIds": [
@@ -13107,7 +13102,7 @@
     "referenceUrls": [
       "https://www.nccn.org/guidelines/category_1"
     ],
-    "medicationNote": "本关按HER2阳性乳腺癌的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本游戏病例的常规处方配置尚未审定，当前仅开放评估与转介路径；不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -13126,7 +13121,8 @@
         "label": "忽略HER2阳性乳腺癌的红旗征象，且不安排复评或专科交接。",
         "correct": false
       }
-    ]
+    ],
+    "medicationReviewStatus": "unverified"
   },
   {
     "id": "add_oncology_ovarian_recurrent",

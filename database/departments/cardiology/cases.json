@@ -9693,7 +9693,7 @@
     "id": "add_cardiology_minoca",
     "baseCaseId": "add_cardiology_minoca",
     "department": "cardiology",
-    "title": "非阻塞性冠脉心肌梗死（MINOCA）相关不适",
+    "title": "胸痛缓解后的复诊",
     "sex": "male",
     "ageRange": [
       25,
@@ -9703,7 +9703,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "非阻塞性冠脉心肌梗死（MINOCA）相关不适",
+    "initialLabel": "复查上次胸痛的来龙去脉",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -9717,31 +9717,31 @@
       -30
     ],
     "labelProgression": [
-      "非阻塞性冠脉心肌梗死（MINOCA）相关不适",
+      "复查上次胸痛的来龙去脉",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与非阻塞性冠脉心肌梗死（MINOCA）相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 25 岁。本次因疑似非阻塞性冠脉心肌梗死（MINOCA）就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是非阻塞性冠脉心肌梗死（MINOCA），希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 73 次/分，R 17 次/分，BP 111/69 mmHg，SpO₂ 95%。神清，专科查体见与非阻塞性冠脉心肌梗死（MINOCA）相符的教学体征。",
-    "handoffTip": "按非阻塞性冠脉心肌梗死（MINOCA）路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "胸口压迫感已退，来核对上次住院的检查。",
+    "medicalRecord": "此前因持续的胸骨后压迫感住院，发作时心电图出现相邻导联的新发缺血性改变，随后恢复；连续肌钙蛋白曾超过参考上限并有升降。带来的住院造影记录描述各主要冠脉仅有轻微管腔不规则，狭窄幅度均不足五成；同次住院磁共振描述局灶心内膜下延迟强化，呈冠脉供血区分布。此次为出院后按约稳定复评。",
+    "patientStatement": "那天像有人用手按着胸口，坐下也没马上好。出院后没再出现同样的痛。",
+    "physicalExam": "交谈连贯，静息时呼吸平稳，双下肢无明显水肿。",
+    "handoffTip": "复诊时已经无痛，与仍在急性发作的情景区分。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 25 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】非阻塞性冠脉心肌梗死（MINOCA）相关不适",
-      "presentIllness": "【虚构补充】近期出现与非阻塞性冠脉心肌梗死（MINOCA）相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】胸口压迫感已退，来核对上次住院的检查。",
+      "presentIllness": "【虚构补充】此前因持续的胸骨后压迫感住院，发作时心电图出现相邻导联的新发缺血性改变，随后恢复；连续肌钙蛋白曾超过参考上限并有升降。带来的住院造影记录描述各主要冠脉仅有轻微管腔不规则，狭窄幅度均不足五成；同次住院磁共振描述局灶心内膜下延迟强化，呈冠脉供血区分布。此次为出院后按约稳定复评。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向非阻塞性冠脉心肌梗死（MINOCA）。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与非阻塞性冠脉心肌梗死（MINOCA）相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】非阻塞性冠脉心肌梗死（MINOCA）相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】交谈连贯，静息时呼吸平稳，双下肢无明显水肿。",
+      "specialtyExam": "【虚构补充】本次未闻及新杂音；当前查体不能重建既往发作，以住院时序和影像为主。",
+      "auxExamsOnArrival": "【虚构补充】到诊前的住院检查已摘录在现病史；不是本轮新查结果。",
+      "preArrivalImpression": "【虚构补充】复诊时已经无痛，与仍在急性发作的情景区分。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9766,31 +9766,31 @@
         "id": "card_dyspnea",
         "displayName": "心功能与呼吸困难评估",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「非阻塞性冠脉心肌梗死（MINOCA）」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】活动后劳力性气短并不突出，平地步行时未重现胸痛；静息交谈无明显气促。"
       },
       {
         "id": "bp",
         "displayName": "血压测量（BP）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「非阻塞性冠脉心肌梗死（MINOCA）」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】两次静坐测量读数接近，本次未见低血压。"
       },
       {
         "id": "ctn",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「非阻塞性冠脉心肌梗死（MINOCA）」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次样本未超参考上限。此前住院发作期的连贯样本有超过参考上限并升降的记录；本次不能代替发作期观测。"
       },
       {
         "id": "nt_probnp",
         "displayName": "N 末端 B 型利钠肽原（NT-proBNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「非阻塞性冠脉心肌梗死（MINOCA）」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】此次结果未超实验室参考范围，单凭此项不能解释既往发作。"
       },
       {
         "id": "echo",
         "displayName": "经胸超声心动图（TTE）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「非阻塞性冠脉心肌梗死（MINOCA）」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】左室整体收缩保留，局部节段收缩稍弱；与既往磁共振异常区域一致。"
       }
     ],
     "diagnosisOptions": [
@@ -9839,28 +9839,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是非阻塞性冠脉心肌梗死（MINOCA）相关的症状，具体经过按教学情景整理。"
+      "text": "上次送他就诊时，他停下手里的事一直按着胸口；这次是按约带资料来的，并非再次发作。"
     },
     "referenceUrls": [
       "https://onlinecjc.ca/article/S0828-282X(24)00207-1/fulltext"
     ],
-    "medicationNote": "本关按非阻塞性冠脉心肌梗死（MINOCA）的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按非阻塞性冠脉心肌梗死（MINOCA）完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对非阻塞性冠脉心肌梗死（MINOCA）相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略非阻塞性冠脉心肌梗死（MINOCA）的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -9869,7 +9869,7 @@
     "id": "add_cardiology_attr_cm",
     "baseCaseId": "add_cardiology_attr_cm",
     "department": "cardiology",
-    "title": "转甲状腺素蛋白心脏淀粉样变相关不适",
+    "title": "走楼梯越来越费力",
     "sex": "female",
     "ageRange": [
       28,
@@ -9879,7 +9879,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "转甲状腺素蛋白心脏淀粉样变相关不适",
+    "initialLabel": "逐渐加重的劳力性气促与脚肿",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -9893,31 +9893,31 @@
       -30
     ],
     "labelProgression": [
-      "转甲状腺素蛋白心脏淀粉样变相关不适",
+      "逐渐加重的劳力性气促与脚肿",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与转甲状腺素蛋白心脏淀粉样变相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 28 岁。本次因疑似转甲状腺素蛋白心脏淀粉样变就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是转甲状腺素蛋白心脏淀粉样变，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 74 次/分，R 18 次/分，BP 112/70 mmHg，SpO₂ 96%。神清，专科查体见与转甲状腺素蛋白心脏淀粉样变相符的教学体征。",
-    "handoffTip": "按转甲状腺素蛋白心脏淀粉样变路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "近来走一段楼梯就气短，脚踝也会肿。",
+    "medicalRecord": "活动耐量在数月间逐渐下降，并非单次急性胸痛。此前外院超声报告左室腔并未增大而室壁增厚，舒张受限；肢体导联电压与壁厚不相称。带来的心脏核医学报告注明使用锝-99m焦磷酸盐（PYP）显像，摄取强度高于肋骨，且断层图像定位在心肌，而非心腔血池。血、尿免疫固定均阴性，血清游离轻链比值在参考范围。",
+    "patientStatement": "同样一层楼，以前能一口气走完，现在中间要歇一回。不是只有站起来才难受。",
+    "physicalExam": "双踝可见轻度凹陷性水肿；坐着交谈时无明显呼吸窘迫。",
+    "handoffTip": "青年起病不典型，需把家庭病史与此前完成的专科检查一起读。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 28 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】转甲状腺素蛋白心脏淀粉样变相关不适",
-      "presentIllness": "【虚构补充】近期出现与转甲状腺素蛋白心脏淀粉样变相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】近来走一段楼梯就气短，脚踝也会肿。",
+      "presentIllness": "【虚构补充】活动耐量在数月间逐渐下降，并非单次急性胸痛。此前外院超声报告左室腔并未增大而室壁增厚，舒张受限；肢体导联电压与壁厚不相称。带来的心脏核医学报告注明使用锝-99m焦磷酸盐（PYP）显像，摄取强度高于肋骨，且断层图像定位在心肌，而非心腔血池。血、尿免疫固定均阴性，血清游离轻链比值在参考范围。",
+      "pastHistory": "【虚构补充】此前提供的专科检查见现病史；本次没有基因检测报告。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
-      "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向转甲状腺素蛋白心脏淀粉样变。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与转甲状腺素蛋白心脏淀粉样变相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】转甲状腺素蛋白心脏淀粉样变相关不适，病因待明确。",
+      "familyHistory": "【虚构补充】家属口述上一辈有人较早出现未明确病因的心脏问题；未有其诊断或遗传结果可供查证。",
+      "physicalExam": "【虚构补充】双踝可见轻度凹陷性水肿；坐着交谈时无明显呼吸窘迫。",
+      "specialtyExam": "【虚构补充】外院超声记录左室壁增厚、舒张受限，既往心电图的电压与之不相称；青年患者出现这些表现并不常见。",
+      "auxExamsOnArrival": "【虚构补充】到诊前影像与筛查报告摘要见现病史。本关没有遗传检测结果，不能据家史确定亚型。",
+      "preArrivalImpression": "【虚构补充】青年起病不典型，需把家庭病史与此前完成的专科检查一起读。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9942,31 +9942,31 @@
         "id": "card_palpitations",
         "displayName": "心悸发作与晕厥史访谈",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「转甲状腺素蛋白心脏淀粉样变」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】有时活动时心跳乱几下；未伴完整意识丧失。家人也注意到耐力是在几个月中逐步下降，并非单次突发。"
       },
       {
         "id": "spo2",
         "displayName": "脉搏血氧饱和度（SpO2）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「转甲状腺素蛋白心脏淀粉样变」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】指端信号稳定，静息时未记录到氧饱和度降低。"
       },
       {
         "id": "trop",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「转甲状腺素蛋白心脏淀粉样变」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】轻度高于参考上限；与前次相近，无明显急性升降。"
       },
       {
         "id": "ck",
         "displayName": "肌酸激酶（CK）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「转甲状腺素蛋白心脏淀粉样变」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】总肌酸激酶在本实验室参考范围内。"
       },
       {
         "id": "d_dimer",
         "displayName": "D-二聚体（D-dimer）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「转甲状腺素蛋白心脏淀粉样变」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次读数未超过实验室界值；这项结果不能给室壁增厚定性。"
       }
     ],
     "diagnosisOptions": [
@@ -10015,28 +10015,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是转甲状腺素蛋白心脏淀粉样变相关的症状，具体经过按教学情景整理。"
+      "text": "家里上一辈也有人年轻时就为不明原因的心脏问题反复就诊，我带来了旧检查，想知道有没有关联。"
     },
     "referenceUrls": [
       "https://www.jacc.org/doi/10.1016/j.jacc.2025.09.004"
     ],
-    "medicationNote": "本关按转甲状腺素蛋白心脏淀粉样变的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按转甲状腺素蛋白心脏淀粉样变完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对转甲状腺素蛋白心脏淀粉样变相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略转甲状腺素蛋白心脏淀粉样变的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -10045,7 +10045,7 @@
     "id": "add_cardiology_pots",
     "baseCaseId": "add_cardiology_pots",
     "department": "cardiology",
-    "title": "体位性心动过速综合征相关不适",
+    "title": "排队时反复眼前发黑",
     "sex": "male",
     "ageRange": [
       31,
@@ -10055,7 +10055,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "体位性心动过速综合征相关不适",
+    "initialLabel": "站着发晕，躺平缓解",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -10069,31 +10069,31 @@
       -52
     ],
     "labelProgression": [
-      "体位性心动过速综合征相关不适",
+      "站着发晕，躺平缓解",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与体位性心动过速综合征相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 31 岁。本次因疑似体位性心动过速综合征就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是体位性心动过速综合征，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 75 次/分，R 19 次/分，BP 113/71 mmHg，SpO₂ 97%。神清，专科查体见与体位性心动过速综合征相符的教学体征。",
-    "handoffTip": "按体位性心动过速综合征路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "站久了心口怦怦跳、视物发暗，放平身体就逐渐恢复。",
+    "medicalRecord": "反复站立不适已持续数月，时间超过三个月；平卧后改善。症状随保持直立逐渐出现，并非突然起止。没有近期失血、急性脱水或新用兴奋性药物的病史线索；就诊前血常规和甲状腺功能筛查未显示能解释症状的异常。此次因反复险些倒下入院作功能评估。",
+    "patientStatement": "我能坐着和人聊很久，可在队里站着就不行。躺下来后，视野会慢慢亮回来。",
+    "physicalExam": "卧位休息时精神清楚；在监护下改变姿势后出现原有不适，脉搏持续比卧位快，血压未同步明显下降。",
+    "handoffTip": "反复站立不耐，需比较不同姿势下的症状和循环指标。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 31 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】体位性心动过速综合征相关不适",
-      "presentIllness": "【虚构补充】近期出现与体位性心动过速综合征相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】站久了心口怦怦跳、视物发暗，放平身体就逐渐恢复。",
+      "presentIllness": "【虚构补充】反复站立不适已持续数月，时间超过三个月；平卧后改善。症状随保持直立逐渐出现，并非突然起止。没有近期失血、急性脱水或新用兴奋性药物的病史线索；就诊前血常规和甲状腺功能筛查未显示能解释症状的异常。此次因反复险些倒下入院作功能评估。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向体位性心动过速综合征。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与体位性心动过速综合征相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】体位性心动过速综合征相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】卧位休息时精神清楚；在监护下改变姿势后出现原有不适，脉搏持续比卧位快，血压未同步明显下降。",
+      "specialtyExam": "【虚构补充】既往只提供筛查，当前床旁记录应对照姿势、原有不适、心率与血压。",
+      "auxExamsOnArrival": "【虚构补充】就诊前筛查情况见现病史；本关卧立位测量为游戏下单后另行回报。",
+      "preArrivalImpression": "【虚构补充】反复站立不耐，需比较不同姿势下的症状和循环指标。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10118,31 +10118,31 @@
         "id": "card_volume",
         "displayName": "体位与容量负荷床旁评估",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「体位性心动过速综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】卧立比较：站立后最初十分钟内多次记录到较卧位每分钟增加三十次以上的心率差，持续而非瞬间升高，重现平时的头晕；同步血压记录基本维持卧位水平，未有明显下降。"
       },
       {
         "id": "ecg",
         "displayName": "心电图（ECG）",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「体位性心动过速综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】有两段心电资料：卧位记录呈窦性心律，站立出现头晕时记录仍呈窦性，但心率较卧位增快。"
       },
       {
         "id": "bnp",
         "displayName": "脑钠肽（BNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「体位性心动过速综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未高于实验室参考范围，不能用这个读数替代卧立试验。"
       },
       {
         "id": "ck_mb",
         "displayName": "肌酸激酶 MB 同工酶（CK-MB）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「体位性心动过速综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未超过实验室参考上限。"
       },
       {
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「体位性心动过速综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血脂面板未标异常；该次血样不记录站立时的循环变化。"
       }
     ],
     "diagnosisOptions": [
@@ -10191,28 +10191,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是体位性心动过速综合征相关的症状，具体经过按教学情景整理。"
+      "text": "上星期排队时他蹲下来缓了缓，回家躺着又好了。不是一走动就突然晕倒。"
     },
     "referenceUrls": [
       "https://emedicine.medscape.com/article/902155-guidelines"
     ],
-    "medicationNote": "本关按体位性心动过速综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按体位性心动过速综合征完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对体位性心动过速综合征相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略体位性心动过速综合征的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -10221,7 +10221,7 @@
     "id": "add_cardiology_myxoma",
     "baseCaseId": "add_cardiology_myxoma",
     "department": "cardiology",
-    "title": "左房黏液瘤相关不适",
+    "title": "翻身后不容易喘匀",
     "sex": "female",
     "ageRange": [
       34,
@@ -10231,7 +10231,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "左房黏液瘤相关不适",
+    "initialLabel": "体位改变时的短暂憋气",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -10245,31 +10245,31 @@
       -30
     ],
     "labelProgression": [
-      "左房黏液瘤相关不适",
+      "体位改变时的短暂憋气",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与左房黏液瘤相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 34 岁。本次因疑似左房黏液瘤就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是左房黏液瘤，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 76 次/分，R 20 次/分，BP 114/72 mmHg，SpO₂ 98%。神清，专科查体见与左房黏液瘤相符的教学体征。",
-    "handoffTip": "按左房黏液瘤路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "气短时轻时重，有时翻个身就突然加重。",
+    "medicalRecord": "活动后气短逐渐明显，又夹杂与体位相关的短暂加重。并非每次起立都心慌，也无持续压榨样胸痛。",
+    "patientStatement": "有次躺下翻身，像有一口气进不来；换个姿势等一会儿又能说话。走快也会喘。",
+    "physicalExam": "静息可完整交谈，心尖舒张期听到低调附加音，随后有短促杂音。",
+    "handoffTip": "查找姿势变化时呼吸不畅的机械性原因，留意超声。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 34 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】左房黏液瘤相关不适",
-      "presentIllness": "【虚构补充】近期出现与左房黏液瘤相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】气短时轻时重，有时翻个身就突然加重。",
+      "presentIllness": "【虚构补充】活动后气短逐渐明显，又夹杂与体位相关的短暂加重。并非每次起立都心慌，也无持续压榨样胸痛。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向左房黏液瘤。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与左房黏液瘤相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】左房黏液瘤相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】静息可完整交谈，心尖舒张期听到低调附加音，随后有短促杂音。",
+      "specialtyExam": "【虚构补充】心尖舒张早期额外心音与流入道杂音并存；体位改变相关症状的来源待影像评估。",
+      "auxExamsOnArrival": "【虚构补充】转介单记录了新发现的心尖舒张期杂音；本次超声须另行回报。",
+      "preArrivalImpression": "【虚构补充】查找姿势变化时呼吸不畅的机械性原因，留意超声。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10294,31 +10294,31 @@
         "id": "bp",
         "displayName": "血压测量（BP）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「左房黏液瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次无症状时坐位血压稳定；未在发作时测得血压。"
       },
       {
         "id": "ctn",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左房黏液瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未超过本实验室心肌损伤标志物参考上限。"
       },
       {
         "id": "nt_probnp",
         "displayName": "N 末端 B 型利钠肽原（NT-proBNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左房黏液瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】结果轻度高于参考上限，提示应结合心脏负荷评估，不显示阻挡血流的结构是什么。"
       },
       {
         "id": "echo",
         "displayName": "经胸超声心动图（TTE）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左房黏液瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】左房内见一带蒂活动性团块，蒂连房间隔卵圆窝邻近处；舒张时摆入二尖瓣口，彩色多普勒显示瓣口流入受阻。"
       },
       {
         "id": "cmp",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左房黏液瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次钠、钾均处于实验室参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -10366,28 +10366,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是左房黏液瘤相关的症状，具体经过按教学情景整理。"
+      "text": "这不像纯粹累着了；同样的路有时走得动，有时躺着换个方向反而憋得厉害。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按左房黏液瘤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按左房黏液瘤完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对左房黏液瘤相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略左房黏液瘤的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -10396,7 +10396,7 @@
     "id": "add_cardiology_arvc",
     "baseCaseId": "add_cardiology_arvc",
     "department": "cardiology",
-    "title": "致心律失常性右室心肌病相关不适",
+    "title": "球场边突然眼前一暗",
     "sex": "male",
     "ageRange": [
       37,
@@ -10406,7 +10406,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "致心律失常性右室心肌病相关不适",
+    "initialLabel": "运动中近晕后复评",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -10420,31 +10420,31 @@
       -30
     ],
     "labelProgression": [
-      "致心律失常性右室心肌病相关不适",
+      "运动中近晕后复评",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与致心律失常性右室心肌病相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 37 岁。本次因疑似致心律失常性右室心肌病就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是致心律失常性右室心肌病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.5℃，P 77 次/分，R 21 次/分，BP 115/73 mmHg，SpO₂ 99%。神清，专科查体见与致心律失常性右室心肌病相符的教学体征。",
-    "handoffTip": "按致心律失常性右室心肌病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "运动中发作心悸并险些失去意识，离开发作期后带记录复评。",
+    "medicalRecord": "运动过程中突然心悸伴近晕，当时已经由急诊评估；此次为发作缓解后的专科复诊。随身带来的发作期动态节律记录示宽波室性心动过速，呈左束支阻滞形态；此前静息心电图右胸前 V1–V3 导联 T 波倒置。旧磁共振报告右室扩大且游离壁局部运动矛盾。",
+    "patientStatement": "球刚传出去，心口忽然乱跳，眼前黑了一阵。我停了下来，这和站起时头晕不一样。",
+    "physicalExam": "就诊时清醒、灌注尚可，静息时未重现先前规则快速的心跳。",
+    "handoffTip": "把既往发作期节律与右心室影像对照，而非按单项血检判断。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 37 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】致心律失常性右室心肌病相关不适",
-      "presentIllness": "【虚构补充】近期出现与致心律失常性右室心肌病相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】运动中发作心悸并险些失去意识，离开发作期后带记录复评。",
+      "presentIllness": "【虚构补充】运动过程中突然心悸伴近晕，当时已经由急诊评估；此次为发作缓解后的专科复诊。随身带来的发作期动态节律记录示宽波室性心动过速，呈左束支阻滞形态；此前静息心电图右胸前 V1–V3 导联 T 波倒置。旧磁共振报告右室扩大且游离壁局部运动矛盾。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
-      "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向致心律失常性右室心肌病。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与致心律失常性右室心肌病相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】致心律失常性右室心肌病相关不适，病因待明确。",
+      "familyHistory": "【虚构补充】家属报告有亲属年轻时意外猝死，但死因未有文件证实。",
+      "physicalExam": "【虚构补充】就诊时清醒、灌注尚可，静息时未重现先前规则快速的心跳。",
+      "specialtyExam": "【虚构补充】离开发作期后，静息查体未重现快速异常脉搏；当前正常抽血不能否定此前事件。",
+      "auxExamsOnArrival": "【虚构补充】现病史已摘录发作时节律和旧影像；不是本轮新查结果。",
+      "preArrivalImpression": "【虚构补充】把既往发作期节律与右心室影像对照，而非按单项血检判断。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10469,31 +10469,31 @@
         "id": "spo2",
         "displayName": "脉搏血氧饱和度（SpO2）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「致心律失常性右室心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次静息指氧未显示低氧，读数期间未发作心悸。"
       },
       {
         "id": "trop",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「致心律失常性右室心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】复诊时本次样本未超上限；未测到比赛发作时的浓度。"
       },
       {
         "id": "ck",
         "displayName": "肌酸激酶（CK）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「致心律失常性右室心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】总肌酸激酶未高于本实验室参考上限。"
       },
       {
         "id": "d_dimer",
         "displayName": "D-二聚体（D-dimer）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「致心律失常性右室心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未超过实验室界值；不能据此推断发作时的心律。"
       },
       {
         "id": "electrolytes",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「致心律失常性右室心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血钾、钠未见明显异常。"
       }
     ],
     "diagnosisOptions": [
@@ -10542,12 +10542,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是致心律失常性右室心肌病相关的症状，具体经过按教学情景整理。"
+      "text": "当时他已经跑了一会儿，不是刚从椅子上起身。急诊留下了发作记录。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按致心律失常性右室心肌病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -10555,7 +10555,7 @@
     "id": "add_cardiology_sarcoid_heart",
     "baseCaseId": "add_cardiology_sarcoid_heart",
     "department": "cardiology",
-    "title": "心脏结节病相关不适",
+    "title": "突然眼前发暗伴脉搏过慢",
     "sex": "female",
     "ageRange": [
       40,
@@ -10565,7 +10565,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "心脏结节病相关不适",
+    "initialLabel": "间歇近晕伴慢脉",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -10579,31 +10579,31 @@
       -52
     ],
     "labelProgression": [
-      "心脏结节病相关不适",
+      "间歇近晕伴慢脉",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与心脏结节病相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 40 岁。本次因疑似心脏结节病就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是心脏结节病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 78 次/分，R 22 次/分，BP 116/74 mmHg，SpO₂ 94%。神清，专科查体见与心脏结节病相符的教学体征。",
-    "handoffTip": "按心脏结节病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "最近走着走着会头昏，有一回差点倒下。",
+    "medicalRecord": "近来反复近晕，发作时脉慢，此次入院监护。此前因双侧肺门淋巴结增大取样，病理记有非坏死性肉芽肿，原专科记录未发现感染等其他解释。既往经减少生理摄取的相关准备后，氟-18氟代脱氧葡萄糖（FDG）心肌代谢显像报告见局灶异常摄取；报告未凭摄取分布单独定病因。取样部位为肺门淋巴结，未提供心肌组织学报告。",
+    "patientStatement": "发作时是一下子没力气，并不觉得心跳飞快。有一次同事扶住我，等我缓过来才敢松手。",
+    "physicalExam": "神志清楚，发作时触及脉搏明显变慢；间歇期能完整叙述病史。",
+    "handoffTip": "有心外组织线索的反复近晕，需查明脉慢时的心电表现。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 40 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】心脏结节病相关不适",
-      "presentIllness": "【虚构补充】近期出现与心脏结节病相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】最近走着走着会头昏，有一回差点倒下。",
+      "presentIllness": "【虚构补充】近来反复近晕，发作时脉慢，此次入院监护。此前因双侧肺门淋巴结增大取样，病理记有非坏死性肉芽肿，原专科记录未发现感染等其他解释。既往经减少生理摄取的相关准备后，氟-18氟代脱氧葡萄糖（FDG）心肌代谢显像报告见局灶异常摄取；报告未凭摄取分布单独定病因。取样部位为肺门淋巴结，未提供心肌组织学报告。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向心脏结节病。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与心脏结节病相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】心脏结节病相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】神志清楚，发作时触及脉搏明显变慢；间歇期能完整叙述病史。",
+      "specialtyExam": "【虚构补充】将脉搏变慢与同步心电记录核对；心外组织结果与心肌成像是不同来源的证据。",
+      "auxExamsOnArrival": "【虚构补充】到诊前的心外组织与心肌显像见现病史；本次心电监护另行回报。",
+      "preArrivalImpression": "【虚构补充】有心外组织线索的反复近晕，需查明脉慢时的心电表现。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10628,31 +10628,31 @@
         "id": "ecg",
         "displayName": "心电图（ECG）",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「心脏结节病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次发作同步的心电条带记录到间歇性高度房室传导阻滞；眼前发暗与该段心电时间对应。"
       },
       {
         "id": "bnp",
         "displayName": "脑钠肽（BNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「心脏结节病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未明显升高；单项结果无法解释心房与心室的传导异常。"
       },
       {
         "id": "ck_mb",
         "displayName": "肌酸激酶 MB 同工酶（CK-MB）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「心脏结节病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次结果未超出实验室参考范围。"
       },
       {
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「心脏结节病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】面板中的血脂指标未被实验室标为异常，不是发作时的节律记录。"
       },
       {
         "id": "magnesium",
         "displayName": "血镁",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「心脏结节病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血镁在本实验室参考范围内。"
       }
     ],
     "diagnosisOptions": [
@@ -10701,44 +10701,38 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是心脏结节病相关的症状，具体经过按教学情景整理。"
+      "text": "当初去查胸部影像和这次眼前发黑隔了好一阵，我原没想到这两份病历要一起带。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按心脏结节病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按心脏结节病完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对心脏结节病相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略心脏结节病的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "adhesiolysis_lap",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_constrictive",
     "baseCaseId": "add_cardiology_constrictive",
     "department": "cardiology",
-    "title": "缩窄性心包炎相关不适",
+    "title": "鞋面越来越紧",
     "sex": "male",
     "ageRange": [
       43,
@@ -10748,7 +10742,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "缩窄性心包炎相关不适",
+    "initialLabel": "踝肿、腹胀逐渐加重",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -10762,31 +10756,31 @@
       -30
     ],
     "labelProgression": [
-      "缩窄性心包炎相关不适",
+      "踝肿、腹胀逐渐加重",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与缩窄性心包炎相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 43 岁。本次因疑似缩窄性心包炎就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是缩窄性心包炎，希望先把危险情况排除。」",
-    "physicalExam": "T 36.7℃，P 79 次/分，R 23 次/分，BP 117/75 mmHg，SpO₂ 95%。神清，专科查体见与缩窄性心包炎相符的教学体征。",
-    "handoffTip": "按缩窄性心包炎路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "几个月来双脚浮肿，腹部也渐渐发胀。",
+    "medicalRecord": "近月以双踝水肿及腹胀为主，有活动后气促而非突发。既往有心脏手术史；近期没有相似急性胸痛的发作。",
+    "patientStatement": "一开始以为鞋变小了，换宽的也不管用。爬楼比以前慢，腰带也得放松一格。",
+    "physicalExam": "颈静脉充盈，吸气时不消退而更显著；双踝凹陷性水肿，腹部轻度膨隆。",
+    "handoffTip": "慢性体循环淤血，需区分舒张充盈受限来自哪一层结构。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 43 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】缩窄性心包炎相关不适",
-      "presentIllness": "【虚构补充】近期出现与缩窄性心包炎相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】几个月来双脚浮肿，腹部也渐渐发胀。",
+      "presentIllness": "【虚构补充】近月以双踝水肿及腹胀为主，有活动后气促而非突发。既往有心脏手术史；近期没有相似急性胸痛的发作。",
+      "pastHistory": "【虚构补充】既往有心脏手术记录；本次尚未获得心室充盈影像。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向缩窄性心包炎。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与缩窄性心包炎相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】缩窄性心包炎相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】颈静脉充盈，吸气时不消退而更显著；双踝凹陷性水肿，腹部轻度膨隆。",
+      "specialtyExam": "【虚构补充】可闻舒张早期附加音；在静脉压升高背景下留意心室充盈有无呼吸相关变化。",
+      "auxExamsOnArrival": "【虚构补充】既往手术记录见既往史；本次超声待回报。",
+      "preArrivalImpression": "【虚构补充】慢性体循环淤血，需区分舒张充盈受限来自哪一层结构。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10811,31 +10805,31 @@
         "id": "ctn",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「缩窄性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次肌钙蛋白未超出参考上限。"
       },
       {
         "id": "nt_probnp",
         "displayName": "N 末端 B 型利钠肽原（NT-proBNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「缩窄性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】轻度高于参考范围。该数值不决定充盈受限是来自心肌还是心脏外层。"
       },
       {
         "id": "echo",
         "displayName": "经胸超声心动图（TTE）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「缩窄性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】双室收缩尚可；可见与呼吸相关的室间隔移位，内侧二尖瓣环舒张早期速度保留；肝静脉呼气期舒张逆流突出。"
       },
       {
         "id": "cmp",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「缩窄性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次钠、钾与既往无明显改变。"
       },
       {
         "id": "renal",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「缩窄性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿素氮、肌酐与此前稳定状态相近，本次未出现进行性升高。"
       }
     ],
     "diagnosisOptions": [
@@ -10884,28 +10878,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是缩窄性心包炎相关的症状，具体经过按教学情景整理。"
+      "text": "是先穿鞋紧，后来饭后腹胀更容易注意到；不像一次突然喘不上气。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按缩窄性心包炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按缩窄性心包炎完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对缩窄性心包炎相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略缩窄性心包炎的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -10914,7 +10908,7 @@
     "id": "add_cardiology_recurrent_peri",
     "baseCaseId": "add_cardiology_recurrent_peri",
     "department": "cardiology",
-    "title": "复发性心包炎相关不适",
+    "title": "消失几个月的胸痛又回来了",
     "sex": "female",
     "ageRange": [
       46,
@@ -10924,7 +10918,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "复发性心包炎相关不适",
+    "initialLabel": "完全缓解后再次发生胸痛",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -10938,31 +10932,31 @@
       -30
     ],
     "labelProgression": [
-      "复发性心包炎相关不适",
+      "完全缓解后再次发生胸痛",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与复发性心包炎相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 46 岁。本次因疑似复发性心包炎就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是复发性心包炎，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 80 次/分，R 16 次/分，BP 118/76 mmHg，SpO₂ 96%。神清，专科查体见与复发性心包炎相符的教学体征。",
-    "handoffTip": "按复发性心包炎路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "深吸气时胸前锐痛，坐起向前倾会好一些。",
+    "medicalRecord": "上次发作时记录吸气性胸痛、广泛 ST 段抬高及少量新发心包积液，随后胸痛消失，C 反应蛋白（CRP）恢复至参考范围。结束当时治疗后持续数月无症状，本次再出现相似痛型。这次胸痛出现后、到本诊室之前的复查显示 CRP 再次超过该实验室的参考上限；没有本次新心电或心包超声报告。",
+    "patientStatement": "上回那种针扎样的感觉已经消失好几个月，连药都按之前的安排结束了；这几天又出现，躺平时尤其明显。",
+    "physicalExam": "胸骨左缘可闻随心搏的粗糙摩擦样音，坐起前倾时较易听清；交谈时无明显呼吸窘迫。",
+    "handoffTip": "胸痛再次出现，需区分新的发作与持续未缓解。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 46 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】复发性心包炎相关不适",
-      "presentIllness": "【虚构补充】近期出现与复发性心包炎相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】深吸气时胸前锐痛，坐起向前倾会好一些。",
+      "presentIllness": "【虚构补充】上次发作时记录吸气性胸痛、广泛 ST 段抬高及少量新发心包积液，随后胸痛消失，C 反应蛋白（CRP）恢复至参考范围。结束当时治疗后持续数月无症状，本次再出现相似痛型。这次胸痛出现后、到本诊室之前的复查显示 CRP 再次超过该实验室的参考上限；没有本次新心电或心包超声报告。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向复发性心包炎。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与复发性心包炎相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】复发性心包炎相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】胸骨左缘可闻随心搏的粗糙摩擦样音，坐起前倾时较易听清；交谈时无明显呼吸窘迫。",
+      "specialtyExam": "【虚构补充】有随呼吸、姿势而变的胸痛，另有新听到的摩擦样音；两次发作之间确有完全缓解期。",
+      "auxExamsOnArrival": "【虚构补充】到诊前外院的复查和前次发作资料已摘录在现病史。",
+      "preArrivalImpression": "【虚构补充】胸痛再次出现，需区分新的发作与持续未缓解。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10987,31 +10981,31 @@
         "id": "trop",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「复发性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次采血的肌钙蛋白未超过该实验室参考上限。此前发作的心电及超声记录不属于本次采血结果。"
       },
       {
         "id": "ck",
         "displayName": "肌酸激酶（CK）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「复发性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】总肌酸激酶未超出参考范围。"
       },
       {
         "id": "d_dimer",
         "displayName": "D-二聚体（D-dimer）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「复发性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未超过本实验室界值；单项不能确定胸痛来源。"
       },
       {
         "id": "electrolytes",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「复发性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次电解质面板未提示异常钠钾。"
       },
       {
         "id": "bun",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「复发性心包炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿素氮和肌酐均未被本实验室标为异常。"
       }
     ],
     "diagnosisOptions": [
@@ -11059,28 +11053,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是复发性心包炎相关的症状，具体经过按教学情景整理。"
+      "text": "中间那段时间我能平躺、能深吸气，一点儿也不痛。这次不舒服不是上次一直拖着没好。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按复发性心包炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按复发性心包炎完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对复发性心包炎相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略复发性心包炎的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -11089,7 +11083,7 @@
     "id": "add_cardiology_mvp_mr",
     "baseCaseId": "add_cardiology_mvp_mr",
     "department": "cardiology",
-    "title": "二尖瓣脱垂伴重度反流相关不适",
+    "title": "爬楼时被迫停下",
     "sex": "male",
     "ageRange": [
       49,
@@ -11099,7 +11093,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "二尖瓣脱垂伴重度反流相关不适",
+    "initialLabel": "杂音病史伴近期活动耐量下降",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -11113,31 +11107,31 @@
       -52
     ],
     "labelProgression": [
-      "二尖瓣脱垂伴重度反流相关不适",
+      "杂音病史伴近期活动耐量下降",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与二尖瓣脱垂伴重度反流相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 49 岁。本次因疑似二尖瓣脱垂伴重度反流就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是二尖瓣脱垂伴重度反流，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 81 次/分，R 17 次/分，BP 119/77 mmHg，SpO₂ 97%。神清，专科查体见与二尖瓣脱垂伴重度反流相符的教学体征。",
-    "handoffTip": "按二尖瓣脱垂伴重度反流路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "近几个月活动后气短，走楼梯越来越吃力。",
+    "medicalRecord": "既往有心脏杂音，近日活动耐量下降。带来的外院二维及多普勒超声描述：胸骨旁长轴切面可见二尖瓣后叶在收缩期越过瓣环平面向左房内凸出，并留有明显对合缺口；彩色多普勒可见贴向左房壁的偏心返流束，频谱贯穿整个收缩期，同时记录到肺静脉收缩期流向反转。因近期症状与这一组旧片异常而入院评估。",
+    "patientStatement": "以前背着包能直接上楼，现在半路就得靠墙缓一缓。体检时医生说过我心脏有杂音，当时我并不喘。",
+    "physicalExam": "心尖收缩期杂音显著，覆盖大部分收缩期；静息时能平卧交谈。",
+    "handoffTip": "劳力性气促伴收缩期杂音，需对照旧超声的瓣叶形态和血流。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 49 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】二尖瓣脱垂伴重度反流相关不适",
-      "presentIllness": "【虚构补充】近期出现与二尖瓣脱垂伴重度反流相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】近几个月活动后气短，走楼梯越来越吃力。",
+      "presentIllness": "【虚构补充】既往有心脏杂音，近日活动耐量下降。带来的外院二维及多普勒超声描述：胸骨旁长轴切面可见二尖瓣后叶在收缩期越过瓣环平面向左房内凸出，并留有明显对合缺口；彩色多普勒可见贴向左房壁的偏心返流束，频谱贯穿整个收缩期，同时记录到肺静脉收缩期流向反转。因近期症状与这一组旧片异常而入院评估。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向二尖瓣脱垂伴重度反流。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与二尖瓣脱垂伴重度反流相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】二尖瓣脱垂伴重度反流相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】心尖收缩期杂音显著，覆盖大部分收缩期；静息时能平卧交谈。",
+      "specialtyExam": "【虚构补充】心尖收缩期杂音；旧片上的瓣叶与血流表现需综合看。本次没有新的超声检查报告。",
+      "auxExamsOnArrival": "【虚构补充】外院瓣叶形态及多普勒观察见现病史；不是本轮新检查，未附返流定量测量。",
+      "preArrivalImpression": "【虚构补充】劳力性气促伴收缩期杂音，需对照旧超声的瓣叶形态和血流。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11162,31 +11156,31 @@
         "id": "bnp",
         "displayName": "脑钠肽（BNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二尖瓣脱垂伴重度反流」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】结果高于实验室参考范围，符合有心脏负荷的可能，不能从该值判断瓣叶形态。"
       },
       {
         "id": "ck_mb",
         "displayName": "肌酸激酶 MB 同工酶（CK-MB）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「二尖瓣脱垂伴重度反流」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未超过参考上限。"
       },
       {
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二尖瓣脱垂伴重度反流」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血脂面板未见实验室异常标记；本检查不显示房室之间的血流方向。"
       },
       {
         "id": "magnesium",
         "displayName": "血镁",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二尖瓣脱垂伴重度反流」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血镁在本实验室参考范围内。"
       },
       {
         "id": "egfr",
         "displayName": "估算肾小球滤过率（eGFR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二尖瓣脱垂伴重度反流」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】估算滤过率未见较既往明显下降。"
       }
     ],
     "diagnosisOptions": [
@@ -11235,28 +11229,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是二尖瓣脱垂伴重度反流相关的症状，具体经过按教学情景整理。"
+      "text": "之前体检时就有人让他复查。最明显的变化是不再能和大家一口气走到楼上。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按二尖瓣脱垂伴重度反流的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按二尖瓣脱垂伴重度反流完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次评估和关键资料，将未明事项、警示症状及复评安排交接给接诊方。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对二尖瓣脱垂伴重度反流相关检查即按普通对症处理结束本次评估。",
+        "label": "在关键资料尚未核对时，仅按一般不适结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略二尖瓣脱垂伴重度反流的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录警示表现，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -11265,7 +11259,7 @@
     "id": "add_cardiology_bicuspid_aorta",
     "baseCaseId": "add_cardiology_bicuspid_aorta",
     "department": "cardiology",
-    "title": "二叶式主动脉瓣伴升主动脉扩张相关不适",
+    "title": "体检查出心脏杂音",
     "sex": "female",
     "ageRange": [
       52,
@@ -11275,7 +11269,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "二叶式主动脉瓣伴升主动脉扩张相关不适",
+    "initialLabel": "体检查出杂音，亲属有大血管增宽史",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -11289,31 +11283,31 @@
       -30
     ],
     "labelProgression": [
-      "二叶式主动脉瓣伴升主动脉扩张相关不适",
+      "体检查出杂音，亲属有大血管增宽史",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与二叶式主动脉瓣伴升主动脉扩张相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 52 岁。本次因疑似二叶式主动脉瓣伴升主动脉扩张就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是二叶式主动脉瓣伴升主动脉扩张，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 82 次/分，R 18 次/分，BP 120/78 mmHg，SpO₂ 98%。神清，专科查体见与二叶式主动脉瓣伴升主动脉扩张相符的教学体征。",
-    "handoffTip": "按二叶式主动脉瓣伴升主动脉扩张路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "体检听到杂音，按约返诊，目前没有胸痛或气短。",
+    "medicalRecord": "既往无活动受限，这次因偶然发现的心脏杂音就诊。家中一级亲属曾因胸主动脉近端增宽接受影像随访。",
+    "patientStatement": "平时上班、走路都没觉得哪里不对。体检医生听完心脏后问我家里人有没有类似问题，让我再来看一趟。",
+    "physicalExam": "一般情况平稳；主动脉瓣听诊区可闻收缩期杂音，静息未见明显呼吸困难或水肿。",
+    "handoffTip": "无症状体检发现，需同时观察流出道瓣膜的形状与相邻大血管。 交接时注明已核对的资料、仍未解释的症状及复评安排。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 52 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】二叶式主动脉瓣伴升主动脉扩张相关不适",
-      "presentIllness": "【虚构补充】近期出现与二叶式主动脉瓣伴升主动脉扩张相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】体检听到杂音，按约返诊，目前没有胸痛或气短。",
+      "presentIllness": "【虚构补充】既往无活动受限，这次因偶然发现的心脏杂音就诊。家中一级亲属曾因胸主动脉近端增宽接受影像随访。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向二叶式主动脉瓣伴升主动脉扩张。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与二叶式主动脉瓣伴升主动脉扩张相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】二叶式主动脉瓣伴升主动脉扩张相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】一般情况平稳；主动脉瓣听诊区可闻收缩期杂音，静息未见明显呼吸困难或水肿。",
+      "specialtyExam": "【虚构补充】听诊不能数出开放的瓣尖，也不能量出血管的宽度；两方面需由影像分别观察。",
+      "auxExamsOnArrival": "【虚构补充】到诊前体检仅有杂音及家族史，瓣膜和升段主动脉形态须等本次影像回报。",
+      "preArrivalImpression": "【虚构补充】无症状体检发现，需同时观察流出道瓣膜的形状与相邻大血管。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11338,31 +11332,31 @@
         "id": "nt_probnp",
         "displayName": "N 末端 B 型利钠肽原（NT-proBNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二叶式主动脉瓣伴升主动脉扩张」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次指标未高于参考上限，不能由此排除结构差异。"
       },
       {
         "id": "echo",
         "displayName": "经胸超声心动图（TTE）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二叶式主动脉瓣伴升主动脉扩张」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】短轴收缩期开口呈椭圆形，可辨两个功能性瓣尖而非常见的三个；瓣上管状升段口径明显超过相应参考范围，主动脉根部无同等增宽。"
       },
       {
         "id": "cmp",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二叶式主动脉瓣伴升主动脉扩张」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次钠、钾均在实验室参考范围。"
       },
       {
         "id": "renal",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「二叶式主动脉瓣伴升主动脉扩张」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿素氮和肌酐均未超过本实验室参考上限。"
       },
       {
         "id": "cbc",
         "displayName": "血常规（CBC）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「二叶式主动脉瓣伴升主动脉扩张」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血红蛋白和血小板均在本实验室参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -11411,12 +11405,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是二叶式主动脉瓣伴升主动脉扩张相关的症状，具体经过按教学情景整理。"
+      "text": "我问了家里人，只知道他们每次复查都要量那段大血管的宽度；我本人没做过心脏手术。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按二叶式主动脉瓣伴升主动脉扩张的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项和分值仅用于本关游戏，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -11600,7 +11594,7 @@
     "id": "add_cardiology_prosthetic_ie",
     "baseCaseId": "add_cardiology_prosthetic_ie",
     "department": "cardiology",
-    "title": "人工瓣感染性心内膜炎相关不适",
+    "title": "反复发热，活动越来越吃力",
     "sex": "female",
     "ageRange": [
       58,
@@ -11610,7 +11604,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "人工瓣感染性心内膜炎相关不适",
+    "initialLabel": "反复发热，活动越来越吃力",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -11624,31 +11618,31 @@
       -52
     ],
     "labelProgression": [
-      "人工瓣感染性心内膜炎相关不适",
+      "反复发热，活动越来越吃力",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与人工瓣感染性心内膜炎相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 58 岁。本次因疑似人工瓣感染性心内膜炎就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是人工瓣感染性心内膜炎，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 84 次/分，R 20 次/分，BP 122/68 mmHg，SpO₂ 94%。神清，专科查体见与人工瓣感染性心内膜炎相符的教学体征。",
-    "handoffTip": "按人工瓣感染性心内膜炎路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "发热反复一周多，活动后气喘。",
+    "medicalRecord": "有生物人工二尖瓣置换史。近期持续发热、畏寒和耐力下降，曾在转入前采血留培养，两次独立采集的标本均报告金黄色葡萄球菌生长；同期经食管超声描述人工瓣附近出现新发振荡性附着物及新发瓣周反向血流。此次为携既往上述结果收入院，现有抽血另行回报。",
+    "patientStatement": "我不是突然胸口疼，先是晚上发冷出汗，接着走路越来越没力。",
+    "physicalExam": "精神疲倦，皮肤温热。心尖听诊新出现收缩期杂音；静息呼吸尚能完整交谈。",
+    "handoffTip": "发热伴既往人工瓣与新杂音，查阅外院采血和瓣膜影像的原始时间。 交接中注明本轮已核对的资料与仍需复查事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 58 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】人工瓣感染性心内膜炎相关不适",
-      "presentIllness": "【虚构补充】近期出现与人工瓣感染性心内膜炎相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】发热反复一周多，活动后气喘。",
+      "presentIllness": "【虚构补充】有生物人工二尖瓣置换史。近期持续发热、畏寒和耐力下降，曾在转入前采血留培养，两次独立采集的标本均报告金黄色葡萄球菌生长；同期经食管超声描述人工瓣附近出现新发振荡性附着物及新发瓣周反向血流。此次为携既往上述结果收入院，现有抽血另行回报。",
+      "pastHistory": "【虚构补充】有生物人工二尖瓣置换记录，平时可自行活动。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向人工瓣感染性心内膜炎。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与人工瓣感染性心内膜炎相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】人工瓣感染性心内膜炎相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】精神疲倦，皮肤温热。心尖听诊新出现收缩期杂音；静息呼吸尚能完整交谈。",
+      "specialtyExam": "【虚构补充】当前新杂音需结合转入资料判断，不能只据发热确定发生感染的结构。",
+      "auxExamsOnArrival": "【虚构补充】已经提供的既往资料摘要在现病史或既往史；本轮新检查须按游戏下单后回报。",
+      "preArrivalImpression": "【虚构补充】发热伴既往人工瓣与新杂音，查阅外院采血和瓣膜影像的原始时间。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11673,31 +11667,31 @@
         "id": "ck_mb",
         "displayName": "肌酸激酶 MB 同工酶（CK-MB）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「人工瓣感染性心内膜炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】CK-MB 未超参考上限。"
       },
       {
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「人工瓣感染性心内膜炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血脂面板未被标注异常。"
       },
       {
         "id": "magnesium",
         "displayName": "血镁",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「人工瓣感染性心内膜炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血镁位于参考范围。"
       },
       {
         "id": "egfr",
         "displayName": "估算肾小球滤过率（eGFR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「人工瓣感染性心内膜炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】估算肾小球滤过率与此前记录接近。"
       },
       {
         "id": "pt_inr",
         "displayName": "凝血酶原时间/国际标准化比值（PT/INR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「人工瓣感染性心内膜炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 PT/INR 报告未被实验室标为异常；不表示已经验证人工瓣相关问题。"
       }
     ],
     "diagnosisOptions": [
@@ -11745,44 +11739,38 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是人工瓣感染性心内膜炎相关的症状，具体经过按教学情景整理。"
+      "text": "以前手术以后那段时间并不发热，这周才开始一阵冷、一阵热，我想知道新出现的杂音和这个有没有关系。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按人工瓣感染性心内膜炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项与分值为本关游戏设定，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按人工瓣感染性心内膜炎完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对当前情况、实际检查与既往资料，将仍未解决的问题和复评安排完整交接。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对人工瓣感染性心内膜炎相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料尚未核对，仅按一般不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略人工瓣感染性心内膜炎的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不安排相应复评或交接。",
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_pci",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_cied_infection",
     "baseCaseId": "add_cardiology_cied_infection",
     "department": "cardiology",
-    "title": "心脏植入式电子装置感染相关不适",
+    "title": "左胸旧切口又红又痛",
     "sex": "male",
     "ageRange": [
       61,
@@ -11792,7 +11780,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "心脏植入式电子装置感染相关不适",
+    "initialLabel": "左胸旧切口又红又痛",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -11806,31 +11794,31 @@
       -30
     ],
     "labelProgression": [
-      "心脏植入式电子装置感染相关不适",
+      "左胸旧切口又红又痛",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与心脏植入式电子装置感染相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 61 岁。本次因疑似心脏植入式电子装置感染就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是心脏植入式电子装置感染，希望先把危险情况排除。」",
-    "physicalExam": "T 36.5℃，P 85 次/分，R 21 次/分，BP 123/69 mmHg，SpO₂ 95%。神清，专科查体见与心脏植入式电子装置感染相符的教学体征。",
-    "handoffTip": "按心脏植入式电子装置感染路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "胸前装置部位红肿，衣服上出现脓样渗液。",
+    "medicalRecord": "既往植入心脏起搏器，发生在术后切口已愈合数月以后。最近左胸皮下装置所在区域逐渐出现肿痛、局部红热及破口；尚未见本人描述持续高热或静息气促。此次为该局部变化首次转来评估。",
+    "patientStatement": "装东西那里以前早就长好了，这几天一碰就疼，换衣服时看到黄白色渗出。",
+    "physicalExam": "左胸皮下可触及装置边缘附近肿胀、皮温增高及压痛，破口有脓性引流；精神清楚，呼吸平稳。",
+    "handoffTip": "需记录旧切口与皮下装置局部体征出现的时间；不能仅凭无发热判断是否累及深部。 交接中注明本轮已核对的资料与仍需复查事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 61 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】心脏植入式电子装置感染相关不适",
-      "presentIllness": "【虚构补充】近期出现与心脏植入式电子装置感染相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】胸前装置部位红肿，衣服上出现脓样渗液。",
+      "presentIllness": "【虚构补充】既往植入心脏起搏器，发生在术后切口已愈合数月以后。最近左胸皮下装置所在区域逐渐出现肿痛、局部红热及破口；尚未见本人描述持续高热或静息气促。此次为该局部变化首次转来评估。",
+      "pastHistory": "【虚构补充】有已植入起搏装置留存记录，非近期新鲜伤口。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向心脏植入式电子装置感染。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与心脏植入式电子装置感染相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】心脏植入式电子装置感染相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】左胸皮下可触及装置边缘附近肿胀、皮温增高及压痛，破口有脓性引流；精神清楚，呼吸平稳。",
+      "specialtyExam": "【虚构补充】脓性液体来自皮下装置囊袋所在部位；仅查体尚不能界定是否累及导线或瓣膜。",
+      "auxExamsOnArrival": "【虚构补充】已经提供的既往资料摘要在现病史或既往史；本轮新检查须按游戏下单后回报。",
+      "preArrivalImpression": "【虚构补充】需记录旧切口与皮下装置局部体征出现的时间；不能仅凭无发热判断是否累及深部。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11855,31 +11843,31 @@
         "id": "echo",
         "displayName": "经胸超声心动图（TTE）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「心脏植入式电子装置感染」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】经胸超声未见清楚可辨的瓣膜附着物；可见心腔内导线，但本检查不能完整观察所有导线段，也不能判断皮下破口受累范围。"
       },
       {
         "id": "cmp",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「心脏植入式电子装置感染」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次钠、钾在实验室参考范围。"
       },
       {
         "id": "renal",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「心脏植入式电子装置感染」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿素氮及肌酐均未超参考上限。"
       },
       {
         "id": "cbc",
         "displayName": "血常规（CBC）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「心脏植入式电子装置感染」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】白细胞数轻度超过参考上限，其他所报细胞计数未被标记异常。"
       },
       {
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「心脏植入式电子装置感染」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次动脉血气的酸碱度和氧合未见明显异常，不能据此判断局部囊袋情况。"
       }
     ],
     "diagnosisOptions": [
@@ -11928,28 +11916,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是心脏植入式电子装置感染相关的症状，具体经过按教学情景整理。"
+      "text": "家属：以前皮肤完整，这几天贴身衣服被渗液弄脏。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按心脏植入式电子装置感染的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项与分值为本关游戏设定，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按心脏植入式电子装置感染完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对当前情况、实际检查与既往资料，将仍未解决的问题和复评安排完整交接。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对心脏植入式电子装置感染相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料尚未核对，仅按一般不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略心脏植入式电子装置感染的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不安排相应复评或交接。",
         "correct": false
       }
     ]
@@ -12134,7 +12122,7 @@
     "id": "add_cardiology_atrial_tach",
     "baseCaseId": "add_cardiology_atrial_tach",
     "department": "cardiology",
-    "title": "局灶性房性心动过速相关不适",
+    "title": "越来越频繁的阵发心慌",
     "sex": "male",
     "ageRange": [
       67,
@@ -12144,7 +12132,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "局灶性房性心动过速相关不适",
+    "initialLabel": "越来越频繁的阵发心慌",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -12158,31 +12146,31 @@
       -52
     ],
     "labelProgression": [
-      "局灶性房性心动过速相关不适",
+      "越来越频繁的阵发心慌",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与局灶性房性心动过速相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 67 岁。本次因疑似局灶性房性心动过速就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是局灶性房性心动过速，希望先把危险情况排除。」",
-    "physicalExam": "T 36.7℃，P 87 次/分，R 23 次/分，BP 125/71 mmHg，SpO₂ 97%。神清，专科查体见与局灶性房性心动过速相符的教学体征。",
-    "handoffTip": "按局灶性房性心动过速路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "几次出现持续较快而规则的心跳，休息后才缓下来。",
+    "medicalRecord": "反复心悸在坐着时也发生，近期持续时段增多。转入前发作期十二导联记录见形态一致、与本人平时窦性P波不同的一列P波，间隔稳定，各P波之间可分辨等电位段；部分记录中心房活动次数多于心室，短时少有心室响应的时段房性节律仍保持原规律。此次因反复发作入院观察。",
+    "patientStatement": "最近胸口总是快速跳上一段时间，有时像越跳越快，直到过一会儿才缓下去。",
+    "physicalExam": "就诊时能完整叙述症状，发作间歇脉搏尚规则；没有仅保持直立才发作的观察。",
+    "handoffTip": "发作心悸需比较旧的发作期和缓解期电活动。 交接中注明本轮已核对的资料与仍需复查事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 67 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】局灶性房性心动过速相关不适",
-      "presentIllness": "【虚构补充】近期出现与局灶性房性心动过速相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】几次出现持续较快而规则的心跳，休息后才缓下来。",
+      "presentIllness": "【虚构补充】反复心悸在坐着时也发生，近期持续时段增多。转入前发作期十二导联记录见形态一致、与本人平时窦性P波不同的一列P波，间隔稳定，各P波之间可分辨等电位段；部分记录中心房活动次数多于心室，短时少有心室响应的时段房性节律仍保持原规律。此次因反复发作入院观察。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向局灶性房性心动过速。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与局灶性房性心动过速相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】局灶性房性心动过速相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】就诊时能完整叙述症状，发作间歇脉搏尚规则；没有仅保持直立才发作的观察。",
+      "specialtyExam": "【虚构补充】对照快跳与平常时的P波形态及其与QRS的关系。当前血脂、血镁等不能显示电活动起点。",
+      "auxExamsOnArrival": "【虚构补充】已经提供的既往资料摘要在现病史或既往史；本轮新检查须按游戏下单后回报。",
+      "preArrivalImpression": "【虚构补充】发作心悸需比较旧的发作期和缓解期电活动。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12207,31 +12195,31 @@
         "id": "lip",
         "displayName": "血脂面板（血脂）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「局灶性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血脂面板未标异常。"
       },
       {
         "id": "magnesium",
         "displayName": "血镁",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「局灶性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血镁在本实验室参考范围。"
       },
       {
         "id": "egfr",
         "displayName": "估算肾小球滤过率（eGFR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「局灶性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】估算肾小球滤过率较既往无明显降低。"
       },
       {
         "id": "pt_inr",
         "displayName": "凝血酶原时间/国际标准化比值（PT/INR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「局灶性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】PT/INR 未被标注异常。"
       },
       {
         "id": "cxr",
         "displayName": "胸部 X 线摄影（胸片）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「局灶性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】胸部X线未见明显新发肺水肿改变或胸腔积液；不能从胸片判读P波。"
       }
     ],
     "diagnosisOptions": [
@@ -12280,12 +12268,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是局灶性房性心动过速相关的症状，具体经过按教学情景整理。"
+      "text": "家属：上回坐着聊天也突然不舒服，后来自己缓下来；之前门诊留下了快跳时的心电记录。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按局灶性房性心动过速的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项与分值为本关游戏设定，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -12293,7 +12281,7 @@
     "id": "add_cardiology_mat",
     "baseCaseId": "add_cardiology_mat",
     "department": "cardiology",
-    "title": "多源性房性心动过速相关不适",
+    "title": "一阵一阵乱跳伴慢性喘",
     "sex": "female",
     "ageRange": [
       70,
@@ -12303,7 +12291,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "多源性房性心动过速相关不适",
+    "initialLabel": "一阵一阵乱跳伴慢性喘",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -12317,31 +12305,31 @@
       -30
     ],
     "labelProgression": [
-      "多源性房性心动过速相关不适",
+      "一阵一阵乱跳伴慢性喘",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与多源性房性心动过速相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 70 岁。本次因疑似多源性房性心动过速就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是多源性房性心动过速，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 88 次/分，R 16 次/分，BP 126/72 mmHg，SpO₂ 98%。神清，专科查体见与多源性房性心动过速相符的教学体征。",
-    "handoffTip": "按多源性房性心动过速路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "有慢性气道问题，近来觉得脉搏快而不规律。",
+    "medicalRecord": "有慢性阻塞性肺病既往记录，近两周活动后气短与不规则心悸增多。此次带来气短时在外院记录的十二导联心电：房性频率超过每分钟一百次，同一导联可辨至少三种互不相同的P波形态，P-P、P-R和R-R间期都变化，P波间可见等电位线。症状不由直立单独触发。",
+    "patientStatement": "心跳像有的挤在一起有的又隔得远，不只是站起来才难受。平常呼吸就有点费力。",
+    "physicalExam": "静息可完整交谈，触及快速且不规则的脉搏，呼气延长伴少量哮鸣音；没有突然胸痛。",
+    "handoffTip": "慢性呼吸症状伴不规则快速脉搏，需阅发作期十二导联记录。 交接中注明本轮已核对的资料与仍需复查事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 70 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】多源性房性心动过速相关不适",
-      "presentIllness": "【虚构补充】近期出现与多源性房性心动过速相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】有慢性气道问题，近来觉得脉搏快而不规律。",
+      "presentIllness": "【虚构补充】有慢性阻塞性肺病既往记录，近两周活动后气短与不规则心悸增多。此次带来气短时在外院记录的十二导联心电：房性频率超过每分钟一百次，同一导联可辨至少三种互不相同的P波形态，P-P、P-R和R-R间期都变化，P波间可见等电位线。症状不由直立单独触发。",
+      "pastHistory": "【虚构补充】外院有慢性阻塞性肺病随访记录。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向多源性房性心动过速。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与多源性房性心动过速相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】多源性房性心动过速相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】静息可完整交谈，触及快速且不规则的脉搏，呼气延长伴少量哮鸣音；没有突然胸痛。",
+      "specialtyExam": "【虚构补充】不规则脉搏本身不能区分所有房性心律；既往发作段中的P波不能由本次电解质或血气代替。",
+      "auxExamsOnArrival": "【虚构补充】已经提供的既往资料摘要在现病史或既往史；本轮新检查须按游戏下单后回报。",
+      "preArrivalImpression": "【虚构补充】慢性呼吸症状伴不规则快速脉搏，需阅发作期十二导联记录。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12366,31 +12354,31 @@
         "id": "cmp",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「多源性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次钠钾在参考范围。"
       },
       {
         "id": "renal",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「多源性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿素氮及肌酐未超参考上限。"
       },
       {
         "id": "cbc",
         "displayName": "血常规（CBC）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「多源性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】白细胞及血红蛋白未被标注异常。"
       },
       {
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「多源性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血气提示氧分压略低于实验室参考范围，酸碱状态未见明显失衡。"
       },
       {
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「多源性房性心动过速」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血糖未见超过实验室所列参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -12438,28 +12426,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是多源性房性心动过速相关的症状，具体经过按教学情景整理。"
+      "text": "我分不清哪几下是连续的，哪几下中间停了，但这种乱跳不只在排队的时候出现。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按多源性房性心动过速的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项与分值为本关游戏设定，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按多源性房性心动过速完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对当前情况、实际检查与既往资料，将仍未解决的问题和复评安排完整交接。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对多源性房性心动过速相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料尚未核对，仅按一般不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略多源性房性心动过速的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不安排相应复评或交接。",
         "correct": false
       }
     ]
@@ -12468,7 +12456,7 @@
     "id": "add_cardiology_tachy_brady",
     "baseCaseId": "add_cardiology_tachy_brady",
     "department": "cardiology",
-    "title": "快慢综合征相关不适",
+    "title": "快跳过后短时间眼前发黑",
     "sex": "male",
     "ageRange": [
       73,
@@ -12478,7 +12466,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "快慢综合征相关不适",
+    "initialLabel": "快跳过后短时间眼前发黑",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -12492,31 +12480,31 @@
       -30
     ],
     "labelProgression": [
-      "快慢综合征相关不适",
+      "快跳过后短时间眼前发黑",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与快慢综合征相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 73 岁。本次因疑似快慢综合征就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是快慢综合征，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 89 次/分，R 17 次/分，BP 127/73 mmHg，SpO₂ 99%。神清，专科查体见与快慢综合征相符的教学体征。",
-    "handoffTip": "按快慢综合征路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "快速心悸停止时有几次近晕，缓解后复诊。",
+    "medicalRecord": "多次出现快而不规则的心悸，结束的一瞬有短暂视物发黑。此前随身动态心电监测记录到成段的快速节律，R-R间期不等、无规律且不见整齐一致的P波；停止时有一段P波及随后QRS缺失，随后缓慢窦性节律恢复。患者当时自行按键标注的头晕时刻与暂停段对应。本次为无发作期带记录复诊。",
+    "patientStatement": "心口刚刚还跳得很乱，快跳刚缓下来时反而眼前黑，有时候要扶一下椅子。",
+    "physicalExam": "检查时清醒、血流灌注尚可，脉搏规则偏慢；暂无正在发生的近晕。",
+    "handoffTip": "需要核对两类节律时段及头晕的时间关联。 交接中注明本轮已核对的资料与仍需复查事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 73 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】快慢综合征相关不适",
-      "presentIllness": "【虚构补充】近期出现与快慢综合征相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】快速心悸停止时有几次近晕，缓解后复诊。",
+      "presentIllness": "【虚构补充】多次出现快而不规则的心悸，结束的一瞬有短暂视物发黑。此前随身动态心电监测记录到成段的快速节律，R-R间期不等、无规律且不见整齐一致的P波；停止时有一段P波及随后QRS缺失，随后缓慢窦性节律恢复。患者当时自行按键标注的头晕时刻与暂停段对应。本次为无发作期带记录复诊。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向快慢综合征。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与快慢综合征相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】快慢综合征相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】检查时清醒、血流灌注尚可，脉搏规则偏慢；暂无正在发生的近晕。",
+      "specialtyExam": "【虚构补充】快跳结束与出现头晕的相对时间有鉴别意义。当前未发作，不能用一次静息脉搏替代既有动态记录。",
+      "auxExamsOnArrival": "【虚构补充】已经提供的既往资料摘要在现病史或既往史；本轮新检查须按游戏下单后回报。",
+      "preArrivalImpression": "【虚构补充】需要核对两类节律时段及头晕的时间关联。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12541,31 +12529,31 @@
         "id": "electrolytes",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「快慢综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】钠、钾均未被标记异常。"
       },
       {
         "id": "bun",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「快慢综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次尿素氮及肌酐接近既往水平。"
       },
       {
         "id": "coag",
         "displayName": "凝血功能（凝血）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「快慢综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 PT、APTT 未超过实验室参考范围。"
       },
       {
         "id": "lactate",
         "displayName": "血乳酸",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「快慢综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次乳酸未超过参考上限。"
       },
       {
         "id": "hba1c",
         "displayName": "糖化血红蛋白（HbA1c）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「快慢综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】糖化血红蛋白未超出该实验室参考范围；不显示某段心电节律。"
       }
     ],
     "diagnosisOptions": [
@@ -12613,28 +12601,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是快慢综合征相关的症状，具体经过按教学情景整理。"
+      "text": "家属：有时他先说心慌，刚说好像缓过来就腿软，只好扶住他。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按快慢综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项与分值为本关游戏设定，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按快慢综合征完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对当前情况、实际检查与既往资料，将仍未解决的问题和复评安排完整交接。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对快慢综合征相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料尚未核对，仅按一般不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略快慢综合征的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不安排相应复评或交接。",
         "correct": false
       }
     ]
@@ -12794,7 +12782,7 @@
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按预激伴房室折返性心动过速的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按预激伴房室折返性心动过速的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -12814,19 +12802,13 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "rectal_radical_resection",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_lvnc",
     "baseCaseId": "add_cardiology_lvnc",
     "department": "cardiology",
-    "title": "左室致密化不全相关不适",
+    "title": "老人的走路耐力渐渐下降",
     "sex": "male",
     "ageRange": [
       79,
@@ -12836,7 +12818,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "左室致密化不全相关不适",
+    "initialLabel": "老人的走路耐力渐渐下降",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -12850,31 +12832,31 @@
       -30
     ],
     "labelProgression": [
-      "左室致密化不全相关不适",
+      "老人的走路耐力渐渐下降",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与左室致密化不全相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 79 岁。本次因疑似左室致密化不全就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是左室致密化不全，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 91 次/分，R 19 次/分，BP 129/75 mmHg，SpO₂ 95%。神清，专科查体见与左室致密化不全相符的教学体征。",
-    "handoffTip": "按左室致密化不全路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "活动后容易累和气短，家属带来之前的心脏影像。",
+    "medicalRecord": "多年来心脏影像记录有左室壁结构形态异常，近年来步行耐力下降。此次带来的既往心尖长轴与短轴超声资料中，心尖及相邻外侧壁突出肌小梁，内侧肌小梁层明显较厚、外侧连续层薄；收缩期仍可辨双层外观及深间隙。同期彩色多普勒可见血流在左室腔与肌小梁间隙中相通。以前的断层心脏影像也描述同一部位形态，旧报告提示左室整体收缩减弱。此次是离开发作期的稳定复查。",
+    "patientStatement": "最近走到小区门口比以前费力，休息就好。家里人说片子以前也有个地方不寻常。",
+    "physicalExam": "静息时呼吸尚平顺，谈话清楚；活动后气短由既往病程记载。",
+    "handoffTip": "有多年留存的心室形态记录，需对照影像而非凭单次一般化验定性。 交接中注明本轮已核对的资料与仍需复查事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 79 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】左室致密化不全相关不适",
-      "presentIllness": "【虚构补充】近期出现与左室致密化不全相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】活动后容易累和气短，家属带来之前的心脏影像。",
+      "presentIllness": "【虚构补充】多年来心脏影像记录有左室壁结构形态异常，近年来步行耐力下降。此次带来的既往心尖长轴与短轴超声资料中，心尖及相邻外侧壁突出肌小梁，内侧肌小梁层明显较厚、外侧连续层薄；收缩期仍可辨双层外观及深间隙。同期彩色多普勒可见血流在左室腔与肌小梁间隙中相通。以前的断层心脏影像也描述同一部位形态，旧报告提示左室整体收缩减弱。此次是离开发作期的稳定复查。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向左室致密化不全。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与左室致密化不全相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】左室致密化不全相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】静息时呼吸尚平顺，谈话清楚；活动后气短由既往病程记载。",
+      "specialtyExam": "【虚构补充】既往多种影像描述同一部位的形态及室腔与间隙的血流相通。本次未提供新的超声或具体厚度比值。",
+      "auxExamsOnArrival": "【虚构补充】已经提供的既往资料摘要在现病史或既往史；本轮新检查须按游戏下单后回报。",
+      "preArrivalImpression": "【虚构补充】有多年留存的心室形态记录，需对照影像而非凭单次一般化验定性。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12899,31 +12881,31 @@
         "id": "renal",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左室致密化不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿素氮与肌酐读数接近之前复诊。"
       },
       {
         "id": "cbc",
         "displayName": "血常规（CBC）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「左室致密化不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血红蛋白未低于参考下限、白细胞未见异常。"
       },
       {
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「左室致密化不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次静息动脉血气酸碱值和氧合未见明显异常。"
       },
       {
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「左室致密化不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血糖未超过实验室参考上限。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左室致密化不全」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肝功能报告中转氨酶未被标注异常。"
       }
     ],
     "diagnosisOptions": [
@@ -12972,28 +12954,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是左室致密化不全相关的症状，具体经过按教学情景整理。"
+      "text": "家属：之前做过几次影像，每次都说同一部位形态相近。这次想看看这些年的耐力下降是否有关。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按左室致密化不全的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置选项与分值为本关游戏设定，不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按左室致密化不全完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对当前情况、实际检查与既往资料，将仍未解决的问题和复评安排完整交接。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对左室致密化不全相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料尚未核对，仅按一般不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略左室致密化不全的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不安排相应复评或交接。",
         "correct": false
       }
     ]
@@ -13512,7 +13494,7 @@
     "id": "add_cardiology_anomalous_coronary",
     "baseCaseId": "add_cardiology_anomalous_coronary",
     "department": "cardiology",
-    "title": "冠状动脉起源异常相关不适",
+    "title": "体检报告上有一处血管走行需要复查",
     "sex": "male",
     "ageRange": [
       33,
@@ -13522,7 +13504,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "冠状动脉起源异常相关不适",
+    "initialLabel": "体检报告上有一处血管走行需要复查",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -13536,31 +13518,31 @@
       -30
     ],
     "labelProgression": [
-      "冠状动脉起源异常相关不适",
+      "体检报告上有一处血管走行需要复查",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与冠状动脉起源异常相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 33 岁。本次因疑似冠状动脉起源异常就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是冠状动脉起源异常，希望先把危险情况排除。」",
-    "physicalExam": "T 36.7℃，P 95 次/分，R 23 次/分，BP 133/79 mmHg，SpO₂ 99%。神清，专科查体见与冠状动脉起源异常相符的教学体征。",
-    "handoffTip": "按冠状动脉起源异常路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "体检影像偶然发现心脏供血血管走行不同，按约复诊。",
+    "medicalRecord": "既往无活动后胸前不适或晕厥，此次因一份体检影像来门诊核对。旧冠脉CT重建显示左回旋支的开口位于主动脉根部右侧窦附近，未由通常的左侧冠脉主干分出，其血管向主动脉根部后方绕行再进入左房室沟。旧片未见该段夹在主动脉与肺动脉之间。此次并非新胸痛发作。",
+    "patientStatement": "我正常上班、走路，平时没有胸口疼。体检后让我拿着报告再来看看。",
+    "physicalExam": "静息呼吸平顺、脉搏规则，查体无明显水肿。",
+    "handoffTip": "体检偶然发现的结构需记录实际影像描述及症状史，勿把无症状当作所有情况无风险。 交接需注明已核对及未取得的资料。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 33 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】冠状动脉起源异常相关不适",
-      "presentIllness": "【虚构补充】近期出现与冠状动脉起源异常相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】体检影像偶然发现心脏供血血管走行不同，按约复诊。",
+      "presentIllness": "【虚构补充】既往无活动后胸前不适或晕厥，此次因一份体检影像来门诊核对。旧冠脉CT重建显示左回旋支的开口位于主动脉根部右侧窦附近，未由通常的左侧冠脉主干分出，其血管向主动脉根部后方绕行再进入左房室沟。旧片未见该段夹在主动脉与肺动脉之间。此次并非新胸痛发作。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向冠状动脉起源异常。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与冠状动脉起源异常相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】冠状动脉起源异常相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】静息呼吸平顺、脉搏规则，查体无明显水肿。",
+      "specialtyExam": "【虚构补充】供血血管的开口和走行只来自既往冠脉CT重建，当前一般查体未见异常也不能重新界定该走行。",
+      "auxExamsOnArrival": "【虚构补充】此前提供的报告摘录在现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】体检偶然发现的结构需记录实际影像描述及症状史，勿把无症状当作所有情况无风险。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13585,31 +13567,31 @@
         "id": "coag",
         "displayName": "凝血功能（凝血）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「冠状动脉起源异常」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】凝血面板的 PT 和 APTT 未被标记异常。"
       },
       {
         "id": "lactate",
         "displayName": "血乳酸",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「冠状动脉起源异常」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血乳酸未超过参考上限。"
       },
       {
         "id": "hba1c",
         "displayName": "糖化血红蛋白（HbA1c）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「冠状动脉起源异常」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】糖化血红蛋白未被标记异常。"
       },
       {
         "id": "tsh",
         "displayName": "促甲状腺激素（TSH）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「冠状动脉起源异常」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次促甲状腺激素在参考范围。"
       },
       {
         "id": "abpm",
         "displayName": "24 小时动态血压监测（ABPM）",
         "timeCost": 60,
-        "result": "【游戏模拟检查】围绕「冠状动脉起源异常」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】右上臂一天的动态血压记录无持续超过参考范围的时段性平均值。"
       }
     ],
     "diagnosisOptions": [
@@ -13658,28 +13640,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是冠状动脉起源异常相关的症状，具体经过按教学情景整理。"
+      "text": "家属：这是体检偶然发现，不是发生晕倒或胸痛才查到的；报告一直带着。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按冠状动脉起源异常的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关的游戏处置选项和分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按冠状动脉起源异常完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次主要评估、已取得资料与交接安排，并记录仍待明确的问题。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对冠状动脉起源异常相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略冠状动脉起源异常的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录已发现的警示信息，也没有复评或专科交接安排。",
         "correct": false
       }
     ]
@@ -13688,7 +13670,7 @@
     "id": "add_cardiology_imah",
     "baseCaseId": "add_cardiology_imah",
     "department": "cardiology",
-    "title": "主动脉壁内血肿相关不适",
+    "title": "忽然胸背一起痛，已经转入住院",
     "sex": "female",
     "ageRange": [
       36,
@@ -13698,7 +13680,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "主动脉壁内血肿相关不适",
+    "initialLabel": "忽然胸背一起痛，已经转入住院",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -13712,31 +13694,31 @@
       -52
     ],
     "labelProgression": [
-      "主动脉壁内血肿相关不适",
+      "忽然胸背一起痛，已经转入住院",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与主动脉壁内血肿相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 36 岁。本次因疑似主动脉壁内血肿就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是主动脉壁内血肿，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 96 次/分，R 16 次/分，BP 134/68 mmHg，SpO₂ 94%。神清，专科查体见与主动脉壁内血肿相符的教学体征。",
-    "handoffTip": "按主动脉壁内血肿路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "突然出现胸背部疼痛，已在外院初步评估后转入。",
+    "medicalRecord": "此次胸背疼痛突然起病，转入前已行专门的主动脉平扫与增强检查：左锁骨下动脉远端的降胸主动脉壁可见新月形增厚，平扫时呈高衰减，增强后增厚部分无明显强化；报告未见典型可辨的内膜片或有造影剂进入的第二管腔，所示升主动脉未见相同改变。现处入院观察阶段，较转入时疼痛减轻。",
+    "patientStatement": "以前没这样痛过，突然一下胸前到后背都痛，朋友带我去检查，后来让我来病房继续观察。",
+    "physicalExam": "神志清楚，可完整交谈，双上肢脉搏可触及；目前未见明显静息呼吸困难。",
+    "handoffTip": "将起病时情况及转入前已取得的动脉壁影像资料明确交接；当前稳定不代表旧影像异常无风险。 交接需注明已核对及未取得的资料。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 36 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】主动脉壁内血肿相关不适",
-      "presentIllness": "【虚构补充】近期出现与主动脉壁内血肿相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】突然出现胸背部疼痛，已在外院初步评估后转入。",
+      "presentIllness": "【虚构补充】此次胸背疼痛突然起病，转入前已行专门的主动脉平扫与增强检查：左锁骨下动脉远端的降胸主动脉壁可见新月形增厚，平扫时呈高衰减，增强后增厚部分无明显强化；报告未见典型可辨的内膜片或有造影剂进入的第二管腔，所示升主动脉未见相同改变。现处入院观察阶段，较转入时疼痛减轻。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向主动脉壁内血肿。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与主动脉壁内血肿相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】主动脉壁内血肿相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】神志清楚，可完整交谈，双上肢脉搏可触及；目前未见明显静息呼吸困难。",
+      "specialtyExam": "【虚构补充】旧主动脉专门扫描的壁改变与造影特征已记录，本次冠脉成像不替代它。",
+      "auxExamsOnArrival": "【虚构补充】此前提供的报告摘录在现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】将起病时情况及转入前已取得的动脉壁影像资料明确交接；当前稳定不代表旧影像异常无风险。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13761,31 +13743,31 @@
         "id": "pt_inr",
         "displayName": "凝血酶原时间/国际标准化比值（PT/INR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「主动脉壁内血肿」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】PT/INR本次未被实验室标注异常。"
       },
       {
         "id": "cxr",
         "displayName": "胸部 X 线摄影（胸片）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「主动脉壁内血肿」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】胸片未见明显新发肺部浸润或胸腔积液。"
       },
       {
         "id": "hepatic",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「主动脉壁内血肿」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次肝功能转氨酶未超实验室上限。"
       },
       {
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「主动脉壁内血肿」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】游离甲状腺素结果在参考范围。"
       },
       {
         "id": "coronary_cta",
         "displayName": "冠状动脉 CT 血管成像（CCTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「主动脉壁内血肿」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次冠状动脉CT成像所见各主要冠脉未见明显固定管腔狭窄。"
       }
     ],
     "diagnosisOptions": [
@@ -13833,44 +13815,38 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是主动脉壁内血肿相关的症状，具体经过按教学情景整理。"
+      "text": "那次痛是突然来的，不是过去反复上楼时那种胸闷；外院影像放在这里了。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按主动脉壁内血肿的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关的游戏处置选项和分值不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按主动脉壁内血肿完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次主要评估、已取得资料与交接安排，并记录仍待明确的问题。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对主动脉壁内血肿相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略主动脉壁内血肿的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录已发现的警示信息，也没有复评或专科交接安排。",
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "chest_tube_drainage",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_pau",
     "baseCaseId": "add_cardiology_pau",
     "department": "cardiology",
-    "title": "穿透性主动脉溃疡相关不适",
+    "title": "按期复查上次影像发现",
     "sex": "male",
     "ageRange": [
       39,
@@ -13880,7 +13856,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "穿透性主动脉溃疡相关不适",
+    "initialLabel": "按期复查上次影像发现",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -13894,31 +13870,31 @@
       -30
     ],
     "labelProgression": [
-      "穿透性主动脉溃疡相关不适",
+      "按期复查上次影像发现",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与穿透性主动脉溃疡相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 39 岁。本次因疑似穿透性主动脉溃疡就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是穿透性主动脉溃疡，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 97 次/分，R 17 次/分，BP 135/69 mmHg，SpO₂ 95%。神清，专科查体见与穿透性主动脉溃疡相符的教学体征。",
-    "handoffTip": "按穿透性主动脉溃疡路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "本人目前无胸背疼痛，按复查约带外院影像来门诊。",
+    "medicalRecord": "此前一次非急诊影像偶然发现降胸主动脉局灶异常。之后的专门主动脉增强CT复查报告描述同一段粥样斑块区的管腔轮廓局限性中断，增强期可见自管腔延伸进入局部增厚血管壁的囊样充盈影，未描述长段内膜剥离或明显邻近组织积血。已携两次资料，近来无新发胸背疼痛，按约门诊复评。",
+    "patientStatement": "原来是做别的检查时无意发现的。我目前没什么不舒服，外院让我按时来复查。",
+    "physicalExam": "休息时呼吸平稳，口唇无明显紫绀，双上肢脉搏可触；目前没有发作期胸痛表现。",
+    "handoffTip": "需要对照此前两份主动脉影像和当前症状，不凭今天没疼就认定旧病变已经消失。 交接需注明已核对及未取得的资料。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 39 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】穿透性主动脉溃疡相关不适",
-      "presentIllness": "【虚构补充】近期出现与穿透性主动脉溃疡相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】本人目前无胸背疼痛，按复查约带外院影像来门诊。",
+      "presentIllness": "【虚构补充】此前一次非急诊影像偶然发现降胸主动脉局灶异常。之后的专门主动脉增强CT复查报告描述同一段粥样斑块区的管腔轮廓局限性中断，增强期可见自管腔延伸进入局部增厚血管壁的囊样充盈影，未描述长段内膜剥离或明显邻近组织积血。已携两次资料，近来无新发胸背疼痛，按约门诊复评。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向穿透性主动脉溃疡。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与穿透性主动脉溃疡相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】穿透性主动脉溃疡相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】休息时呼吸平稳，口唇无明显紫绀，双上肢脉搏可触；目前没有发作期胸痛表现。",
+      "specialtyExam": "【虚构补充】该局限性血管壁异常来自专门的大血管CT报告；当前冠脉造影只记录冠脉。",
+      "auxExamsOnArrival": "【虚构补充】此前提供的报告摘录在现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】需要对照此前两份主动脉影像和当前症状，不凭今天没疼就认定旧病变已经消失。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13943,31 +13919,31 @@
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「穿透性主动脉溃疡」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次静息动脉血气酸碱值和氧合均未见明显异常。"
       },
       {
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「穿透性主动脉溃疡」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血糖未超出实验室参考范围。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「穿透性主动脉溃疡」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肝功能转氨酶未标异常。"
       },
       {
         "id": "holter",
         "displayName": "24 小时动态心电图（Holter）",
         "timeCost": 60,
-        "result": "【游戏模拟检查】围绕「穿透性主动脉溃疡」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】此次连续心电记录为窦性心律，偶见早搏；无持续快速节律。"
       },
       {
         "id": "cag",
         "displayName": "冠状动脉造影（CAG）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「穿透性主动脉溃疡」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次冠状动脉造影报告中所见主要冠脉未见明显局灶管腔狭窄。"
       }
     ],
     "diagnosisOptions": [
@@ -14016,12 +13992,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是穿透性主动脉溃疡相关的症状，具体经过按教学情景整理。"
+      "text": "他平时照常生活，上次体检意外发现，医生才让按约带两次的片子和报告来。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按穿透性主动脉溃疡的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关的游戏处置选项和分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -14029,7 +14005,7 @@
     "id": "add_cardiology_coarctation",
     "baseCaseId": "add_cardiology_coarctation",
     "department": "cardiology",
-    "title": "成人主动脉缩窄相关不适",
+    "title": "上半身测得的血压总较高",
     "sex": "female",
     "ageRange": [
       42,
@@ -14039,7 +14015,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "成人主动脉缩窄相关不适",
+    "initialLabel": "上半身测得的血压总较高",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -14053,31 +14029,31 @@
       -30
     ],
     "labelProgression": [
-      "成人主动脉缩窄相关不适",
+      "上半身测得的血压总较高",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与成人主动脉缩窄相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 42 岁。本次因疑似成人主动脉缩窄就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是成人主动脉缩窄，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 98 次/分，R 18 次/分，BP 136/70 mmHg，SpO₂ 96%。神清，专科查体见与成人主动脉缩窄相符的教学体征。",
-    "handoffTip": "按成人主动脉缩窄路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "上肢血压反复偏高，走一段路后两腿更容易乏力。",
+    "medicalRecord": "此前多次上肢血压测量高于参考范围，近年走远路后下肢容易疲乏。就诊前比较四肢血压的报告中，上肢收缩压持续较下肢高出至少二十毫米汞柱，且当时无体位骤变。此次因长期血压差带资料就诊。",
+    "patientStatement": "坐着量胳膊血压总很高，走远一点腿就沉，休息后又好些。",
+    "physicalExam": "双侧股动脉搏动较上肢弱，触及与桡动脉相比股动脉搏动延后；坐位精神清楚。",
+    "handoffTip": "核对四肢血压与脉搏分布、和随后大血管影像的相应部位。 交接需注明已核对及未取得的资料。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 42 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】成人主动脉缩窄相关不适",
-      "presentIllness": "【虚构补充】近期出现与成人主动脉缩窄相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】上肢血压反复偏高，走一段路后两腿更容易乏力。",
+      "presentIllness": "【虚构补充】此前多次上肢血压测量高于参考范围，近年走远路后下肢容易疲乏。就诊前比较四肢血压的报告中，上肢收缩压持续较下肢高出至少二十毫米汞柱，且当时无体位骤变。此次因长期血压差带资料就诊。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向成人主动脉缩窄。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与成人主动脉缩窄相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】成人主动脉缩窄相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】双侧股动脉搏动较上肢弱，触及与桡动脉相比股动脉搏动延后；坐位精神清楚。",
+      "specialtyExam": "【虚构补充】体表上下肢压力差及脉搏延迟来自不同观察；本次独立的主动脉成像将在游戏下单后回报。",
+      "auxExamsOnArrival": "【虚构补充】此前提供的报告摘录在现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】核对四肢血压与脉搏分布、和随后大血管影像的相应部位。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -14102,31 +14078,31 @@
         "id": "lactate",
         "displayName": "血乳酸",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「成人主动脉缩窄」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血乳酸本次未超过参考上限。"
       },
       {
         "id": "hba1c",
         "displayName": "糖化血红蛋白（HbA1c）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「成人主动脉缩窄」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】糖化血红蛋白未标异常。"
       },
       {
         "id": "tsh",
         "displayName": "促甲状腺激素（TSH）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「成人主动脉缩窄」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】促甲状腺激素处于参考范围。"
       },
       {
         "id": "abpm",
         "displayName": "24 小时动态血压监测（ABPM）",
         "timeCost": 60,
-        "result": "【游戏模拟检查】围绕「成人主动脉缩窄」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】右上臂动态记录白天和整日平均收缩压均偏高；不包含下肢测量值。"
       },
       {
         "id": "aorta_cta",
         "displayName": "主动脉 CT 血管成像（主动脉 CTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「成人主动脉缩窄」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】主动脉CTA显示左锁骨下动脉开口远端的降胸主动脉近端有短段局限性管腔缩细，前后管段较宽，胸壁见发育明显的侧支血管。"
       }
     ],
     "diagnosisOptions": [
@@ -14175,28 +14151,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是成人主动脉缩窄相关的症状，具体经过按教学情景整理。"
+      "text": "上半身量血压几次都偏高，也注意到走路最先不舒服的是腿。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按成人主动脉缩窄的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关的游戏处置选项和分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按成人主动脉缩窄完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次主要评估、已取得资料与交接安排，并记录仍待明确的问题。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对成人主动脉缩窄相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略成人主动脉缩窄的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录已发现的警示信息，也没有复评或专科交接安排。",
         "correct": false
       }
     ]
@@ -14205,7 +14181,7 @@
     "id": "add_cardiology_asd_adult",
     "baseCaseId": "add_cardiology_asd_adult",
     "department": "cardiology",
-    "title": "成人房间隔缺损相关不适",
+    "title": "多年没有大问题，最近走楼梯容易喘",
     "sex": "male",
     "ageRange": [
       45,
@@ -14215,7 +14191,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "成人房间隔缺损相关不适",
+    "initialLabel": "多年没有大问题，最近走楼梯容易喘",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -14229,31 +14205,31 @@
       -52
     ],
     "labelProgression": [
-      "成人房间隔缺损相关不适",
+      "多年没有大问题，最近走楼梯容易喘",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与成人房间隔缺损相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 45 岁。本次因疑似成人房间隔缺损就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是成人房间隔缺损，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 99 次/分，R 19 次/分，BP 137/71 mmHg，SpO₂ 97%。神清，专科查体见与成人房间隔缺损相符的教学体征。",
-    "handoffTip": "按成人房间隔缺损路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "活动后气短逐渐加重，偶有心悸。",
+    "medicalRecord": "成年后劳力耐量逐渐下降，非单次压迫性胸痛或单纯站立不适。转入前心脏超声报告显示两侧心房之间在卵圆窝附近有组织连续性中断，彩色多普勒在该处记录以左房流向右房为主的血流；同期影像描述右房、右室容量增大。此次带来旧报告收入院评估近期气短。",
+    "patientStatement": "以前跑步不太好，但日常生活没问题。这几年爬楼比以前辛苦，最近会在楼梯中间停一下。",
+    "physicalExam": "肺动脉瓣听诊区可闻收缩期流量型杂音，第二心音分裂随呼吸变化不明显；静息呼吸尚平稳。",
+    "handoffTip": "有逐渐变化的劳力症状，需对照既往超声与右侧心腔容量记录。 交接需注明已核对及未取得的资料。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 45 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】成人房间隔缺损相关不适",
-      "presentIllness": "【虚构补充】近期出现与成人房间隔缺损相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】活动后气短逐渐加重，偶有心悸。",
+      "presentIllness": "【虚构补充】成年后劳力耐量逐渐下降，非单次压迫性胸痛或单纯站立不适。转入前心脏超声报告显示两侧心房之间在卵圆窝附近有组织连续性中断，彩色多普勒在该处记录以左房流向右房为主的血流；同期影像描述右房、右室容量增大。此次带来旧报告收入院评估近期气短。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向成人房间隔缺损。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与成人房间隔缺损相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】成人房间隔缺损相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】肺动脉瓣听诊区可闻收缩期流量型杂音，第二心音分裂随呼吸变化不明显；静息呼吸尚平稳。",
+      "specialtyExam": "【虚构补充】此前彩色多普勒报告记录心房间血流方向及右侧心腔变化。本轮没有直接测定分流量的记录。",
+      "auxExamsOnArrival": "【虚构补充】此前提供的报告摘录在现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】有逐渐变化的劳力症状，需对照既往超声与右侧心腔容量记录。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -14278,31 +14254,31 @@
         "id": "cxr",
         "displayName": "胸部 X 线摄影（胸片）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「成人房间隔缺损」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】胸片可见肺血管影偏丰富，未见明显新发肺部实变。"
       },
       {
         "id": "hepatic",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「成人房间隔缺损」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肝功能转氨酶本次未超实验室上限。"
       },
       {
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「成人房间隔缺损」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】游离甲状腺素在参考范围。"
       },
       {
         "id": "coronary_cta",
         "displayName": "冠状动脉 CT 血管成像（CCTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「成人房间隔缺损」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】此次冠脉CT所见主要冠脉无明显局灶狭窄。"
       },
       {
         "id": "ctpa",
         "displayName": "计算机断层肺动脉造影（CTPA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「成人房间隔缺损」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肺动脉CTA主要肺动脉及所显示分支未见明显充盈缺损。"
       }
     ],
     "diagnosisOptions": [
@@ -14351,28 +14327,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是成人房间隔缺损相关的症状，具体经过按教学情景整理。"
+      "text": "家属：他以前没因为站起来就晕，最明显的是这些年活动越来越吃力。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按成人房间隔缺损的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关的游戏处置选项和分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按成人房间隔缺损完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次主要评估、已取得资料与交接安排，并记录仍待明确的问题。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对成人房间隔缺损相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略成人房间隔缺损的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录已发现的警示信息，也没有复评或专科交接安排。",
         "correct": false
       }
     ]
@@ -14556,7 +14532,7 @@
     "id": "add_cardiology_ebstein",
     "baseCaseId": "add_cardiology_ebstein",
     "department": "cardiology",
-    "title": "成人埃布斯坦畸形相关不适",
+    "title": "胸口有时乱跳，走远更容易累",
     "sex": "male",
     "ageRange": [
       51,
@@ -14566,7 +14542,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "成人埃布斯坦畸形相关不适",
+    "initialLabel": "胸口有时乱跳，走远更容易累",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -14580,31 +14556,31 @@
       -30
     ],
     "labelProgression": [
-      "成人埃布斯坦畸形相关不适",
+      "胸口有时乱跳，走远更容易累",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与成人埃布斯坦畸形相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 51 岁。本次因疑似成人埃布斯坦畸形就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是成人埃布斯坦畸形，希望先把危险情况排除。」",
-    "physicalExam": "T 36.5℃，P 101 次/分，R 21 次/分，BP 139/73 mmHg，SpO₂ 99%。神清，专科查体见与成人埃布斯坦畸形相符的教学体征。",
-    "handoffTip": "按成人埃布斯坦畸形路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "心悸间断发作，近年越来越容易活动后气短。",
+    "medicalRecord": "成年后有长期轻度活动耐量下降和间歇心悸，此前一次超声随访提示右侧心腔比左侧大，未提供完整瓣叶附着位置数据。近期气短和心悸更易察觉，此次按约专科复诊，目前无晕厥或静息胸痛。",
+    "patientStatement": "最近心口偶尔一下跳得特别明显，快走也比之前容易累，坐下后就会好一些。",
+    "physicalExam": "心尖右侧至胸骨左下缘可闻收缩期杂音，静息时神志清楚；未见明显急性呼吸窘迫。",
+    "handoffTip": "对照过去的右侧心腔记录和本次形态检查，记录平时的心悸与活动症状。 交接需注明已核对及未取得的资料。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 51 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】成人埃布斯坦畸形相关不适",
-      "presentIllness": "【虚构补充】近期出现与成人埃布斯坦畸形相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】心悸间断发作，近年越来越容易活动后气短。",
+      "presentIllness": "【虚构补充】成年后有长期轻度活动耐量下降和间歇心悸，此前一次超声随访提示右侧心腔比左侧大，未提供完整瓣叶附着位置数据。近期气短和心悸更易察觉，此次按约专科复诊，目前无晕厥或静息胸痛。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向成人埃布斯坦畸形。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与成人埃布斯坦畸形相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】成人埃布斯坦畸形相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】心尖右侧至胸骨左下缘可闻收缩期杂音，静息时神志清楚；未见明显急性呼吸窘迫。",
+      "specialtyExam": "【虚构补充】既往报告只给出右侧心腔大小变化，本轮磁共振用于显示现有心脏形态。",
+      "auxExamsOnArrival": "【虚构补充】此前提供的报告摘录在现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】对照过去的右侧心腔记录和本次形态检查，记录平时的心悸与活动症状。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -14629,31 +14605,31 @@
         "id": "hba1c",
         "displayName": "糖化血红蛋白（HbA1c）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「成人埃布斯坦畸形」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】糖化血红蛋白本次未标异常。"
       },
       {
         "id": "tsh",
         "displayName": "促甲状腺激素（TSH）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「成人埃布斯坦畸形」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】促甲状腺激素在参考范围。"
       },
       {
         "id": "abpm",
         "displayName": "24 小时动态血压监测（ABPM）",
         "timeCost": 60,
-        "result": "【游戏模拟检查】围绕「成人埃布斯坦畸形」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】右上臂动态监测中整日平均血压未见高于报告的成人参考范围。"
       },
       {
         "id": "aorta_cta",
         "displayName": "主动脉 CT 血管成像（主动脉 CTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「成人埃布斯坦畸形」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】主动脉CTA所显示的胸主动脉未见明显局灶管腔异常。"
       },
       {
         "id": "cmr",
         "displayName": "心脏磁共振（CMR）",
         "timeCost": 40,
-        "result": "【游戏模拟检查】围绕「成人埃布斯坦畸形」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】心脏磁共振四腔位显示三尖瓣隔侧瓣叶的附着点较通常房室交界明显偏向右室心尖；综合右心各切面，靠近原房室交界的一部分右室与扩大右房连续，功能性右室腔相对较小。相应流量序列记录收缩时有明显朝右房方向的反向血流。"
       }
     ],
     "diagnosisOptions": [
@@ -14702,28 +14678,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是成人埃布斯坦畸形相关的症状，具体经过按教学情景整理。"
+      "text": "家属：以前只是走得远有点喘，这几年越来越容易累。有时他说心口乱跳，不只是站起来时出现。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按成人埃布斯坦畸形的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关的游戏处置选项和分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按成人埃布斯坦畸形完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对此次主要评估、已取得资料与交接安排，并记录仍待明确的问题。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对成人埃布斯坦畸形相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略成人埃布斯坦畸形的红旗征象，且不安排复评或专科交接。",
+        "label": "未记录已发现的警示信息，也没有复评或专科交接安排。",
         "correct": false
       }
     ]
@@ -14732,7 +14708,7 @@
     "id": "add_cardiology_eisenmenger",
     "baseCaseId": "add_cardiology_eisenmenger",
     "department": "cardiology",
-    "title": "艾森门格综合征相关不适",
+    "title": "长期口唇发紫，这次活动更费力",
     "sex": "female",
     "ageRange": [
       54,
@@ -14742,7 +14718,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "艾森门格综合征相关不适",
+    "initialLabel": "长期口唇发紫，这次活动更费力",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -14756,31 +14732,31 @@
       -52
     ],
     "labelProgression": [
-      "艾森门格综合征相关不适",
+      "长期口唇发紫，这次活动更费力",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与艾森门格综合征相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 54 岁。本次因疑似艾森门格综合征就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是艾森门格综合征，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 72 次/分，R 22 次/分，BP 110/74 mmHg，SpO₂ 94%。神清，专科查体见与艾森门格综合征相符的教学体征。",
-    "handoffTip": "按艾森门格综合征路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "多年发绀、气短，近期稍动就喘，带先心病随访资料入院。",
+    "medicalRecord": "少年时的原始病历有较大的室间交通及当时由左室流向右室的血流记录；随成长活动耐量逐年下降，并出现持续口唇紫绀。此前专科超声报告该交通处双向血流，右向左成分突出；既往血流动力学记录提示肺血管阻力显著升高，无支持肺静脉侧高压或右室出口固定狭窄为主要原因的资料。本次因气促加重收入院，既往所有血流方向及压力记录不属于本次固定检查。",
+    "patientStatement": "从小知道心脏有问题，这些年嘴唇总有点紫，最近走得很少也会喘。",
+    "physicalExam": "口唇及舌呈持续青紫，指末端杵状改变；活动后明显气促，静息可交谈。",
+    "handoffTip": "需保存既往血流方向、肺循环负荷资料及本次症状变化时间，当前发绀不能仅归为呼吸道问题。 交接需注明已核对及未取得的资料。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 54 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】艾森门格综合征相关不适",
-      "presentIllness": "【虚构补充】近期出现与艾森门格综合征相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】多年发绀、气短，近期稍动就喘，带先心病随访资料入院。",
+      "presentIllness": "【虚构补充】少年时的原始病历有较大的室间交通及当时由左室流向右室的血流记录；随成长活动耐量逐年下降，并出现持续口唇紫绀。此前专科超声报告该交通处双向血流，右向左成分突出；既往血流动力学记录提示肺血管阻力显著升高，无支持肺静脉侧高压或右室出口固定狭窄为主要原因的资料。本次因气促加重收入院，既往所有血流方向及压力记录不属于本次固定检查。",
+      "pastHistory": "【虚构补充】有自幼先天性心室交通随访记录，无本轮进行新修补的记录。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向艾森门格综合征。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与艾森门格综合征相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】艾森门格综合征相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】口唇及舌呈持续青紫，指末端杵状改变；活动后明显气促，静息可交谈。",
+      "specialtyExam": "【虚构补充】既往报告的血流方向及肺循环负荷按病程顺序记录。",
+      "auxExamsOnArrival": "【虚构补充】此前提供的报告摘录在现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】需保存既往血流方向、肺循环负荷资料及本次症状变化时间，当前发绀不能仅归为呼吸道问题。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -14805,31 +14781,31 @@
         "id": "hepatic",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「艾森门格综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次转氨酶未标明显异常。"
       },
       {
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「艾森门格综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】游离甲状腺素处于参考范围。"
       },
       {
         "id": "coronary_cta",
         "displayName": "冠状动脉 CT 血管成像（CCTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「艾森门格综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】此次冠脉CT可见各主要冠脉管腔未见明显局灶狭窄。"
       },
       {
         "id": "ctpa",
         "displayName": "计算机断层肺动脉造影（CTPA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「艾森门格综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次肺动脉CTA见近端肺动脉主干增宽，所显示的中心肺动脉未见明显局限充盈缺损。"
       },
       {
         "id": "myocardial_perfusion",
         "displayName": "心肌核素灌注显像",
         "timeCost": 45,
-        "result": "【游戏模拟检查】围绕「艾森门格综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】此次静息心肌核素灌注影像上左室未见明确局灶性示踪剂分布缺损。"
       }
     ],
     "diagnosisOptions": [
@@ -14878,21 +14854,15 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是艾森门格综合征相关的症状，具体经过按教学情景整理。"
+      "text": "我小时候的报告说的是两个心室之间有血流经过，后来复查说流动的方向变了。现在走得越来越慢。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按艾森门格综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关的游戏处置选项和分值不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
-    "surgeryPlan": {
-      "correctId": "game_abdominal_wall_revision",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_fibroelastoma",
@@ -15074,7 +15044,7 @@
     "id": "add_cardiology_lv_thrombus",
     "baseCaseId": "add_cardiology_lv_thrombus",
     "department": "cardiology",
-    "title": "左室附壁血栓相关不适",
+    "title": "复查旧心脏影像",
     "sex": "female",
     "ageRange": [
       60,
@@ -15084,7 +15054,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "左室附壁血栓相关不适",
+    "initialLabel": "复查旧心脏影像",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -15098,31 +15068,31 @@
       -30
     ],
     "labelProgression": [
-      "左室附壁血栓相关不适",
+      "复查旧心脏影像",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与左室附壁血栓相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 60 岁。本次因疑似左室附壁血栓就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是左室附壁血栓，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 74 次/分，R 16 次/分，BP 112/76 mmHg，SpO₂ 96%。神清，专科查体见与左室附壁血栓相符的教学体征。",
-    "handoffTip": "按左室附壁血栓路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "此前胸痛住院后已回家，近来因一次影像异常来复查。",
+    "medicalRecord": "既往急性胸痛就诊时的造影记录显示前降支曾有明显固定闭塞；此后局部心尖收缩运动一直较弱，已带历次心脏影像来复评。最近随访超声报告心尖内侧有一处回声异常，靠近运动减弱的室壁，未能明确其性质。目前无新的持续胸痛或晕厥。",
+    "patientStatement": "那时候胸口疼得很厉害，住院以后才缓过来。这次没有再痛，只是爬楼还容易累，之前的报告让再查一下。",
+    "physicalExam": "静息呼吸平稳、意识清楚，步行耐量较病前差，未见明显当前水肿。",
+    "handoffTip": "复查旧心尖局部运动及邻近异常回声。 交接注明已有资料与待明确事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 60 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】左室附壁血栓相关不适",
-      "presentIllness": "【虚构补充】近期出现与左室附壁血栓相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】此前胸痛住院后已回家，近来因一次影像异常来复查。",
+      "presentIllness": "【虚构补充】既往急性胸痛就诊时的造影记录显示前降支曾有明显固定闭塞；此后局部心尖收缩运动一直较弱，已带历次心脏影像来复评。最近随访超声报告心尖内侧有一处回声异常，靠近运动减弱的室壁，未能明确其性质。目前无新的持续胸痛或晕厥。",
+      "pastHistory": "【虚构补充】有此前急性缺血事件与后来心尖局部运动减弱的影像记录；本次为稳定复评。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向左室附壁血栓。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与左室附壁血栓相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】左室附壁血栓相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】静息呼吸平稳、意识清楚，步行耐量较病前差，未见明显当前水肿。",
+      "specialtyExam": "【虚构补充】此次未从听诊或一般查体确认心尖回声异常的性质；既往超声和本轮磁共振资料分别记录。",
+      "auxExamsOnArrival": "【虚构补充】所带此前资料摘录见现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】复查旧心尖局部运动及邻近异常回声。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -15147,31 +15117,31 @@
         "id": "tsh",
         "displayName": "促甲状腺激素（TSH）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左室附壁血栓」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次促甲状腺激素在参考范围。"
       },
       {
         "id": "abpm",
         "displayName": "24 小时动态血压监测（ABPM）",
         "timeCost": 60,
-        "result": "【游戏模拟检查】围绕「左室附壁血栓」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】右上臂动态血压监测的整日平均值未被标为异常。"
       },
       {
         "id": "aorta_cta",
         "displayName": "主动脉 CT 血管成像（主动脉 CTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「左室附壁血栓」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】主动脉CTA所显示的胸主动脉未见明显局灶管腔变窄。"
       },
       {
         "id": "cmr",
         "displayName": "心脏磁共振（CMR）",
         "timeCost": 40,
-        "result": "【游戏模拟检查】围绕「左室附壁血栓」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】心脏磁共振可见左室心尖邻近室壁收缩运动减弱，腔内与该处室壁相贴有扁平低信号附着物；其在延迟增强序列未见明显增强，与邻近增强室壁的信号有清楚分界。"
       },
       {
         "id": "tilt_test",
         "displayName": "直立倾斜试验",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「左室附壁血栓」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次直立观察未诱发近晕，未见明显持续低血压。"
       }
     ],
     "diagnosisOptions": [
@@ -15219,28 +15189,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是左室附壁血栓相关的症状，具体经过按教学情景整理。"
+      "text": "旧的那次胸痛和现在不同，这次是看到复查单写着心尖有一个地方需要看得更清楚。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按左室附壁血栓的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关游戏处置选项及其分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按左室附壁血栓完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次情况、既往资料及检查，交接尚未明确的事项与复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对左室附壁血栓相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，仅按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略左室附壁血栓的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不记录复评或交接安排。",
         "correct": false
       }
     ]
@@ -15249,7 +15219,7 @@
     "id": "add_cardiology_lv_aneurysm",
     "baseCaseId": "add_cardiology_lv_aneurysm",
     "department": "cardiology",
-    "title": "左室室壁瘤相关不适",
+    "title": "旧胸痛之后，最近喘得厉害",
     "sex": "male",
     "ageRange": [
       63,
@@ -15259,7 +15229,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "左室室壁瘤相关不适",
+    "initialLabel": "旧胸痛之后，最近喘得厉害",
     "initialComplexity": -72,
     "initialFace": "F7",
     "faceProgression": [
@@ -15273,31 +15243,31 @@
       -78
     ],
     "labelProgression": [
-      "左室室壁瘤相关不适",
+      "旧胸痛之后，最近喘得厉害",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -12,
     "deteriorationInterval": 25,
-    "chiefComplaint": "「最近出现与左室室壁瘤相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 63 岁。本次因疑似左室室壁瘤就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是左室室壁瘤，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 75 次/分，R 17 次/分，BP 113/77 mmHg，SpO₂ 97%。神清，专科查体见与左室室壁瘤相符的教学体征。",
-    "handoffTip": "按左室室壁瘤路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "近期活动后气促加重，今天休息时也觉呼吸费力。",
+    "medicalRecord": "数年前曾因前壁急性缺血事件就诊，旧造影显示前降支有明显闭塞。此后随访影像中左室心尖区域逐渐形成局部异常外突；此前动态磁共振记录该处与主心室腔之间相连的开口较宽，壁呈明显变薄，收缩时不向腔内收拢而向外运动，延迟增强显示与周围连续的全层瘢痕壁。近期气促由活动时发展为休息时，转入住院监测。",
+    "patientStatement": "以前有过很厉害的胸痛，后来走路就没原来有力。最近夜里躺不舒服，今天坐着也喘。",
+    "physicalExam": "端坐呼吸，可回答简短问题；双肺底有湿啰音，双踝轻度水肿。",
+    "handoffTip": "需核对近期气促变化及过去心尖的形态记录。 交接注明已有资料与待明确事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 63 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】左室室壁瘤相关不适",
-      "presentIllness": "【虚构补充】近期出现与左室室壁瘤相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】近期活动后气促加重，今天休息时也觉呼吸费力。",
+      "presentIllness": "【虚构补充】数年前曾因前壁急性缺血事件就诊，旧造影显示前降支有明显闭塞。此后随访影像中左室心尖区域逐渐形成局部异常外突；此前动态磁共振记录该处与主心室腔之间相连的开口较宽，壁呈明显变薄，收缩时不向腔内收拢而向外运动，延迟增强显示与周围连续的全层瘢痕壁。近期气促由活动时发展为休息时，转入住院监测。",
+      "pastHistory": "【虚构补充】旧前壁急性缺血事件的病历和随访心脏磁共振资料已带来。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向左室室壁瘤。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与左室室壁瘤相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】左室室壁瘤相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】端坐呼吸，可回答简短问题；双肺底有湿啰音，双踝轻度水肿。",
+      "specialtyExam": "【虚构补充】当前胸部查体以呼吸和淤血表现为主；心室局部外突及其完整壁的旧影像不等同于今天的冠脉扫描。",
+      "auxExamsOnArrival": "【虚构补充】所带此前资料摘录见现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】需核对近期气促变化及过去心尖的形态记录。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -15322,31 +15292,31 @@
         "id": "ft4",
         "displayName": "游离甲状腺素（FT4）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「左室室壁瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次游离甲状腺素处于参考范围。"
       },
       {
         "id": "coronary_cta",
         "displayName": "冠状动脉 CT 血管成像（CCTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「左室室壁瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】冠状动脉CT所示前降支附近有钙化与管壁不规则；其余可评价管段未见明显局灶重度狭窄。"
       },
       {
         "id": "ctpa",
         "displayName": "计算机断层肺动脉造影（CTPA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「左室室壁瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肺动脉CTA所显示中心肺动脉及主要分支未见明显局限的管腔充盈缺损。"
       },
       {
         "id": "myocardial_perfusion",
         "displayName": "心肌核素灌注显像",
         "timeCost": 45,
-        "result": "【游戏模拟检查】围绕「左室室壁瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次静息心肌核素灌注分布在心尖及邻近前壁明显降低。"
       },
       {
         "id": "eps",
         "displayName": "心内电生理检查",
         "timeCost": 45,
-        "result": "【游戏模拟检查】围绕「左室室壁瘤」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次报告只列出可分析的基线腔内电活动，呈窦性；未取得足以确定其他发作性节律的记录。"
       }
     ],
     "diagnosisOptions": [
@@ -15395,28 +15365,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是左室室壁瘤相关的症状，具体经过按教学情景整理。"
+      "text": "家属：以前那次胸痛住院后就常复查心脏；这两天晚上比平常喘得厉害，今天白天也没有缓下来。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按左室室壁瘤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关游戏处置选项及其分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按左室室壁瘤完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次情况、既往资料及检查，交接尚未明确的事项与复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对左室室壁瘤相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，仅按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略左室室壁瘤的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不记录复评或交接安排。",
         "correct": false
       }
     ]
@@ -15425,7 +15395,7 @@
     "id": "add_cardiology_high_output_hf",
     "baseCaseId": "add_cardiology_high_output_hf",
     "department": "cardiology",
-    "title": "高输出量心力衰竭相关不适",
+    "title": "走不远就累，双脚也开始发肿",
     "sex": "female",
     "ageRange": [
       66,
@@ -15435,7 +15405,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "高输出量心力衰竭相关不适",
+    "initialLabel": "走不远就累，双脚也开始发肿",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -15449,31 +15419,31 @@
       -30
     ],
     "labelProgression": [
-      "高输出量心力衰竭相关不适",
+      "走不远就累，双脚也开始发肿",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与高输出量心力衰竭相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 66 岁。本次因疑似高输出量心力衰竭就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是高输出量心力衰竭，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 76 次/分，R 18 次/分，BP 114/78 mmHg，SpO₂ 98%。神清，专科查体见与高输出量心力衰竭相符的教学体征。",
-    "handoffTip": "按高输出量心力衰竭路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "近来活动后气短、双踝水肿，带旧检查来门诊复评。",
+    "medicalRecord": "气促及踝肿逐渐出现。以前有一处上臂血管结构异常，既往血管超声报告记载动脉血流与邻近静脉相通；此前因气促做过血流动力学评估，旧报告静息心排量高出该机构成人参考范围、体循环血管阻力低于参考范围，并记录心脏充盈压偏高。同一时期的超声报告左室整体射血分数未降低。目前气促主要在活动时，按此前专科安排带资料复查。",
+    "patientStatement": "我以前买菜走一圈没什么问题，现在走路容易累。到下午脚面经常发胀，早晨轻一点。",
+    "physicalExam": "静坐交谈平稳，傍晚常见双侧轻度凹陷性踝肿；本次未见明显静息呼吸窘迫。",
+    "handoffTip": "比较旧循环记录及当前活动症状。 交接注明已有资料与待明确事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 66 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】高输出量心力衰竭相关不适",
-      "presentIllness": "【虚构补充】近期出现与高输出量心力衰竭相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】近来活动后气短、双踝水肿，带旧检查来门诊复评。",
+      "presentIllness": "【虚构补充】气促及踝肿逐渐出现。以前有一处上臂血管结构异常，既往血管超声报告记载动脉血流与邻近静脉相通；此前因气促做过血流动力学评估，旧报告静息心排量高出该机构成人参考范围、体循环血管阻力低于参考范围，并记录心脏充盈压偏高。同一时期的超声报告左室整体射血分数未降低。目前气促主要在活动时，按此前专科安排带资料复查。",
+      "pastHistory": "【虚构补充】有既往上臂局部血管相通的检查报告，以及症状期静息血流动力学资料。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向高输出量心力衰竭。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与高输出量心力衰竭相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】高输出量心力衰竭相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】静坐交谈平稳，傍晚常见双侧轻度凹陷性踝肿；本次未见明显静息呼吸窘迫。",
+      "specialtyExam": "【虚构补充】旧报告保留了静息心排量、血管阻力及充盈压力三个量的相对参考范围，不将射血分数正常当成所有心脏功能均正常。",
+      "auxExamsOnArrival": "【虚构补充】所带此前资料摘录见现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】比较旧循环记录及当前活动症状。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -15498,31 +15468,31 @@
         "id": "holter",
         "displayName": "24 小时动态心电图（Holter）",
         "timeCost": 60,
-        "result": "【游戏模拟检查】围绕「高输出量心力衰竭」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】连续心电本次记录主要为窦性节律，偶见早搏。"
       },
       {
         "id": "cag",
         "displayName": "冠状动脉造影（CAG）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「高输出量心力衰竭」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次冠状动脉造影未见各主要冠脉有明确的局灶重度狭窄。"
       },
       {
         "id": "tee",
         "displayName": "经食管超声心动图（TEE）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「高输出量心力衰竭」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】经食管超声所显示的左侧瓣膜开启和对合未见明显运动障碍；左室整体收缩尚可。"
       },
       {
         "id": "exercise_ecg",
         "displayName": "运动平板负荷心电图",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「高输出量心力衰竭」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次活动记录在较低负荷时因疲劳未获得充分负荷段；已取得的心电片段未见持续室性快速节律。"
       },
       {
         "id": "us_dvt",
         "displayName": "下肢深静脉超声",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「高输出量心力衰竭」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】双下肢深静脉超声所显示主要深静脉段可压闭，彩色血流信号通畅。"
       }
     ],
     "diagnosisOptions": [
@@ -15570,28 +15540,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是高输出量心力衰竭相关的症状，具体经过按教学情景整理。"
+      "text": "我一直记得以前手臂血管那段有过专门检查。这几个月最明显的是脚肿和走路耐力变差。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按高输出量心力衰竭的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关游戏处置选项及其分值不构成真实处方。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按高输出量心力衰竭完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次情况、既往资料及检查，交接尚未明确的事项与复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对高输出量心力衰竭相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，仅按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略高输出量心力衰竭的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不记录复评或交接安排。",
         "correct": false
       }
     ]
@@ -15759,7 +15729,7 @@
     "id": "add_cardiology_chemo_cmp",
     "baseCaseId": "add_cardiology_chemo_cmp",
     "department": "cardiology",
-    "title": "化疗相关心肌病相关不适",
+    "title": "抗肿瘤疗程后走路容易喘",
     "sex": "female",
     "ageRange": [
       72,
@@ -15769,7 +15739,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "化疗相关心肌病相关不适",
+    "initialLabel": "抗肿瘤疗程后走路容易喘",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -15783,31 +15753,31 @@
       -52
     ],
     "labelProgression": [
-      "化疗相关心肌病相关不适",
+      "抗肿瘤疗程后走路容易喘",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与化疗相关心肌病相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 72 岁。本次因疑似化疗相关心肌病就诊，症状与公开临床表型相符，需在心内科完成鉴别与处置。",
-    "patientStatement": "「我担心是化疗相关心肌病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 78 次/分，R 20 次/分，BP 116/68 mmHg，SpO₂ 94%。神清，专科查体见与化疗相关心肌病相符的教学体征。",
-    "handoffTip": "按化疗相关心肌病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "抗肿瘤治疗后活动耐量下降，最近踝部发肿，收入院评估。",
+    "medicalRecord": "有肿瘤专科治疗记录，既往接受了含蒽环类药物的抗肿瘤疗程；治疗前心脏超声报告左室整体收缩功能在参考范围，之后历次随访影像记录射血分数逐步下降，新出现左室弥漫性收缩减弱，同时此前采血的利钠肽超过参考上限。近来活动后气促和踝肿增加，既往未记录明显急性胸痛或持续阵发快速心律。本次带原疗程与伴随心脏随访报告入院。",
+    "patientStatement": "之前做治疗还能自己慢慢走。疗程过去一段时间后，我连从家走到电梯都要歇一会儿，晚上脚还发肿。",
+    "physicalExam": "双踝轻度凹陷性水肿，活动后容易气促，静息可交谈；未见明显当前发作性快速心律。",
+    "handoffTip": "核对肿瘤疗程与症状、随访影像变化的先后。 交接注明已有资料与待明确事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 72 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】化疗相关心肌病相关不适",
-      "presentIllness": "【虚构补充】近期出现与化疗相关心肌病相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】抗肿瘤治疗后活动耐量下降，最近踝部发肿，收入院评估。",
+      "presentIllness": "【虚构补充】有肿瘤专科治疗记录，既往接受了含蒽环类药物的抗肿瘤疗程；治疗前心脏超声报告左室整体收缩功能在参考范围，之后历次随访影像记录射血分数逐步下降，新出现左室弥漫性收缩减弱，同时此前采血的利钠肽超过参考上限。近来活动后气促和踝肿增加，既往未记录明显急性胸痛或持续阵发快速心律。本次带原疗程与伴随心脏随访报告入院。",
+      "pastHistory": "【虚构补充】既往肿瘤科疗程及治疗前后心脏监测记录见现病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向化疗相关心肌病。",
-      "specialtyExam": "【虚构补充】心内科专科查体可见与化疗相关心肌病相符的教学体征。",
-      "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】化疗相关心肌病相关不适，病因待明确。",
+      "physicalExam": "【虚构补充】双踝轻度凹陷性水肿，活动后容易气促，静息可交谈；未见明显当前发作性快速心律。",
+      "specialtyExam": "【虚构补充】治疗前后射血分数及收缩运动变化来自既往随访，不由本次一般冠脉或核素检查反推所有机制。",
+      "auxExamsOnArrival": "【虚构补充】所带此前资料摘录见现病史；本轮新检查另行回报。",
+      "preArrivalImpression": "【虚构补充】核对肿瘤疗程与症状、随访影像变化的先后。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排心内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -15832,31 +15802,31 @@
         "id": "coronary_cta",
         "displayName": "冠状动脉 CT 血管成像（CCTA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「化疗相关心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】冠脉CT所显示主要冠脉未见明显局灶重度狭窄。"
       },
       {
         "id": "ctpa",
         "displayName": "计算机断层肺动脉造影（CTPA）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「化疗相关心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肺动脉CTA所显示中央及主要肺动脉分支未见明确腔内充盈缺损。"
       },
       {
         "id": "myocardial_perfusion",
         "displayName": "心肌核素灌注显像",
         "timeCost": 45,
-        "result": "【游戏模拟检查】围绕「化疗相关心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次静息心肌核素灌注图上未见与单一冠脉供血区对应的清楚局灶缺损。"
       },
       {
         "id": "eps",
         "displayName": "心内电生理检查",
         "timeCost": 45,
-        "result": "【游戏模拟检查】围绕「化疗相关心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次腔内电活动报告只见基线窦性节律；没有可供判定阵发性快速节律机制的记录。"
       },
       {
         "id": "arr_screen",
         "displayName": "醛固酮／肾素比值（ARR）",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「化疗相关心肌病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次醛固酮／肾素比值未被实验室标为异常。"
       }
     ],
     "diagnosisOptions": [
@@ -15904,38 +15874,32 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是化疗相关心肌病相关的症状，具体经过按教学情景整理。"
+      "text": "我把治疗前做过的心脏超声、后来复查那几张都带来了；不舒服是在后来几次复查之间慢慢出现的。"
     },
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按化疗相关心肌病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关游戏处置选项及其分值不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按化疗相关心肌病完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次情况、既往资料及检查，交接尚未明确的事项与复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对化疗相关心肌病相关检查即按普通对症处理结束本次评估。",
+        "label": "关键资料未核对，仅按普通不适结束此次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略化疗相关心肌病的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略已发现的警示信息，不记录复评或交接安排。",
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "gi_perforation_repair",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_lyme_carditis",
@@ -16954,7 +16918,7 @@
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按嗜酸性心内膜心肌病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按嗜酸性心内膜心肌病的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -16974,13 +16938,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "aneurysm_coiling_clip",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_cardiac_contusion",
@@ -17998,7 +17956,7 @@
     "referenceUrls": [
       "https://www.escardio.org/Guidelines"
     ],
-    "medicationNote": "本关按心梗后乳头肌断裂的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按心梗后乳头肌断裂的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -18018,13 +17976,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_ercp",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_cardiology_radiation_hd",
