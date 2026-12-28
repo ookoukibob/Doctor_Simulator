@@ -9907,7 +9907,7 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按未破裂后交通动脉瘤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按未破裂后交通动脉瘤的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -9927,13 +9927,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "adhesiolysis_lap",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_mycotic_aneurysm",
@@ -10951,7 +10945,7 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按抗凝相关脑出血的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按抗凝相关脑出血的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -10971,13 +10965,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_pci",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_edh_delayed",
@@ -11995,7 +11983,7 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按儿童生长性颅骨骨折的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按儿童生长性颅骨骨折的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -12015,13 +12003,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "rectal_radical_resection",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_tbi_decompression",
@@ -13039,7 +13021,7 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按松果体区肿瘤伴脑积水的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按松果体区肿瘤伴脑积水的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -13059,13 +13041,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "chest_tube_drainage",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_vestibular_hydro",
@@ -14084,16 +14060,10 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按单发脑转移瘤可切除的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按单发脑转移瘤可切除的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
-    "surgeryPlan": {
-      "correctId": "game_abdominal_wall_revision",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_pcnsl_surg",
@@ -15110,7 +15080,7 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按Chiari畸形脊髓空洞进展的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按Chiari畸形脊髓空洞进展的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -15130,13 +15100,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "gi_perforation_repair",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_tethered_cord",
@@ -16155,7 +16119,7 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按腰椎滑脱伴根性痛的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按腰椎滑脱伴根性痛的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -16175,13 +16139,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "aneurysm_coiling_clip",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_spinal_epidural_hematoma",
@@ -17199,7 +17157,7 @@
     "referenceUrls": [
       "https://www.aans.org/"
     ],
-    "medicationNote": "本关按面肌痉挛微血管减压评估的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按面肌痉挛微血管减压评估的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -17219,13 +17177,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_ercp",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_neurosurgery_dbs_pd",

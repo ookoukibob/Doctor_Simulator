@@ -9935,7 +9935,7 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按中耳炎并发面瘫的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按中耳炎并发面瘫的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -9955,13 +9955,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "adhesiolysis_lap",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_labyrinthitis",
@@ -10979,7 +10973,7 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按上半规管裂综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按上半规管裂综合征的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -10999,13 +10993,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_pci",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_perilymph_fistula",
@@ -12023,7 +12011,7 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按外耳道异物的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按外耳道异物的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -12043,13 +12031,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "rectal_radical_resection",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_auricular_hematoma",
@@ -13067,7 +13049,7 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按静止性鼻窦综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按静止性鼻窦综合征的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -13087,13 +13069,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "chest_tube_drainage",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_csf_rhinorrhea",
@@ -14112,16 +14088,10 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按空鼻综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按空鼻综合征的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
-    "surgeryPlan": {
-      "correctId": "game_abdominal_wall_revision",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_anosmia_postviral",
@@ -15138,7 +15108,7 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按儿童会厌炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按儿童会厌炎的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -15158,13 +15128,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "gi_perforation_repair",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_croup",
@@ -16183,7 +16147,7 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按喉乳头状瘤的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按喉乳头状瘤的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -16203,13 +16167,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "aneurysm_coiling_clip",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_subglottic_stenosis",
@@ -17227,7 +17185,7 @@
     "referenceUrls": [
       "https://www.entnet.org/"
     ],
-    "medicationNote": "本关按急性化脓性腮腺炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "本关按急性化脓性腮腺炎的教学路径选择药物、器械、转介、留观，不构成真实处方。 本病例手术配置尚未审定，当前不开放游戏手术项目。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
@@ -17247,13 +17205,7 @@
         "correct": false
       }
     ],
-    "surgeryPlan": {
-      "correctId": "emergency_ercp",
-      "decoyIds": [
-        "lap_appendectomy",
-        "lap_cholecystectomy"
-      ]
-    }
+    "surgeryReviewStatus": "unverified"
   },
   {
     "id": "add_ent_npc",

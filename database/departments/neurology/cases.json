@@ -9006,7 +9006,7 @@
     "id": "add_neurology_cadasil",
     "baseCaseId": "add_neurology_cadasil",
     "department": "neurology",
-    "title": "CADASIL相关不适",
+    "title": "反复的闪光与头痛",
     "sex": "female",
     "ageRange": [
       28,
@@ -9016,7 +9016,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "CADASIL相关不适",
+    "initialLabel": "反复的闪光与头痛",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -9030,31 +9030,31 @@
       -30
     ],
     "labelProgression": [
-      "CADASIL相关不适",
+      "反复的闪光与头痛",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与CADASIL相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 28 岁。本次因疑似CADASIL就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是CADASIL，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 74 次/分，R 18 次/分，BP 112/70 mmHg，SpO₂ 96%。神清，专科查体见与CADASIL相符的教学体征。",
-    "handoffTip": "按CADASIL路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "头痛前常看到闪动的折线；另有过跟头痛不同时的单侧无力。",
+    "medicalRecord": "今天是复诊。年轻时就反复先见闪光、随后头痛。另有数次突然一侧手脚不听使唤的经历，并不随头痛同时出现；父亲与祖父均在中年出现过类似偏侧无力。此次希望理解哪种病因能同时解释本人长期经过和家系。",
+    "patientStatement": "有闪光的头痛我很熟，但那回左手拿不稳钥匙时，头一点也不痛。",
+    "physicalExam": "神清，问答切题。两侧伸臂、主动握拳均能完成，当前未见明显持续的偏侧无力。",
+    "handoffTip": "交接本次病程、已返回的检查、尚未确定的病因和需要复评的变化。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 28 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】CADASIL相关不适",
-      "presentIllness": "【虚构补充】近期出现与CADASIL相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】头痛前常看到闪动的折线；另有过跟头痛不同时的单侧无力。",
+      "presentIllness": "【虚构补充】多年反复头痛，部分发作前有短暂视觉现象；后来出现与头痛分开的偏侧肢体无力。据本人，父亲和祖父在中年有类似局灶发作。此次侧重辨别能解释多年经过与家系的病因。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
-      "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向CADASIL。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与CADASIL相符的教学体征。",
+      "familyHistory": "【虚构补充】据本人回忆，父亲和祖父在中年即反复出现偏侧无力。未提供家系检查报告。",
+      "physicalExam": "【虚构补充】神清，问答切题。两侧伸臂、主动握拳均能完成，当前未见明显持续的偏侧无力。",
+      "specialtyExam": "【虚构补充】两侧肢体主动活动对称；患者所述的局灶无力发生于以往发作时。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】CADASIL相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】反复的闪光与头痛，具体原因尚待辨别。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9079,31 +9079,31 @@
         "id": "cbc",
         "displayName": "血常规（CBC）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「CADASIL」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】血常规未标记贫血或明显血细胞计数异常。"
       },
       {
         "id": "bun",
         "displayName": "肾功能（BUN/Cr）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「CADASIL」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿素氮与肌酐均未提示肾功能明显受损。"
       },
       {
         "id": "electrolytes",
         "displayName": "电解质面板（电解质）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「CADASIL」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次钠、钾结果未见明显偏离参考范围。"
       },
       {
         "id": "hepatic",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「CADASIL」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肝功能项目未见明显异常标记。"
       },
       {
         "id": "pt_inr",
         "displayName": "凝血酶原时间/国际标准化比值（PT/INR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「CADASIL」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】凝血酶原时间和国际标准化比值均在本实验室参考范围。"
       }
     ],
     "diagnosisOptions": [
@@ -9152,28 +9152,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是CADASIL相关的症状，具体经过按教学情景整理。"
+      "text": "我爸还在工作时就几次突然偏瘫，他父亲也很早就因为类似的事不能工作了。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按CADASIL的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "药物或其他处置的选择和得分沿用游戏规则，不是现实治疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按CADASIL完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次有意义的变化与检查，交接需留意的症状及复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对CADASIL相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对相关检查便结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略CADASIL的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略恶化信号，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -9182,7 +9182,7 @@
     "id": "add_neurology_melas",
     "baseCaseId": "add_neurology_melas",
     "department": "neurology",
-    "title": "MELAS综合征相关不适",
+    "title": "头痛后看不清",
     "sex": "male",
     "ageRange": [
       31,
@@ -9192,7 +9192,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "MELAS综合征相关不适",
+    "initialLabel": "头痛后看不清",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -9206,31 +9206,31 @@
       -52
     ],
     "labelProgression": [
-      "MELAS综合征相关不适",
+      "头痛后看不清",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与MELAS综合征相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 31 岁。本次因疑似MELAS综合征就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是MELAS综合征，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 75 次/分，R 19 次/分，BP 113/71 mmHg，SpO₂ 97%。神清，专科查体见与MELAS综合征相符的教学体征。",
-    "handoffTip": "按MELAS综合征路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "头痛、呕吐后反复出现看不全东西和一侧手臂无力。",
+    "medicalRecord": "以往发作后部分恢复，发作间仍觉得运动容易疲乏、越来越听不清说话。本次头痛呕吐后，再次出现视野一侧像缺了一块；家人曾目击类似发作时伴抽搐。",
+    "patientStatement": "以前跑几步我就得歇。上次头疼后漏看半边的字，过了几天才好些。",
+    "physicalExam": "能理解问话，需靠近才能听清轻声提问；在双眼分别检查时，右侧来的手势都容易漏看。",
+    "handoffTip": "交接本次病程、已返回的检查、尚未确定的病因和需要复评的变化。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 31 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】MELAS综合征相关不适",
-      "presentIllness": "【虚构补充】近期出现与MELAS综合征相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】头痛、呕吐后反复出现看不全东西和一侧手臂无力。",
+      "presentIllness": "【虚构补充】反复头痛伴呕吐，不同次发作先后有视物缺损、肢体无力或抽搐，非每次都有全部表现。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
-      "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向MELAS综合征。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与MELAS综合征相符的教学体征。",
+      "familyHistory": "【虚构补充】据家属，母系多名成员年轻时听力已下降。",
+      "physicalExam": "【虚构补充】能理解问话，需靠近才能听清轻声提问；在双眼分别检查时，右侧来的手势都容易漏看。",
+      "specialtyExam": "【虚构补充】两眼各自测试均漏认右侧手势，同时一侧上肢维持抬举较困难。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】MELAS综合征相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】头痛后看不清，具体原因尚待辨别。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9255,31 +9255,31 @@
         "id": "ua",
         "displayName": "尿常规（UA）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「MELAS综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】尿试纸未提示尿糖或明显蛋白尿。"
       },
       {
         "id": "egfr",
         "displayName": "估算肾小球滤过率（eGFR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「MELAS综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】估算肾小球滤过率未被标记为下降。"
       },
       {
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「MELAS综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】采样时血糖未见明显偏低。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「MELAS综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次肝功能生化项目未提示明显异常。"
       },
       {
         "id": "crp",
         "displayName": "C反应蛋白（CRP）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「MELAS综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 C 反应蛋白未被标记为升高。"
       }
     ],
     "diagnosisOptions": [
@@ -9328,28 +9328,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是MELAS综合征相关的症状，具体经过按教学情景整理。"
+      "text": "他母亲和舅舅很年轻就得把人叫近才能听清。他小时候走路说话跟同龄人差不多。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按MELAS综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "药物或其他处置的选择和得分沿用游戏规则，不是现实治疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按MELAS综合征完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次有意义的变化与检查，交接需留意的症状及复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对MELAS综合征相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对相关检查便结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略MELAS综合征的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略恶化信号，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -9692,7 +9692,7 @@
     "id": "add_neurology_sps",
     "baseCaseId": "add_neurology_sps",
     "department": "neurology",
-    "title": "僵人综合征相关不适",
+    "title": "背部发紧，突然响声后抽痛",
     "sex": "female",
     "ageRange": [
       40,
@@ -9702,7 +9702,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "僵人综合征相关不适",
+    "initialLabel": "背部发紧，突然响声后抽痛",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -9716,31 +9716,31 @@
       -52
     ],
     "labelProgression": [
-      "僵人综合征相关不适",
+      "背部发紧，突然响声后抽痛",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与僵人综合征相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 40 岁。本次因疑似僵人综合征就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是僵人综合征，希望先把危险情况排除。」",
-    "physicalExam": "T 36.6℃，P 78 次/分，R 22 次/分，BP 116/74 mmHg，SpO₂ 94%。神清，专科查体见与僵人综合征相符的教学体征。",
-    "handoffTip": "按僵人综合征路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "腰腹经常紧到难以转身，突如其来的声音会引起痛性绷紧。",
+    "medicalRecord": "数月来先觉得腰腹肌总在用力，后来突然的鸣笛或没料到的轻碰会让腰腿同时绷住，痛得迈不开步。发作时清醒，发作间仍难弯腰；并非单侧短暂无力。",
+    "patientStatement": "我不是没听清。恰恰是听见背后猛的一声，腰跟腿一下绷死了，想转身也转不过来。",
+    "physicalExam": "站立时腰椎前凸明显；腰旁肌和腹肌同时紧张，转身时躯干活动受限。",
+    "handoffTip": "交接本次病程、已返回的检查、尚未确定的病因和需要复评的变化。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 40 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】僵人综合征相关不适",
-      "presentIllness": "【虚构补充】近期出现与僵人综合征相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】腰腹经常紧到难以转身，突如其来的声音会引起痛性绷紧。",
+      "presentIllness": "【虚构补充】持续躯干发紧，其上叠加由突然声音或触碰诱发的阵发性疼痛痉挛。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向僵人综合征。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与僵人综合征相符的教学体征。",
+      "physicalExam": "【虚构补充】站立时腰椎前凸明显；腰旁肌和腹肌同时紧张，转身时躯干活动受限。",
+      "specialtyExam": "【虚构补充】检查时腰部前凸，腹壁与腰旁肌在静立时均偏紧；未刻意制造声响或诱发跌倒。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】僵人综合征相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】背部发紧，突然响声后抽痛，具体原因尚待辨别。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -9765,31 +9765,31 @@
         "id": "egfr",
         "displayName": "估算肾小球滤过率（eGFR）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「僵人综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】估算肾小球滤过率未见下降标记。"
       },
       {
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「僵人综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次采样血糖未见明显偏高或偏低。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「僵人综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】报告未提示明显肝功能异常。"
       },
       {
         "id": "crp",
         "displayName": "C反应蛋白（CRP）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「僵人综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 C 反应蛋白未见升高。"
       },
       {
         "id": "ecg",
         "displayName": "心电图（ECG）",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「僵人综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】记录时为规则窦性节律，未捕捉到明显心律失常。"
       }
     ],
     "diagnosisOptions": [
@@ -9838,28 +9838,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是僵人综合征相关的症状，具体经过按教学情景整理。"
+      "text": "车声一直响的时候不一定有事，最怕冷不丁响一下。平时弯腰穿鞋也越来越费劲。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按僵人综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "药物或其他处置的选择和得分沿用游戏规则，不是现实治疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按僵人综合征完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次有意义的变化与检查，交接需留意的症状及复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对僵人综合征相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对相关检查便结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略僵人综合征的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略恶化信号，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -10219,7 +10219,7 @@
     "id": "add_neurology_tm",
     "baseCaseId": "add_neurology_tm",
     "department": "neurology",
-    "title": "急性横贯性脊髓炎相关不适",
+    "title": "肚脐以下发麻，两腿无力",
     "sex": "male",
     "ageRange": [
       49,
@@ -10229,7 +10229,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "急性横贯性脊髓炎相关不适",
+    "initialLabel": "肚脐以下发麻，两腿无力",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -10243,31 +10243,31 @@
       -52
     ],
     "labelProgression": [
-      "急性横贯性脊髓炎相关不适",
+      "肚脐以下发麻，两腿无力",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与急性横贯性脊髓炎相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 49 岁。本次因疑似急性横贯性脊髓炎就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是急性横贯性脊髓炎，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 81 次/分，R 17 次/分，BP 119/77 mmHg，SpO₂ 97%。神清，专科查体见与急性横贯性脊髓炎相符的教学体征。",
-    "handoffTip": "按急性横贯性脊髓炎路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "腰腹像被带子勒住，下面的皮肤感觉变钝，两腿数日内逐渐抬不动。",
+    "medicalRecord": "起初是腰腹一圈异样的紧束感，此后两脚麻木，向上延至躯干一条界线；两腿愈来愈无力，想小便却很难排出。手臂、面部和说话不受影响。",
+    "patientStatement": "不光脚麻，毛巾擦到肚子某个位置，往下两侧都好像隔着一层。",
+    "physicalExam": "两下肢均无力；用棉絮从躯干向下比较，两侧在相近高度后触感变淡。上肢活动和言语未见同样改变。",
+    "handoffTip": "交接本次病程、已返回的检查、尚未确定的病因和需要复评的变化。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 49 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】急性横贯性脊髓炎相关不适",
-      "presentIllness": "【虚构补充】近期出现与急性横贯性脊髓炎相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】腰腹像被带子勒住，下面的皮肤感觉变钝，两腿数日内逐渐抬不动。",
+      "presentIllness": "【虚构补充】在数日内形成的双下肢运动障碍、胸腹部以下感觉改变及膀胱症状，并无同侧面臂同时受累的描述。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向急性横贯性脊髓炎。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与急性横贯性脊髓炎相符的教学体征。",
+      "physicalExam": "【虚构补充】两下肢均无力；用棉絮从躯干向下比较，两侧在相近高度后触感变淡。上肢活动和言语未见同样改变。",
+      "specialtyExam": "【虚构补充】左右相近的躯干感觉界线以下触觉减弱，双腿抬举抗阻差，上肢触觉及主动活动保留。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】急性横贯性脊髓炎相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】肚脐以下发麻，两腿无力，具体原因尚待辨别。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -10292,31 +10292,31 @@
         "id": "glu",
         "displayName": "血糖（Glu）",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「急性横贯性脊髓炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血糖未见明显异常标记。"
       },
       {
         "id": "lf_panel",
         "displayName": "肝功能（肝功）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「急性横贯性脊髓炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】肝功能生化面板未提示明显异常。"
       },
       {
         "id": "crp",
         "displayName": "C反应蛋白（CRP）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「急性横贯性脊髓炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次 C 反应蛋白未见明显升高。"
       },
       {
         "id": "ecg",
         "displayName": "心电图（ECG）",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「急性横贯性脊髓炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】记录期间为窦性节律，未见明显心律失常。"
       },
       {
         "id": "csf",
         "displayName": "脑脊液检查",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「急性横贯性脊髓炎」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】脑脊液白细胞较参考范围增多，提示存在炎性反应；仅此一项不能确定病因或排除感染。"
       }
     ],
     "diagnosisOptions": [
@@ -10365,28 +10365,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是急性横贯性脊髓炎相关的症状，具体经过按教学情景整理。"
+      "text": "先是说裤腰勒得难受，后来上台阶两条腿都得人帮；这几天明明有尿意，又排不顺。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按急性横贯性脊髓炎的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "药物或其他处置的选择和得分沿用游戏规则，不是现实治疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按急性横贯性脊髓炎完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次有意义的变化与检查，交接需留意的症状及复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对急性横贯性脊髓炎相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对相关检查便结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略急性横贯性脊髓炎的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略恶化信号，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -11591,7 +11591,7 @@
     "id": "add_neurology_cough_syncope",
     "baseCaseId": "add_neurology_cough_syncope",
     "department": "neurology",
-    "title": "咳嗽性晕厥相关不适",
+    "title": "剧咳之后一过性失去意识",
     "sex": "male",
     "ageRange": [
       73,
@@ -11601,7 +11601,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "咳嗽性晕厥相关不适",
+    "initialLabel": "剧咳之后一过性失去意识",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -11615,31 +11615,31 @@
       -30
     ],
     "labelProgression": [
-      "咳嗽性晕厥相关不适",
+      "剧咳之后一过性失去意识",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与咳嗽性晕厥相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 73 岁。本次因疑似咳嗽性晕厥就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是咳嗽性晕厥，希望先把危险情况排除。」",
-    "physicalExam": "T 36.1℃，P 89 次/分，R 17 次/分，BP 127/73 mmHg，SpO₂ 99%。神清，专科查体见与咳嗽性晕厥相符的教学体征。",
-    "handoffTip": "按咳嗽性晕厥路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "连续剧咳之后几次突然失去意识，醒来很快能辨认周围和正常说话。",
+    "medicalRecord": "近期反复剧咳。家属见他几次连续用力咳嗽后忽然软下来、短暂不应答；随后自然苏醒，可立即交流，未见持续偏侧无力或发作后长时间糊涂。在没有咳嗽的时候没有观察到同样事件。本次希望明确发作与特定诱因的关联。",
+    "patientStatement": "一阵咳嗽接着一阵，后来眼前黑了，等我再睁眼就能听见家里人叫我，也能回答。",
+    "physicalExam": "就诊时清醒，对答切题，两侧肢体主动力量大致对称；未刻意要求患者咳嗽来重现症状。",
+    "handoffTip": "交接本次出现的功能变化及已获得的回报；目前是依据固定备选辨别可能解释，不作病因确证。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 73 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】咳嗽性晕厥相关不适",
-      "presentIllness": "【虚构补充】近期出现与咳嗽性晕厥相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】连续剧咳之后几次突然失去意识，醒来很快能辨认周围和正常说话。",
+      "presentIllness": "【虚构补充】多次短暂失去意识紧跟剧烈咳嗽发生，之后迅速恢复到平时的交流与活动水平；家属未描述离开这一触发背景的同类事件。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向咳嗽性晕厥。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与咳嗽性晕厥相符的教学体征。",
+      "physicalExam": "【虚构补充】就诊时清醒，对答切题，两侧肢体主动力量大致对称；未刻意要求患者咳嗽来重现症状。",
+      "specialtyExam": "【虚构补充】自然状态下意识清楚，两侧肢体均可主动活动，未现场诱发。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】咳嗽性晕厥相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】剧咳之后一过性失去意识，病因待评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -11664,31 +11664,31 @@
         "id": "abg",
         "displayName": "动脉血气分析（ABG）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「咳嗽性晕厥」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】采样时动脉血气未提示明显酸碱失衡。"
       },
       {
         "id": "neuro_exam",
         "displayName": "神经系统定位查体",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「咳嗽性晕厥」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】发作间复查意识清晰、两侧肢体活动对称，未见持续性偏侧功能差异。"
       },
       {
         "id": "mrv",
         "displayName": "磁共振静脉成像",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「咳嗽性晕厥」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】所示脑静脉系统未见明确充盈缺损。"
       },
       {
         "id": "vestibular_exam",
         "displayName": "前庭床旁评估",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「咳嗽性晕厥」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】静息注视时未见持续眼震；未获得有独立定位意义的前庭异常回报。"
       },
       {
         "id": "ct",
         "displayName": "计算机断层扫描（CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「咳嗽性晕厥」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次记录只提供通用检查名称，缺少明确扫描部位及可判读所见，暂无独立影像线索。"
       }
     ],
     "diagnosisOptions": [
@@ -11736,28 +11736,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是咳嗽性晕厥相关的症状，具体经过按教学情景整理。"
+      "text": "每次都在他猛烈咳过一阵之后，他突然往椅背靠，叫他短时间没有反应；自己醒来就问我们刚才怎么了，没发现一边手脚活动不便。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按咳嗽性晕厥的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置与给分沿用游戏规则，不构成现实临床治疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按咳嗽性晕厥完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对本次有意义的变化及检查，交接后续评估和需留意的症状。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对咳嗽性晕厥相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对相关检查便结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略咳嗽性晕厥的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略病情变化，不安排复评或专科交接。",
         "correct": false
       }
     ]
@@ -12118,7 +12118,7 @@
     "id": "add_neurology_rls",
     "baseCaseId": "add_neurology_rls",
     "department": "neurology",
-    "title": "不安腿综合征相关不适",
+    "title": "静坐与夜晚躺下时腿部不适",
     "sex": "female",
     "ageRange": [
       24,
@@ -12128,7 +12128,7 @@
     "canBecomeCritical": true,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "不安腿综合征相关不适",
+    "initialLabel": "静坐与夜晚躺下时腿部不适",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -12142,31 +12142,31 @@
       -30
     ],
     "labelProgression": [
-      "不安腿综合征相关不适",
+      "静坐与夜晚躺下时腿部不适",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与不安腿综合征相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 24 岁。本次因疑似不安腿综合征就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是不安腿综合征，希望先把危险情况排除。」",
-    "physicalExam": "T 36.4℃，P 92 次/分，R 20 次/分，BP 130/76 mmHg，SpO₂ 96%。神清，专科查体见与不安腿综合征相符的教学体征。",
-    "handoffTip": "按不安腿综合征路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "傍晚坐着或躺下时两小腿深处难受，总想起来走；走动时能缓解。",
+    "medicalRecord": "近数月傍晚自习坐久、夜里准备睡觉时双侧小腿会有说不清的不适，迫切想活动；走一圈或伸展时减轻，重新停下后又出现。白天同样静坐不如夜间严重，已影响入睡。没有突然硬得抽筋的感觉，也没有脚踝肿胀；只是换个坐姿并不能继续缓解。",
+    "patientStatement": "晚上翻来覆去都不舒服，不是脚抽筋，我就是总想下床走两圈，走着的时候就轻松，可回床躺着一会又开始。",
+    "physicalExam": "双小腿无明显肿胀；日间查体双腿主动抬举及抗阻对称，触觉无明显固定分界。",
+    "handoffTip": "交接本次出现的功能变化及已获得的回报；目前是依据固定备选辨别可能解释，不作病因确证。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 24 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】不安腿综合征相关不适",
-      "presentIllness": "【虚构补充】近期出现与不安腿综合征相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】傍晚坐着或躺下时两小腿深处难受，总想起来走；走动时能缓解。",
+      "presentIllness": "【虚构补充】反复活动冲动伴双小腿难描述的不适，静息加重、活动过程中缓解、夜间更显著；改变坐姿并不能持久解除，不表现为短时痛性肌肉收缩或明显肿胀。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向不安腿综合征。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与不安腿综合征相符的教学体征。",
+      "physicalExam": "【虚构补充】双小腿无明显肿胀；日间查体双腿主动抬举及抗阻对称，触觉无明显固定分界。",
+      "specialtyExam": "【虚构补充】两腿主动活动、抗阻和床旁触觉大致对称，无固定局灶运动缺损；未见脚踝明显肿胀。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】不安腿综合征相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】静坐与夜晚躺下时腿部不适，病因待评估。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12191,31 +12191,31 @@
         "id": "neuro_exam",
         "displayName": "神经系统定位查体",
         "timeCost": 5,
-        "result": "【游戏模拟检查】围绕「不安腿综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】两腿主动活动、抗阻和床旁触觉大致对称；无明显足踝水肿与固定局灶缺损。"
       },
       {
         "id": "mrv",
         "displayName": "磁共振静脉成像",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「不安腿综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】所示脑静脉系统未见明确充盈缺损。"
       },
       {
         "id": "vestibular_exam",
         "displayName": "前庭床旁评估",
         "timeCost": 10,
-        "result": "【游戏模拟检查】围绕「不安腿综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】静坐时未观察到持续眼震。"
       },
       {
         "id": "ct",
         "displayName": "计算机断层扫描（CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「不安腿综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】通用检查条目未提供扫描部位或可判读所见，暂无独立影像结果。"
       },
       {
         "id": "neck_ct",
         "displayName": "颈部计算机断层扫描（颈部 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「不安腿综合征」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次未见颈部显著占位性影像异常描述。"
       }
     ],
     "diagnosisOptions": [
@@ -12263,12 +12263,12 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是不安腿综合征相关的症状，具体经过按教学情景整理。"
+      "text": "白天上课坐着偶尔也有，但睡前最明显；光把腿换个姿势还不行，得起来走，走的时候才舒服些。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按不安腿综合征的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置与给分沿用游戏规则，不构成现实临床治疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple"
   },
@@ -12804,7 +12804,7 @@
     "id": "add_neurology_hd",
     "baseCaseId": "add_neurology_hd",
     "department": "neurology",
-    "title": "亨廷顿病相关不适",
+    "title": "逐渐增加的不自主动作和做事困难",
     "sex": "female",
     "ageRange": [
       36,
@@ -12814,7 +12814,7 @@
     "canBecomeCritical": true,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "亨廷顿病相关不适",
+    "initialLabel": "逐渐增加的不自主动作和做事困难",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -12828,31 +12828,31 @@
       -52
     ],
     "labelProgression": [
-      "亨廷顿病相关不适",
+      "逐渐增加的不自主动作和做事困难",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与亨廷顿病相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 36 岁。本次因疑似亨廷顿病就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是亨廷顿病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.0℃，P 96 次/分，R 16 次/分，BP 134/68 mmHg，SpO₂ 94%。神清，专科查体见与亨廷顿病相符的教学体征。",
-    "handoffTip": "按亨廷顿病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "数年以上陆续出现面手不自主细碎动作、注意与计划困难且逐渐加重。",
+    "medicalRecord": "先是容易分神、做事顺序混乱，随后在日常说话或安静坐着时出现不规则的小动作，自己常注意不到。工作与家务功能逐年退步，并非短暂局灶发作。本人说母亲与外祖父在成年后也逐渐出现无法控制的动作和生活功能退步。",
+    "patientStatement": "有时别人问我干嘛一直动手，我自己都没觉察；最近准备做饭，原先很熟的步骤却总漏掉。",
+    "physicalExam": "静坐时可见面部及手指无固定节律的不自主动作，动作从一处转到另一处；指令理解尚可，安排连续动作次序时较费力。",
+    "handoffTip": "交接已观察到的功能变化、当次回报与尚待辨别的可能原因。当前只是固定备选的比较。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 36 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】亨廷顿病相关不适",
-      "presentIllness": "【虚构补充】近期出现与亨廷顿病相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】数年以上陆续出现面手不自主细碎动作、注意与计划困难且逐渐加重。",
+      "presentIllness": "【虚构补充】慢性进展的不自主动作和执行功能改变，母系长辈连续两代均有相似成年后进展性表现，为家属回忆而非遗传检测结论。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向亨廷顿病。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与亨廷顿病相符的教学体征。",
+      "physicalExam": "【虚构补充】静坐时可见面部及手指无固定节律的不自主动作，动作从一处转到另一处；指令理解尚可，安排连续动作次序时较费力。",
+      "specialtyExam": "【虚构补充】静息及交流时出现不规则流动的面部和手指动作，非定势震颤或反复同一肢体僵直；连续动作组织较费力。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】亨廷顿病相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】逐渐增加的不自主动作和做事困难，原因待辨别。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -12877,31 +12877,31 @@
         "id": "emg_ncs",
         "displayName": "肌电图与神经传导",
         "timeCost": 35,
-        "result": "【游戏模拟检查】围绕「亨廷顿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】所检肌肉及周围运动神经未见明显传导异常。"
       },
       {
         "id": "dsa_cerebral",
         "displayName": "脑血管造影",
         "timeCost": 40,
-        "result": "【游戏模拟检查】围绕「亨廷顿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】颅内主要动脉未见显著局灶狭窄的报告。"
       },
       {
         "id": "head_ct",
         "displayName": "头颅计算机断层扫描（头颅 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「亨廷顿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】头颅CT未提示明显急性颅内出血。"
       },
       {
         "id": "mri",
         "displayName": "磁共振成像（MRI）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「亨廷顿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次头部MRI见双侧尾状核及邻近纹状体体积减小。"
       },
       {
         "id": "us_thyroid",
         "displayName": "甲状腺超声检查（甲状腺 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「亨廷顿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】甲状腺超声未提示明显局灶占位。"
       }
     ],
     "diagnosisOptions": [
@@ -12949,28 +12949,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是亨廷顿病相关的症状，具体经过按教学情景整理。"
+      "text": "母亲年纪不大时就有控制不住的动作，后来家务得家人帮忙。外祖父也曾缓慢出现类似变化，家里没有相关检测结果。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按亨廷顿病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置由既有游戏规则判分，不构成现实诊疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按亨廷顿病完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对相关变化与检查，交接尚待辨别的问题与复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对亨廷顿病相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对相应检查即结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略亨廷顿病的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略功能变化并不安排复评或交接。",
         "correct": false
       }
     ]
@@ -13314,7 +13314,7 @@
     "id": "add_neurology_wilson_neuro",
     "baseCaseId": "add_neurology_wilson_neuro",
     "department": "neurology",
-    "title": "Wilson病神经型相关不适",
+    "title": "逐渐出现言语含糊与肢体不自主姿势",
     "sex": "male",
     "ageRange": [
       45,
@@ -13324,7 +13324,7 @@
     "canBecomeCritical": false,
     "needsAdmission": true,
     "chartType": "admission",
-    "initialLabel": "Wilson病神经型相关不适",
+    "initialLabel": "逐渐出现言语含糊与肢体不自主姿势",
     "initialComplexity": -48,
     "initialFace": "F5",
     "faceProgression": [
@@ -13338,31 +13338,31 @@
       -52
     ],
     "labelProgression": [
-      "Wilson病神经型相关不适",
+      "逐渐出现言语含糊与肢体不自主姿势",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -8,
     "deteriorationInterval": 40,
-    "chiefComplaint": "「最近出现与Wilson病神经型相符的不适，越来越影响日常。」",
-    "medicalRecord": "男，模拟参考年龄 45 岁。本次因疑似Wilson病神经型就诊，症状与公开临床表型相符，需在神经内科完成鉴别与处置。",
-    "patientStatement": "「我担心是Wilson病神经型，希望先把危险情况排除。」",
-    "physicalExam": "T 36.3℃，P 99 次/分，R 19 次/分，BP 137/71 mmHg，SpO₂ 97%。神清，专科查体见与Wilson病神经型相符的教学体征。",
-    "handoffTip": "按Wilson病神经型路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "先有既往皮肤眼白发黄的经历，近年手部抖动、手腕不自主绷紧，讲话逐渐含糊。",
+    "medicalRecord": "本人和家属记得数年前有一段眼白及皮肤发黄的时期，具体病因未明确。近一年多手部在拿杯或写字时抖动，腕部有时非自愿地扭紧，讲话越来越含糊，咀嚼动作也比过去慢。病程逐渐发展，非头痛后突然出现且间期完全恢复的局灶事件。",
+    "patientStatement": "不是拿不动杯子，而是手会抖，写几个字手腕还会自己扭。几年前皮肤发黄那段事我也记得。",
+    "physicalExam": "神清；说话含糊但理解问话，抬臂持物时可见颤动，手腕偶有维持性的异常姿势；两侧肢体均可主动活动。",
+    "handoffTip": "交接已观察到的功能变化、当次回报与尚待辨别的可能原因。当前只是固定备选的比较。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】男，模拟参考年龄 45 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】Wilson病神经型相关不适",
-      "presentIllness": "【虚构补充】近期出现与Wilson病神经型相符的症状，严重程度按本关设定，无对应真实病历。",
+      "chiefComplaintFormal": "【虚构补充】先有既往皮肤眼白发黄的经历，近年手部抖动、手腕不自主绷紧，讲话逐渐含糊。",
+      "presentIllness": "【虚构补充】数年前不明原因的黄疸样经历，近年进行性构音障碍、动作性颤动和腕部异常姿势；尝试解释肝脏相关既往表现与神经功能变化的组合。",
       "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向Wilson病神经型。",
-      "specialtyExam": "【虚构补充】神经内科专科查体可见与Wilson病神经型相符的教学体征。",
+      "physicalExam": "【虚构补充】神清；说话含糊但理解问话，抬臂持物时可见颤动，手腕偶有维持性的异常姿势；两侧肢体均可主动活动。",
+      "specialtyExam": "【虚构补充】构音含糊、姿势性/动作性颤动和腕部间歇持续性姿势异常；双侧主动运动保留。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】Wilson病神经型相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】逐渐出现言语含糊与肢体不自主姿势，原因待辨别。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排神经内科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -13387,31 +13387,31 @@
         "id": "dsa_cerebral",
         "displayName": "脑血管造影",
         "timeCost": 40,
-        "result": "【游戏模拟检查】围绕「Wilson病神经型」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】所示颅内动脉未见明显局灶狭窄。"
       },
       {
         "id": "head_ct",
         "displayName": "头颅计算机断层扫描（头颅 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「Wilson病神经型」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】头颅CT回报未提示明显颅内出血。"
       },
       {
         "id": "mri",
         "displayName": "磁共振成像（MRI）",
         "timeCost": 30,
-        "result": "【游戏模拟检查】围绕「Wilson病神经型」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】双侧壳核有异常信号；中脑被盖T2信号偏高，其中红核及黑质外侧部分信号相对保留，上丘信号较低。"
       },
       {
         "id": "us_thyroid",
         "displayName": "甲状腺超声检查（甲状腺 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「Wilson病神经型」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】甲状腺超声回报未见明显局灶占位。"
       },
       {
         "id": "bnp",
         "displayName": "脑钠肽（BNP）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「Wilson病神经型」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血中BNP未见明显升高标记。"
       }
     ],
     "diagnosisOptions": [
@@ -13460,28 +13460,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "家属",
-      "text": "这次主要是Wilson病神经型相关的症状，具体经过按教学情景整理。"
+      "text": "以前他有一阵眼白发黄，后来比那时好些；最近说话不像从前清楚，手握筷子时总抖，手腕还会扭过去。我们不清楚这些事是否有关。"
     },
     "referenceUrls": [
       "https://www.aan.com/Guidelines"
     ],
-    "medicationNote": "本关按Wilson病神经型的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "处置由既有游戏规则判分，不构成现实诊疗推荐。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按Wilson病神经型完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对相关变化与检查，交接尚待辨别的问题与复评安排。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对Wilson病神经型相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对相应检查即结束本次评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略Wilson病神经型的红旗征象，且不安排复评或专科交接。",
+        "label": "忽略功能变化并不安排复评或交接。",
         "correct": false
       }
     ]

@@ -1,7 +1,7 @@
 // Node-only fallback for the real browser bridge and shipped WebAssembly bundle.
 // DOM rendering and browser interaction are tested separately in tests/browser/web.cjs.
 const assert = require('node:assert/strict');
-const {SAVE_KEY:key,repoRoot:root,emergencyCatalog,assertEmergencyCatalog} = require('../support/wasm.cjs');
+const {SAVE_KEY:key,repoRoot:root,emergencyCatalog,assertEmergencyCatalog,assertDesktopRetiredMedicationCases} = require('../support/wasm.cjs');
 const {createBrowserBridgeHarness} = require('../support/browser-bridge.cjs');
 // These particular migration/conflict scenarios deliberately share localStorage.
 const storage = new Map();
@@ -13,7 +13,7 @@ function loadBrowserBridge(writeSave) {
 (async () => {
     const init = loadBrowserBridge();
     const base = await init({kind:'view'});
-    const emergency=emergencyCatalog();assertEmergencyCatalog(base.cases,emergency);
+    const emergency=emergencyCatalog();assertEmergencyCatalog(base.cases,emergency);assertDesktopRetiredMedicationCases(base.cases);
     await init({kind:'start',mode:'campaign',difficulty:'easy',level:1,department:'cardiology'});
     const template = JSON.parse(storage.get(key));
     const patient = template.patients.find(p=>p.status==='active');
@@ -57,8 +57,8 @@ function loadBrowserBridge(writeSave) {
             }
         });
     }
-    assert.deepEqual(original,{available:1252,blocked:579,ward:1});
-    assert.equal(available,1252+emergency.ordinary); assert.equal(blocked,579+emergency.noRoute); assert.equal(ward,1+emergency.ward);
+    assert.deepEqual(original,{available:1250,blocked:581,ward:1});
+    assert.equal(available,1250+emergency.ordinary); assert.equal(blocked,581+emergency.noRoute); assert.equal(ward,1+emergency.ward);
     console.log('All 2032 authored cases without physical exam: '+available+' available, '+blocked+' without an ordinary route, '+ward+' ward');
 
     const repairs=['ext_general_internal_hp_dyspepsia','ext_gastroenterology_hp_duodenal_ulcer',

@@ -3,18 +3,18 @@
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
 const root=path.resolve(__dirname,'../..'), reportPath=process.argv[2];
-const {loadWasmBundle,createWasmHarness,readDepartmentJson,emergencyCatalog,assertEmergencyCatalog}=require('../support/wasm.cjs');
+const {loadWasmBundle,createWasmHarness,readDepartmentJson,emergencyCatalog,assertEmergencyCatalog,assertDesktopRetiredMedicationCases}=require('../support/wasm.cjs');
 const artifact=loadWasmBundle(path.join(root,'web/generated/engine.js')), wasmHash=artifact.sha256;
 const harness=createWasmHarness({artifact,seed:0x61756474});
 const act=harness.submit, must=harness.act;
 function restore(g){assert.equal(harness.restore(g).skipped,null);}
 const cat=must({kind:'view'}), cases=cat.cases, allDevices=cat.devices;
 const emergency=emergencyCatalog();
-assertEmergencyCatalog(cases,emergency);
+assertEmergencyCatalog(cases,emergency);assertDesktopRetiredMedicationCases(cases);
 const deptRules=Object.fromEntries(cat.departments.map(d=>[d.id,readDepartmentJson(d.id,'drugs.json').rules||[]]));
 const ordinary=cases.map((c,index)=>({c,index})).filter(({c})=>!c.wardPlan&&(['correctDrugIds','effectiveRegimens','effectiveDrugIds','secondaryDrugIds'].some(k=>c[k]?.length)||deptRules[c.department].some(r=>r.reviewedForGame&&r.caseId===c.id&&r.diagnosisId===c.correctDiagnosisId)));
-assert.equal(ordinary.filter(({c})=>c.department!=='emergency').length,1252);
-assert.equal(ordinary.length,1252+emergency.ordinary);
+assert.equal(ordinary.filter(({c})=>c.department!=='emergency').length,1250);
+assert.equal(ordinary.length,1250+emergency.ordinary);
 must({kind:'start',department:'general_surgery',difficulty:'hard',mode:'endless',level:1});
 const template=JSON.parse(harness.saved), src=template.patients.find(p=>p.status==='active');assert(src);
 const report={wasmSha256:wasmHash,catalogCases:cases.length,ordinaryRoutes:ordinary.length,difficulty:'hard',syntheticFixture:'actual shipped case data, engine-generated initial save, isolated patient, timing disabled, real diagnosis and real drug/device actions, exercise both order sequences',counts:{},results:[],failures:[],observations:{completeRiskNotExplicitlyWarned:[],pureDrugOmissionUnavailable:[],deviceOmissionRequiresSubstitute:[],riskNotOffered:[],noIncompatibleNondecoy:[],unavailableAlternate:[],monitorCategoryCatalogMismatch:[]},perCase:[]};

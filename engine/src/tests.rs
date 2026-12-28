@@ -128,6 +128,76 @@ fn every_imported_case_has_playable_orders_and_surgery_choices() {
     }
 }
 
+// The desktop database marks unsupported plans unverified and retires their
+// selectable options. Verify the retained, authored game routes on every tier.
+#[test]
+fn desktop_unverified_routes_remain_playable_without_retired_options() {
+    let selected: Vec<_> = all_cases().iter().enumerate().filter(|(_, c)|
+        c["surgeryReviewStatus"] == "unverified" || c["medicationReviewStatus"] == "unverified"
+    ).collect();
+    assert_eq!(selected.iter().filter(|(_, c)| c["surgeryReviewStatus"] == "unverified").count(), 48);
+    assert_eq!(selected.iter().filter(|(_, c)| c["medicationReviewStatus"] == "unverified").count(), 2);
+    assert_eq!(selected.len(), 50);
+    let mut completed = 0;
+    for difficulty in ["easy", "normal", "hard", "hell"] {
+        for &(index, c) in &selected {
+            let mut g = Game { phase: "game".into(), now: 480, end: 1020,
+                difficulty: difficulty.into(), department: c["department"].as_str().unwrap().into(),
+                next_arrival: 2000, ..Game::default() };
+            g.settings["hintsEnabled"] = false.into();
+            g.spawn(index);
+            let run = |g: &mut Game, kind: &str, choices: V| {
+                g.apply(&care_action(kind, choices)).unwrap_or_else(|err|
+                    panic!("{} / {difficulty} / {kind}: {err}", c["id"]));
+                assert_ne!(g.phase, "fail", "{} / {difficulty} / {kind}", c["id"]);
+                assert_ne!(g.patients[0].status, "deceased", "{} / {difficulty} / {kind}", c["id"]);
+            };
+            if c["surgeryReviewStatus"] == "unverified" {
+                assert!(surgery_plan(c).is_null(), "{}", c["id"]);
+                assert!(g.options(&g.patients[0])["surgery"].as_array().unwrap().is_empty());
+            }
+            if c["medicationReviewStatus"] == "unverified" {
+                assert!(!regimens::has_medication_route(c), "{}", c["id"]);
+            }
+            run(&mut g, "physical", json!([]));
+            run(&mut g, "interview", json!([]));
+            run(&mut g, "diagnosis", json!([c["correctDiagnosisId"]]));
+            assert_eq!(g.patients[0].correct, Some(true));
+            if regimens::has_medication_route(c) {
+                run(&mut g, "drug", c["correctDrugIds"].clone());
+            } else {
+                let plan = c["carePlan"].as_array().unwrap().iter().find(|r| r["correct"] == true).unwrap();
+                run(&mut g, "care", json!([plan["id"]]));
+                for _ in 0..100 {
+                    if g.patients[0].pending_referral.is_none() && !g.patients[0].referral_returning { break; }
+                    run(&mut g, "standby_until_event", json!([]));
+                }
+            }
+            assert_eq!(g.patients[0].outcome, "improved", "{} / {difficulty}", c["id"]);
+            assert_eq!(g.patients[0].settled_score, 45, "{} / {difficulty}", c["id"]);
+            // Stabilize before the time-consuming batch workup on harder tiers.
+            let exam_ids: Vec<_> = c["exams"].as_array().unwrap().iter().map(|e| e["id"].clone()).collect();
+            run(&mut g, "exam", json!(exam_ids));
+            for _ in 0..100 {
+                if !g.patients[0].exam_returning && g.patients[0].pending_exams.is_empty() { break; }
+                run(&mut g, "standby_until_event", json!([]));
+            }
+            assert!(exam_ids.iter().all(|id| g.patients[0].exams.iter().any(|r| r["id"] == *id)));
+            if c["needsAdmission"] == true && g.patients[0].slot.starts_with("op-") {
+                run(&mut g, "admit", json!([]));
+            }
+            run(&mut g, "discharge", json!([]));
+            assert_eq!(g.patients[0].status, "discharged", "{} / {difficulty}", c["id"]);
+            assert_eq!(g.patients[0].report["totalScore"], 100, "{} / {difficulty}", c["id"]);
+            let restored = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
+            assert_eq!(restored.patients[0].case, index);
+            assert_eq!(restored.patients[0].report, g.patients[0].report);
+            completed += 1;
+        }
+    }
+    assert_eq!(completed, 200);
+}
+
 // Emergency routes are authored for this game, not real treatment prescriptions.
 // Verify the 200 source cases independently of catalogue output and run real
 // actions and event waits all the way to a clean discharge in all four modes.
