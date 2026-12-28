@@ -963,3 +963,7 @@ node tests/browser/medication.cjs
 ### 9.7 奶蛙公告盖章（2026-12-28）
 
 `web/ui/dialogs.js::acknowledgeStartupAnnouncement` 是公告确认唯一入口，动画结束事件触发 contact 音效与弹窗抖动，防重复；`web/styles/game-ui.css` 固定 16:9、4:1 字号及标准 150+100ms 动效；`web/features/audio.js::naiWaSfx.startAnnouncement/stopAnnouncement` 保证可选循环声道清理。字体及许可、敲章 MP3 通过 CSS 与 `runtime-assets.json` 可审计静态闭包分发。相关测试仍由 `tests/browser/naiwa-browser.cjs` 负责。
+
+### 9.8 奶蛙公告防遮挡（2026-12-29）
+
+公告 DOM 的 `.announcement-art` 只占据自适应网格剩余高度并裁限图像；标题、正文和确认按钮优先占据实际内容高度。公共 `--announcement-unit` 同步窗体和字体缩放，防止容器查询更新滞后；`tests/browser/naiwa-browser.cjs::assertAnnouncementLayout/testAnnouncementResizes` 覆盖真实文本盒、图片槽、连续尺寸及中英文换行。

@@ -99,7 +99,7 @@ function scheduleStartupDialogs() {
             showModalHTML(`<div class="announcement-paper">
                 <h2 id="startupAnnouncementTitle" class="announcement-title">${escapeHtml(t(startupAnnouncement.title))}</h2>
                 <div class="announcement-text">${startupAnnouncement.items.map(key=>`<p>${escapeHtml(t(key))}</p>`).join('')}</div>
-                <img class="announcement-naiwa" src="web/assets/images/faces/naiwa-f0.png" alt="${escapeHtml(t('settings.faceSkin.naiwa'))}" draggable="false">
+                <div class="announcement-art"><img class="announcement-naiwa" src="web/assets/images/faces/naiwa-f0.png" alt="${escapeHtml(t('settings.faceSkin.naiwa'))}" draggable="false"></div>
                 <button type="button" class="btn-primary announcement-done" id="announcementDone">${escapeHtml(t('announcement.ack'))}</button>
                 <div class="announcement-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="6"/><path fill="currentColor" d="M50 16 L60 39 L85 41 L66 57 L72 82 L50 69 L28 82 L34 57 L15 41 L40 39 Z"/></svg></div>
                 </div>`, {panelClass:'modal-panel--announcement'});

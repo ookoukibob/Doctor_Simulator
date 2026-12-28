@@ -776,10 +776,13 @@ html.reduce-motion .game-shell button.idle-action-nudge { animation:none; transf
     align-items:center;justify-content:center;padding:0;
 }
 #modalBackdrop > .modal-panel--announcement {
-    box-sizing:border-box; width:min(94vw, 148dvh, 1000px); max-width:none;
+    /* Use the same viewport-based unit for width and content metrics.
+       Container-query font sizes can lag behind the panel during resize. */
+    --announcement-unit:min(.94vw, 1.48dvh, 10px);
+    box-sizing:border-box; width:calc(100 * var(--announcement-unit)); max-width:none;
     height:auto; max-height:none; aspect-ratio:16 / 9;
     margin:0; padding:0; position:relative; display:block;
-    container-type:inline-size; overflow:hidden;
+    overflow:hidden;
     background:#fffdf5; color:#181512;
     border:1px solid #dcd5c4; border-radius:8px;
     animation:fadeIn .15s ease-out;
@@ -787,28 +790,36 @@ html.reduce-motion .game-shell button.idle-action-nudge { animation:none; transf
 .announcement-paper {
     position:absolute; inset:0; overflow:hidden; padding:2.2% 3.5%;
     box-sizing:border-box; display:grid;
-    grid-template-rows:22% 15% minmax(0,1fr) 19%;
+    /* Text and acknowledgement reserve their actual content height first.
+       Only the artwork consumes the remaining space, including during resize. */
+    grid-template-rows:auto auto minmax(0,1fr) auto;
     align-items:center; justify-items:center;
-    text-align:center; gap:0;
+    text-align:center; row-gap:calc(1.1 * var(--announcement-unit));
 }
 .announcement-title {
     margin:0; font-family:"Naiwa Brush","Yu Kyokasho","Kaiti SC",KaiTi,serif;
-    font-weight:400; font-size:9.6cqw; line-height:1.05; white-space:nowrap;
+    font-weight:400; font-size:calc(9.6 * var(--announcement-unit)); line-height:1.05; max-width:100%; overflow-wrap:anywhere;
     color:#171411;
 }
-.announcement-text { width:100%; align-self:center; }
+.announcement-text { width:100%; min-width:0; align-self:center; overflow-wrap:anywhere; }
 .announcement-text p {
     margin:0; font-family:"Naiwa Mincho","Yu Mincho","Songti SC",SimSun,serif;
-    font-size:2.4cqw; line-height:1.45; font-weight:400; color:#181512;
+    font-size:calc(2.4 * var(--announcement-unit)); line-height:1.45; font-weight:400; color:#181512;
+}
+/* A separate bounded art slot prevents the replaced image's intrinsic size
+   from occupying a text row or covering the confirmation button. */
+.announcement-art {
+    display:grid; place-items:center; width:100%; height:100%;
+    min-width:0; min-height:0; overflow:hidden;
 }
 .announcement-naiwa {
-    display:block; width:auto; height:100%; max-width:55%; min-height:0;
-    object-fit:contain; image-rendering:auto; user-select:none;
+    display:block; width:55%; height:100%; max-width:100%; max-height:100%;
+    min-width:0; min-height:0; object-fit:contain; image-rendering:auto; user-select:none;
 }
 #announcementDone {
     display:block; align-self:center; justify-self:center;
-    min-width:22%; min-height:0; height:min(100%,44px);
-    padding:0 3cqw; font-size:clamp(11px,2.8cqw,22px);
+    min-width:22%; min-height:0; height:clamp(16px,calc(7.8 * var(--announcement-unit)),44px);
+    padding:0 calc(3 * var(--announcement-unit)); font-size:clamp(11px,calc(2.8 * var(--announcement-unit)),22px);
     line-height:1; margin:0; cursor:pointer;
 }
 #announcementDone:disabled { opacity:.68; cursor:default; }
@@ -821,8 +832,8 @@ html.reduce-motion .game-shell button.idle-action-nudge { animation:none; transf
     animation:announcement-stamp-flight 150ms linear both;
 }
 @keyframes announcement-stamp-flight {
-    0% { opacity:.15; transform:translateY(-5.5cqw) scale(2.2) rotate(-18deg); filter:blur(3px) drop-shadow(7px 8px 5px #ba20204a); }
-    58.333333% { opacity:.88; transform:translateY(-1.1cqw) scale(1.24) rotate(-5deg); filter:blur(.6px) drop-shadow(2px 2px 1px #ba202033); }
+    0% { opacity:.15; transform:translateY(calc(-5.5 * var(--announcement-unit))) scale(2.2) rotate(-18deg); filter:blur(3px) drop-shadow(7px 8px 5px #ba20204a); }
+    58.333333% { opacity:.88; transform:translateY(calc(-1.1 * var(--announcement-unit))) scale(1.24) rotate(-5deg); filter:blur(.6px) drop-shadow(2px 2px 1px #ba202033); }
     100% { opacity:.9; transform:translateY(0) scale(1) rotate(0); filter:none; }
 }
 #modalBackdrop > .modal-panel--announcement.announcement-impact { animation:announcement-impact-shake 100ms ease-out both; }
@@ -842,5 +853,5 @@ html.reduce-motion .modal-panel--announcement.announcement-impact { animation:no
     .announcement-stamping .announcement-stamp { animation:announcement-stamp-reduced 100ms ease-out both!important; }
     .modal-panel--announcement.announcement-impact { animation:none!important; }
 }
-html[lang="en"] .announcement-title { font-size:6.2cqw; }
-html[lang="en"] .announcement-text p { font-size:1.55cqw; }
+html[lang="en"] .announcement-title { font-size:calc(6.2 * var(--announcement-unit)); }
+html[lang="en"] .announcement-text p { font-size:calc(1.55 * var(--announcement-unit)); }

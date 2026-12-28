@@ -2,9 +2,61 @@ const assert = require('node:assert/strict');
 const {launchClinicBrowser,createClinicContext,clinicUrl,settleAction} = require('../support/browser.cjs');
 const {SAVE_KEY} = require('../support/wasm.cjs');
 
+// Test actual rendered line boxes, not just the nominal CSS grid tracks.
+async function assertAnnouncementLayout(page,label) {
+  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+  const g=await page.locator('.modal-panel--announcement').evaluate(panel=>{
+    const rect=el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
+    const textRect=el=>{const range=document.createRange();range.selectNodeContents(el);return rect(range);};
+    const title=panel.querySelector('.announcement-title'), body=panel.querySelector('.announcement-text'),
+      art=panel.querySelector('.announcement-art'), image=art.querySelector('img'), done=panel.querySelector('#announcementDone');
+    return {panel:rect(panel),title:rect(title),body:rect(body),titleText:textRect(title),bodyText:textRect(body),
+      art:rect(art),image:rect(image),done:rect(done),viewport:{width:innerWidth,height:innerHeight},
+      artOverflow:getComputedStyle(art).overflow,
+      ratio:parseFloat(getComputedStyle(title).fontSize)/parseFloat(getComputedStyle(body.querySelector('p')).fontSize)};
+  });
+  const inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+  const msg=label+': '+JSON.stringify(g);
+  assert(Math.abs(g.panel.width/g.panel.height-16/9)<.025,msg);
+  assert(Math.abs(g.ratio-4)<.01,msg);
+  for(const key of ['title','body','titleText','bodyText','art','image','done']) assert(inside(g[key],g.panel),key+' clipped: '+msg);
+  assert(g.title.bottom<=g.body.top+.5&&g.body.bottom<=g.art.top+.5&&g.art.bottom<=g.done.top+.5,'row overlap: '+msg);
+  assert(g.titleText.bottom<=g.bodyText.top+.5&&g.bodyText.bottom<=g.art.top+.5,'painted text overlaps artwork: '+msg);
+  assert(g.image.height>0&&g.image.width>0&&inside(g.image,g.art)&&g.artOverflow==='hidden','art must stay in its bounded slot: '+msg);
+  assert(g.panel.left>=-1&&g.panel.right<=g.viewport.width+1&&g.panel.top>=-1&&g.panel.bottom<=g.viewport.height+1,'panel outside viewport: '+msg);
+}
+
+async function testAnnouncementResizes(browser) {
+  const sizes=[[1366,800],[320,568],[390,844],[844,390],[568,320],[1024,600],[1920,1080],
+    [1920,420],[320,320],[280,640],[2560,1440],[240,360],[667,240],[1366,800]];
+  const context=await createClinicContext(browser,{viewport:{width:1366,height:800}});
+  try {
+    const page=await context.newPage();
+    await page.goto(clinicUrl);await page.waitForSelector('#announcementDone');
+    for(const language of ['zh-CN','en']) {
+      // Change the same actual localized strings and document language used by the startup modal.
+      await page.evaluate(lang=>{
+        document.documentElement.lang=lang;
+        for(const [selector,key] of [['.announcement-title','announcement.title'],['.announcement-text p','announcement.recent'],['#announcementDone','announcement.ack']])
+          document.querySelector(selector).textContent=I18N_MESSAGES[lang][key];
+      },language);
+      for(const [width,height] of sizes) {
+        await page.setViewportSize({width,height});
+        await assertAnnouncementLayout(page,language+' '+width+'x'+height);
+      }
+      // Deliberate narrow copy stress: body reflows and the art slot yields its height.
+      await page.locator('.announcement-text').evaluate(el=>el.style.width='52%');
+      await assertAnnouncementLayout(page,language+' wrapped body');
+      await page.locator('.announcement-text').evaluate(el=>el.style.removeProperty('width'));
+    }
+    console.log('Naiwa responsive announcement: 28 resize states + 2 wrapped-text cases PASS');
+  } finally {await context.close();}
+}
+
 (async()=>{
   const browser=await launchClinicBrowser();
   try {
+    await testAnnouncementResizes(browser);
     for (const width of [1366,320,390]) {
       const context=await createClinicContext(browser,{viewport:{width,height:800},hasTouch:width<400,isMobile:width<400,reducedMotion:width<400?'reduce':'no-preference'});
       try {
@@ -29,6 +81,7 @@ const {SAVE_KEY} = require('../support/wasm.cjs');
         assert.equal(geometry.titleText,'震撼美味奶蛙公告');
         assert.equal(geometry.bodyText,'游戏现已更新限定奶蛙皮肤，任意科室全通关即可直接领取，不限难度！！！');
         assert(!geometry.close);
+        await assertAnnouncementLayout(page,'fresh startup '+width);
         const fonts=await page.evaluate(async()=>{
           const brush=await document.fonts.load('24px "Naiwa Brush"','震撼美味奶蛙公告');
           const mincho=await document.fonts.load('14px "Naiwa Mincho"','游戏现已更新限定奶蛙皮肤，任意科室全通关即可直接领取，不限难度！！！');
