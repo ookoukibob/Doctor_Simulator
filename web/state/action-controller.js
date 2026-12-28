@@ -122,6 +122,7 @@ function dispatch(action, openTutorial = false) {
     const preference = ['settings','tutorial'].includes(action.kind);
     if (!preference && busy) return;
     if (!preference) busy = true;
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     const enteringShift = ['start','next','retry'].includes(action.kind);
     if (enteringShift) {
         const isEn = typeof currentLanguage === 'function' && currentLanguage() === 'en';
@@ -207,7 +208,10 @@ function dispatch(action, openTutorial = false) {
         showModal('操作未完成', escapeHtml(error.message || error), [
             {label:'知道了', action:closeModal}
         ]);
-    }).finally(() => { if (!preference) busy = false; });
+    }).finally(() => {
+        if (!preference) busy = false;
+        if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
+    });
     return sequence;
 }
 

@@ -180,6 +180,8 @@ fn published_slots_match_both_catalog_orders() {
     let mut legacy = original;
     let mut next = count(PRIMARY_DEPARTMENT);
     for (dept, specialty) in specialties() {
+        // The release baseline does not have entries for later departments.
+        if baseline["departmentCounts"].get(*dept).is_none() { continue; }
         for case in specialty.cases().iter().take(count(dept)) {
             assert_eq!(all_cases()[next]["id"], case["id"], "{dept} slot {next}");
             next += 1;

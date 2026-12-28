@@ -17978,6 +17978,181 @@
       "description": "仅用于此医生模拟器的虚构游戏术式标签，不表示现实医疗操作或建议。",
       "durationMin": 45,
       "category": "神外"
+    },
+    {
+      "id": "em_diaphragm_repair",
+      "displayName": "膈肌缺损急诊修补评估",
+      "description": "由胸外科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 40,
+      "category": "胸外科"
+    },
+    {
+      "id": "em_hardware_removal",
+      "displayName": "移位骨科内固定处理评估",
+      "description": "由骨科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 35,
+      "category": "骨科"
+    },
+    {
+      "id": "em_shoulder_reduction",
+      "displayName": "肩关节脱位复位处置（游戏）",
+      "description": "由骨科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 15,
+      "category": "骨科"
+    },
+    {
+      "id": "em_ivc_foreign_body",
+      "displayName": "下腔静脉异物血管介入处理",
+      "description": "由血管外科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "血管外科"
+    },
+    {
+      "id": "em_neck_exploration",
+      "displayName": "颈部深层异物及损伤探查（游戏）",
+      "description": "由外科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "外科"
+    },
+    {
+      "id": "em_skull_base_repair",
+      "displayName": "颅底缺损及脑脊液漏修复评估",
+      "description": "由神外团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 40,
+      "category": "神外"
+    },
+    {
+      "id": "em_orbit_decompression",
+      "displayName": "眶内高压专科紧急减压（游戏）",
+      "description": "由眼科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 15,
+      "category": "眼科"
+    },
+    {
+      "id": "em_abdominal_foreign_body",
+      "displayName": "消化道异物外科探查及处理",
+      "description": "由普外团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "普外"
+    },
+    {
+      "id": "em_ccf_embolization",
+      "displayName": "颈动脉海绵窦瘘介入栓塞评估",
+      "description": "由神外团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "神外"
+    },
+    {
+      "id": "em_amyand_repair",
+      "displayName": "疝囊内阑尾炎外科感染源控制（游戏）",
+      "description": "由普外团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 35,
+      "category": "普外"
+    },
+    {
+      "id": "em_abdominal_embolization",
+      "displayName": "腹盆腔出血介入止血评估（游戏）",
+      "description": "由介入团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "介入"
+    },
+    {
+      "id": "em_joint_lavage",
+      "displayName": "化脓性关节炎专科灶源控制",
+      "description": "由骨科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "骨科"
+    },
+    {
+      "id": "em_avm_embolization",
+      "displayName": "脑动静脉畸形血管介入处理评估",
+      "description": "由神外团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 35,
+      "category": "神外"
+    },
+    {
+      "id": "em_bone_debridement",
+      "displayName": "骨髓炎与骨内脓肿灶源控制",
+      "description": "由骨科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "骨科"
+    },
+    {
+      "id": "em_fracture_reduction",
+      "displayName": "四肢移位骨折复位固定评估",
+      "description": "由骨科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 20,
+      "category": "骨科"
+    },
+    {
+      "id": "em_tendon_debridement",
+      "displayName": "感染性腱鞘炎专科灶源控制",
+      "description": "由骨科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 25,
+      "category": "骨科"
+    },
+    {
+      "id": "em_mediastinal_relief",
+      "displayName": "张力性纵隔积气专科减压（游戏）",
+      "description": "由胸外团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 15,
+      "category": "胸外"
+    },
+    {
+      "id": "em_pyloromyotomy",
+      "displayName": "复发性幽门狭窄专科手术评估",
+      "description": "由儿童外科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "儿童外科"
+    },
+    {
+      "id": "em_fasciotomy",
+      "displayName": "肢体筋膜室综合征紧急减压（游戏）",
+      "description": "由骨科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 20,
+      "category": "骨科"
+    },
+    {
+      "id": "em_testis_exploration",
+      "displayName": "疑似睾丸扭转紧急外科探查评估",
+      "description": "由泌尿外科团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 25,
+      "category": "泌尿外科"
+    },
+    {
+      "id": "em_abdominal_decompression",
+      "displayName": "张力性气腹急诊专科减压评估",
+      "description": "由普外团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 20,
+      "category": "普外"
+    },
+    {
+      "id": "em_scar_pregnancy",
+      "displayName": "瘢痕妊娠专科手术评估（游戏）",
+      "description": "由妇产团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "妇产"
+    },
+    {
+      "id": "em_ectopic_surgery",
+      "displayName": "异位妊娠急诊外科评估（游戏）",
+      "description": "由妇产团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 30,
+      "category": "妇产"
+    },
+    {
+      "id": "em_vulvar_hematoma",
+      "displayName": "外阴血肿外科处置评估",
+      "description": "由妇产团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 20,
+      "category": "妇产"
+    },
+    {
+      "id": "em_urinary_hemostasis",
+      "displayName": "尿路活动性出血专科止血评估",
+      "description": "由泌尿团队依病例指征评估及进行专科处置；本项为游戏抽象步骤。",
+      "durationMin": 25,
+      "category": "泌尿"
     }
   ],
   "plans": {

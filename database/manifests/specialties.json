@@ -80,6 +80,11 @@
       "id": "hepatobiliary",
       "directory": "departments/hepatobiliary",
       "profile": "specialty"
+    },
+    {
+      "id": "emergency",
+      "directory": "departments/emergency",
+      "profile": "specialty"
     }
   ]
 }

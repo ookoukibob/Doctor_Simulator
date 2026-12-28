@@ -21,7 +21,7 @@ database/
     └── release-baseline.json           原发布冻结前缀及源文件指纹
 ```
 
-- 16 个科室的目录由 `manifests/specialties.json` 按顺序注册；`directory` 相对于本目录。耳鼻喉科目录采用全名 `otorhinolaryngology`（耳鼻咽喉科学），原引擎科室 ID `ent` 保持不变，其余科室目录名与 ID 相同。新增科室同步共享字典。不要在此目录留未注册的完整病例/药品/检查三文件草稿。
+- 17 个科室的目录由 `manifests/specialties.json` 按顺序注册；`directory` 相对于本目录。耳鼻喉科目录采用全名 `otorhinolaryngology`（耳鼻咽喉科学），原引擎科室 ID `ent` 保持不变，其余科室目录名与 ID 相同。新增科室同步共享字典。不要在此目录留未注册的完整病例/药品/检查三文件草稿。
 - 已登记病例是权威数据。新增病例在 `manifests/case-index.json` 末尾追加 `[病例 ID, null]`；原 1082 行和旧槽不可换序。
 - `shared/general.json` 不替代科室病例源，主要保留原通用资料以及旧槽验证依据。精神科独有的检查分组规则与其他科室不同，保留原语义。
 - `generated/simulated-labs.json` 由 `tools/build_simulated_labs.py` 根据源数据和手工修订生成。检验值仅作游戏模拟。
@@ -42,3 +42,7 @@ python3 engine/build.py
 ### 游戏器械备选方案
 
 病例可选字段 `deviceAlternatives` 仅描述本病例允许的必需器械槽替代，例 `{"bp_monitor":["monitor_multi"]}`。它不是全局设备等价表，也不改变原 `correctDeviceIds`。精确选择优先；每项实际器械最多满足一个槽，未匹配所选项仍按已有额外医嘱规则处理。不得把另一原必需器械、风险/干扰器械、未知设备或多个槽公用的替代项写入映射。原用药、处置、计分和历史实际选择保持独立。
+
+### 急诊科
+
+急诊科注册 ID 为 emergency，包含 200 例公开真实发表病例的中文去标识教学改编。原 1,832 病例索引及原科室目录保持不变。来源、作者和 DOI 见 [病例来源审计](../docs/emergency-case-sources.md)。每例配有专科检查、鉴别及适用的用药／器械／转介／手术或留观复评路径；不适用或未采集的检查使用明确无结果标记，不可作为阴性或正常结果。公开临床资料和游戏补充不构成真实医疗指导。

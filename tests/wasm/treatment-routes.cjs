@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {loadWasmBundle,createWasmHarness,readDepartmentJson} = require('../support/wasm.cjs');
+const {loadWasmBundle,createWasmHarness,readDepartmentJson,emergencyCatalog,assertEmergencyCatalog} = require('../support/wasm.cjs');
 const {parseArgs} = require('node:util');
 const {values: flags} = parseArgs({options:{
     'expect-fixed': {type:'boolean'}, baseline: {type:'boolean'},
@@ -33,8 +33,9 @@ const ok=(r,stage)=>{if(r.error)throw Error(stage+': '+r.error);return r;};
 const add=(o,k)=>{o[k]=(o[k]||0)+1;};
 const engine=makeEngine(0x62617365);
 const cases=ok(engine.act({kind:'view'}),'read catalogue').cases;
-assert.equal(cases.length,1832,'case catalogue changed; update the coverage oracle intentionally');
-assert.equal(new Set(cases.map(c=>c.id)).size,1832,'case IDs must be unique');
+const emergency=emergencyCatalog();
+assertEmergencyCatalog(cases,emergency);
+assert.equal(new Set(cases.map(c=>c.id)).size,2032,'case IDs must be unique');
 const review=c=>c.requiresMedicationReview ?? (typeof c.medicationReview==='string');
 const timingCases=cases.filter(c=>c.department==='cardiology' && review(c) && !c.wardPlan && c.correctDrugIds?.length && c.correctDeviceIds?.length);
 assert.equal(timingCases.length,17);
@@ -206,7 +207,9 @@ function runMatrix(){
         ok(e.act({kind:'settings',settings:{hintsEnabled:false}}),'disable hints');
         const counts=report.matrix[difficulty]={tested:0,afterDiagnosis:{},ready:{},ordersAccepted:0,ordinarySettled:0,ordinaryScores:{},noDrugOnly:0,
             blockedUnchanged:0,alternateDischarged:0,alternateTypes:{},deaths:0,unexpected:0};
+        let original;
         for(const dept of departments){
+            if(dept==='emergency') original=structuredClone(counts);
             const candidates=cases.filter(c=>c.department===dept), rules=loadRules(dept);
             const starts=captureStarts(e,difficulty,dept,candidates);
             for(const c of candidates){
@@ -341,17 +344,28 @@ function runMatrix(){
         // Independent data/coverage oracle: never allow a lost case or missing
         // route to disappear from a 'green' suite when its UI/engine state changes.
         try{
-            assert.equal(counts.tested,1832);
+            assert.equal(counts.tested,2032);
+            assert(original,'old department matrix not recorded before emergency');
+            assert.equal(original.tested,1832);
+            assert.deepEqual(original.afterDiagnosis,{available:1211,prerequisites:41,no_route:579,ward_plan:1});
+            assert.deepEqual(original.ready,{available:1252,no_route:579,ward_plan:1});
+            assert.equal(original.ordersAccepted,1252);assert.equal(original.noDrugOnly,1);
+            assert.equal(original.blockedUnchanged,580);assert.equal(original.alternateDischarged,580);
+            assert.deepEqual(original.alternateTypes,{IW:1,C:398,CI:144,I:6,CIS:24,CS:7});
+            assert.equal(original.deaths,flags.baseline&&difficulty==='hell'?bothBaseline.size:0);
+            assert.equal(original.ordinarySettled,1252-original.deaths);
             if(difficulty==='easy')assert.equal(report.easyPsychiatryCrossDifficultyFixtures.length,11);
-            assert.deepEqual(counts.afterDiagnosis,{available:1211,prerequisites:41,no_route:579,ward_plan:1});
-            assert.deepEqual(counts.ready,{available:1252,no_route:579,ward_plan:1});
-            assert.equal(counts.ordersAccepted,1252);assert.equal(counts.noDrugOnly,1);
-            assert.equal(counts.blockedUnchanged,580);assert.equal(counts.alternateDischarged,580);
-            // R9 adds 17 supplemental surgery routes to alternate-only cases.
-            // 15 CI -> CIS and 2 C -> CS; the 580 cases and their old routes remain.
-            assert.deepEqual(counts.alternateTypes,{IW:1,C:398,CI:144,I:6,CIS:24,CS:7});
+            assert.deepEqual(counts.afterDiagnosis,{available:1211+emergency.ordinary-emergency.review,prerequisites:41+emergency.review,no_route:579+emergency.noRoute,ward_plan:1+emergency.ward});
+            assert.deepEqual(counts.ready,{available:1252+emergency.ordinary,no_route:579+emergency.noRoute,ward_plan:1+emergency.ward});
+            assert.equal(counts.ordersAccepted,1252+emergency.ordinary);assert.equal(counts.noDrugOnly,1+emergency.noDrugOnly);
+            assert.equal(counts.blockedUnchanged,580+emergency.noRoute+emergency.ward);assert.equal(counts.alternateDischarged,580+emergency.noRoute+emergency.ward);
+            // R9's existing 580 authored alternate routes remain frozen in this
+            // expected count. Add only independently classified emergency rows.
+            const expectedAlternate={IW:1,C:398,CI:144,I:6,CIS:24,CS:7};
+            for(const [type,n] of Object.entries(emergency.alternateTypes))expectedAlternate[type]=(expectedAlternate[type]||0)+n;
+            assert.deepEqual(counts.alternateTypes,expectedAlternate);
             const expectedDeaths=flags.baseline&&difficulty==='hell'?bothBaseline.size:0;
-            assert.equal(counts.deaths,expectedDeaths);assert.equal(counts.ordinarySettled,1252-expectedDeaths);
+            assert.equal(counts.deaths,expectedDeaths);assert.equal(counts.ordinarySettled,1252+emergency.ordinary-expectedDeaths);
         }catch(err){counts.unexpected++;report.failures.push({suite:'matrix',difficulty,stage:'coverage oracle',message:err.message});}
         console.log('matrix '+difficulty+' '+JSON.stringify(counts));
     }

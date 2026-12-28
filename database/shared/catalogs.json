@@ -269,6 +269,24 @@
       "pinyinInitials": "qgzld",
       "timeCost": 20,
       "harmful": false
+    },
+    {
+      "id": "em_eye_shield",
+      "displayName": "无压迫性眼部保护罩",
+      "purpose": "眼部防护，等待眼科专科处置",
+      "category": "防护",
+      "pinyinInitials": "ybhz",
+      "timeCost": 5,
+      "harmful": false
+    },
+    {
+      "id": "em_limb_splint",
+      "displayName": "肢体临时固定夹板",
+      "purpose": "保护患肢并等待骨科评估",
+      "category": "创伤",
+      "pinyinInitials": "ztjb",
+      "timeCost": 5,
+      "harmful": false
     }
   ],
   "surgeries": [
@@ -374,6 +392,11 @@
       "id": "hepatobiliary",
       "name": "肝胆内科",
       "shortName": "肝胆"
+    },
+    {
+      "id": "emergency",
+      "name": "急诊科",
+      "shortName": "急诊"
     }
   ],
   "abbreviations": [

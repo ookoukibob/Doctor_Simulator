@@ -49,6 +49,7 @@ fn catalog_feedback_labels_and_monitor_classes_match_game_roles() {
 fn catalog_feedback_all_device_then_care_stages_describe_monitor_and_support() {
     let monitors = ["monitor_multi", "ecg_machine", "urine_monitor", "bp_monitor", "pulse_oximeter"];
     let mut counts = [0, 0, 0];
+    let mut emergency_counts = [0, 0, 0];
     let mut mismatches = Vec::new();
     for c in all_cases() {
         let ds = ids(c, "correctDeviceIds");
@@ -65,10 +66,11 @@ fn catalog_feedback_all_device_then_care_stages_describe_monitor_and_support() {
         assert_eq!(score, 25, "{id}");
         let has_monitor = ds.iter().any(|d| monitors.contains(&d.as_str()));
         let has_other = ds.iter().any(|d| !monitors.contains(&d.as_str()));
+        let group_counts = if c["department"] == "emergency" { &mut emergency_counts } else { &mut counts };
         let expected = match (has_monitor, has_other) {
-            (true, false) => { counts[0] += 1; "已完成监护稳定" },
-            (true, true) => { counts[1] += 1; "已完成监护与其他仪器处置" },
-            (false, true) => { counts[2] += 1; "已完成辅助仪器处置" },
+            (true, false) => { group_counts[0] += 1; "已完成监护稳定" },
+            (true, true) => { group_counts[1] += 1; "已完成监护与其他仪器处置" },
+            (false, true) => { group_counts[2] += 1; "已完成辅助仪器处置" },
             _ => unreachable!(),
         };
         if !notice.contains(expected) || !report.contains(expected)
@@ -77,6 +79,20 @@ fn catalog_feedback_all_device_then_care_stages_describe_monitor_and_support() {
         }
     }
     assert_eq!(counts, [123, 33, 12]);
+    let source: Vec<V> = serde_json::from_str(include_str!("../../../database/departments/emergency/cases.json")).unwrap();
+    let mut expected_emergency = [0, 0, 0];
+    for c in &source {
+        let ds = ids(c, "correctDeviceIds");
+        if ds.is_empty() || regimens::has_medication_route(c)
+            || !c["carePlan"].as_array().is_some_and(|r| !r.is_empty())
+            || c["wardPlan"].is_object() { continue; }
+        let has_monitor = ds.iter().any(|d| monitors.contains(&d.as_str()));
+        let has_other = ds.iter().any(|d| !monitors.contains(&d.as_str()));
+        expected_emergency[match (has_monitor, has_other) {
+            (true, false) => 0, (true, true) => 1, (false, true) => 2, _ => unreachable!()
+        }] += 1;
+    }
+    assert_eq!(emergency_counts, expected_emergency);
     assert!(mismatches.is_empty(), "{mismatches:#?}");
 }
 
@@ -122,12 +138,13 @@ fn catalog_feedback_completed_support_and_no_drug_do_not_claim_causal_treatment(
 #[test]
 fn catalog_feedback_all_six_device_only_cases_report_device_completion() {
     let mut count = 0;
+    let mut emergency_count = 0;
     let mut mismatches = Vec::new();
     for c in all_cases() {
         if regimens::has_medication_route(c) || ids(c, "correctDeviceIds").is_empty()
             || c["carePlan"].as_array().is_some_and(|plans| !plans.is_empty())
             || c["wardPlan"].is_object() { continue; }
-        count += 1;
+        if c["department"] == "emergency" { emergency_count += 1; } else { count += 1; }
         let id = c["id"].as_str().unwrap();
         let mut g = game_for(id);
         let notice = order(&mut g, "device", c["correctDeviceIds"].clone());
@@ -144,6 +161,12 @@ fn catalog_feedback_all_six_device_only_cases_report_device_completion() {
         }
     }
     assert_eq!(count, 6);
+    let source: Vec<V> = serde_json::from_str(include_str!("../../../database/departments/emergency/cases.json")).unwrap();
+    let expected_emergency = source.iter().filter(|c| !regimens::has_medication_route(c)
+        && !ids(c,"correctDeviceIds").is_empty()
+        && !c["carePlan"].as_array().is_some_and(|plans| !plans.is_empty())
+        && !c["wardPlan"].is_object()).count();
+    assert_eq!(emergency_count, expected_emergency);
     assert!(mismatches.is_empty(), "{mismatches:#?}");
 }
 

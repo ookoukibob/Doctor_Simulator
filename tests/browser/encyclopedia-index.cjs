@@ -70,7 +70,7 @@ const mobile = process.argv.includes('--mobile');
                 variants:Object.fromEntries(Object.entries(v.variants).map(([k,a])=>[k,[...a]]))});
 
             const timings = [];
-            for(const n of [0,220,1832]) {
+            for(const n of [0,220,1832,2032]) {
                 const v = projected(n);
                 syncView(v);
                 renderEncyclopediaScreen();
@@ -84,7 +84,7 @@ const mobile = process.argv.includes('--mobile');
             }
 
             const i = ids[0], id = s.cases[i].id;
-            const whole = projected(1832,{[i]:[id,id+'__v2']});
+            const whole = projected(2032,{[i]:[id,id+'__v2']});
             syncView(whole); renderEncyclopediaScreen(); verify(whole);
             const first = buttons().find(b=>b.dataset.encyclopediaId===id);
             const projection = gameState.encyclopedia;
@@ -106,7 +106,7 @@ const mobile = process.argv.includes('--mobile');
             document.querySelector('#encyclopediaClose').click();
 
             // Changing only variants, only collection/order, or the static catalog must invalidate.
-            const changedVariants = projected(1832,{[i]:[id,id+'__v2',id+'__v3']});
+            const changedVariants = projected(2032,{[i]:[id,id+'__v2',id+'__v3']});
             syncView(changedVariants); renderEncyclopediaScreen(); verify(changedVariants);
             const partial = {...changedVariants, collection:[ids[2],ids[0],ids[1]]};
             syncView(partial); renderEncyclopediaScreen(); verify(partial);

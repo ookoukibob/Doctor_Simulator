@@ -6,8 +6,8 @@
 
 ```
 .github/                  4个独立CI作业的工作流配置
-database/                 16科病例、药械检查目录、稳定索引、冻结发布基线
-  departments/<科室目录>/  16科、各 cases/drugs/exams.json（ent → otorhinolaryngology）
+database/                 17科病例、药械检查目录、稳定索引、冻结发布基线
+  departments/<科室目录>/  17科、各 cases/drugs/exams.json（ent → otorhinolaryngology）
   shared/                 catalogs、general、手工化验修订输入
   generated/              simulated-labs.json确定性生成表
   manifests/              specialties、case-index、release-baseline

@@ -3,7 +3,9 @@
 import copy
 import json
 import os
+import re
 import shutil
+import unicodedata
 import subprocess
 import sys
 import tempfile
@@ -97,17 +99,25 @@ class SpecialtyManifestTests(unittest.TestCase):
         self.assertTrue(manifest_path.is_file(), "department authority belongs in manifests/")
         manifest = self.read("manifests/specialties.json")
         expected_sources = set()
+        frozen_sources = set()
+        baseline = self.read("manifests/release-baseline.json")
         for entry in manifest["departments"]:
             directory = entry["directory"]
             directory_name = "otorhinolaryngology" if entry["id"] == "ent" else entry["id"]
             self.assertEqual(directory, f"departments/{directory_name}")
-            expected_sources.update(f"{directory}/{name}" for name in ("cases.json", "drugs.json", "exams.json"))
-        baseline = self.read("manifests/release-baseline.json")
-        expected_sources.update({"shared/catalogs.json", "shared/general.json",
-                                 "shared/simulated-lab-refinements.json", "generated/simulated-labs.json",
-                                 "manifests/case-index.json"})
-        self.assertEqual(set(baseline["fileSha256"]), expected_sources)
-        self.assertEqual(len(expected_sources), 53)
+            files = {f"{directory}/{name}" for name in ("cases.json", "drugs.json", "exams.json")}
+            expected_sources.update(files)
+            if entry["id"] in baseline["departmentOrder"]:
+                frozen_sources.update(files)
+        shared = {"shared/catalogs.json", "shared/general.json",
+                  "shared/simulated-lab-refinements.json", "generated/simulated-labs.json",
+                  "manifests/case-index.json"}
+        expected_sources.update(shared)
+        frozen_sources.update(shared)
+        self.assertEqual(set(baseline["fileSha256"]), frozen_sources)
+        self.assertEqual(len(frozen_sources), 53)
+        self.assertEqual(len(expected_sources), 56)
+        self.assertEqual([e["id"] for e in manifest["departments"]], baseline["departmentOrder"] + ["emergency"])
         expected_files = expected_sources | {"manifests/specialties.json", "manifests/release-baseline.json"}
         self.assertEqual({p.relative_to(self.db).as_posix() for p in self.db.rglob("*.json")}, expected_files)
         result = self.result()
@@ -117,9 +127,43 @@ class SpecialtyManifestTests(unittest.TestCase):
     def test_existing_release_and_primary_exceptions(self):
         result = self.result()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("1832 case IDs", result.stdout)
-        self.assertIn("124336 specialty combinations", result.stdout)
+        emergency = self.read("departments/emergency/cases.json")
+        emergency_exams = self.read("departments/emergency/exams.json")["checks"]
+        self.assertEqual(len(emergency), 200)
+        self.assertIn("2032 case IDs", result.stdout)
+        self.assertIn(f"{124336 + 200 * len(emergency_exams)} specialty combinations", result.stdout)
         self.reject("release baseline counts differ", "--release-baseline")
+
+    def test_emergency_has_unique_case_sources_and_diagnoses(self):
+        """Audit exact source and diagnosis duplication independently of validator."""
+        normalize = lambda value: ''.join(ch for ch in unicodedata.normalize('NFKC',value).casefold() if ch.isalnum())
+        def correct_name(c):
+            return normalize(next(o["label"] for o in c["diagnosisOptions"] if o["correct"]))
+
+        manifest = self.read("manifests/specialties.json")
+        old = [c for entry in manifest["departments"] if entry["id"] != "emergency"
+               for c in self.read(f'{entry["directory"]}/cases.json')]
+        self.assertEqual(len(old), 1832)
+        existing_names = {correct_name(c) for c in old}
+        prior_sources = json.dumps(old,ensure_ascii=False).casefold()
+        emergency = self.read("departments/emergency/cases.json")
+        self.assertEqual(len(emergency), 200)
+        seen_names, seen_sources = set(), set()
+        for c in emergency:
+            correct = correct_name(c)
+            self.assertNotIn(correct, existing_names, c["id"])
+            self.assertNotIn(correct, seen_names, c["id"])
+            seen_names.add(correct)
+            # Published clinical reports, not just "based on example" placeholders.
+            provenance = " ".join([c["sourceNote"], *c["referenceUrls"]])
+            # Each source has a unique PubMed Central identifier in its citation.
+            match = re.search(r"(?<![A-Za-z0-9])PMC\d+(?![A-Za-z0-9])", provenance, re.IGNORECASE)
+            self.assertIsNotNone(match, c["id"] + ": missing original report identifier")
+            source = match.group(0).casefold()
+            self.assertNotIn(source, seen_sources, c["id"])
+            self.assertNotIn(source, prior_sources, c["id"])
+            seen_sources.add(source)
+        self.assertEqual(len(seen_sources), 200)
 
     def test_legal_append_is_not_constrained_by_historical_50_new_cases(self):
         path = "departments/cardiology/cases.json"
@@ -137,7 +181,7 @@ class SpecialtyManifestTests(unittest.TestCase):
         self.write("manifests/case-index.json", slots + [[new["id"], None]])
         result = self.result()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("1833 case IDs", result.stdout)
+        self.assertIn("2033 case IDs", result.stdout)
         self.reject("release baseline counts differ", "--release-baseline")
         self.verify_build()
 
