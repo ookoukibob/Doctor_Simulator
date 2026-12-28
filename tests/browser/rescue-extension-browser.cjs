@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Offline, fresh browser context per viewport. Only the initial synthetic
 // visit is seeded; every diagnosis and order below goes through a real modal.
 'use strict';
@@ -25,7 +26,7 @@ async function run(browser, width, height) {
         const state = () => page.evaluate(() => snapshot.patients[0]);
         const remaining = minutes => chart.getByText('危重 · 剩余约 ' + minutes + ' 分钟', {exact:true});
         const resume = async () => {
-            await page.reload();
+            await page.reload();await dismissStartupAnnouncement(page);
             await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
             await click('[data-slot="op-01"]'); await page.waitForSelector('#btnDrug');
             if (touch) await page.waitForSelector('#leftNarrative.drawer-open');
@@ -57,7 +58,7 @@ async function run(browser, width, height) {
             assert(accessible, 'rescue marker is clipped or occluded');
         };
 
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
         for (const sel of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]',
             '#btnDeptNext','#btnTutorialDecline','#btnStartShift']) await click(sel);
@@ -205,7 +206,7 @@ async function run(browser, width, height) {
             return cases;
         },{key,template});
         const openPairPatient = async i => {
-            await page.reload(); await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
+            await page.reload();await dismissStartupAnnouncement(page); await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
             await click('[data-slot="wd-0'+(i+1)+'"]');
             if(touch) await page.waitForSelector('#leftNarrative.drawer-open');
         };

@@ -29,7 +29,7 @@ class ProjectLayoutTests(unittest.TestCase):
         files = {p.name for p in tracked if len(p.parts) == 1}
         dirs = {p.parts[0] for p in tracked if len(p.parts) > 1}
         self.assertEqual(files, {".assetsignore", ".gitignore", "index.html",
-                                 "LICENSE", "README.md", "wrangler.jsonc"})
+                                 "LICENSE", "README.md", "wrangler.jsonc", "runtime-assets.json"})
         self.assertEqual(dirs, {".github", "web", "engine", "database", "tools", "tests", "docs"})
         # Read the version-controlled paths only; ignored or untracked local
         # dependencies and player files are not part of the layout contract.
@@ -77,7 +77,7 @@ class ProjectLayoutTests(unittest.TestCase):
         # checkout, not the actual user's workspace.
         with tempfile.TemporaryDirectory(prefix="clinic-layout-residue-") as temp:
             project = Path(temp)
-            for name in ("index.html", "wrangler.jsonc", ".assetsignore", ".gitignore"):
+            for name in ("index.html", "wrangler.jsonc", ".assetsignore", ".gitignore", "runtime-assets.json"):
                 shutil.copy2(ROOT / name, project / name)
             tracked_web = subprocess.check_output(
                 ["git", "-C", str(ROOT), "ls-files", "-z", "--", "web"], text=True)

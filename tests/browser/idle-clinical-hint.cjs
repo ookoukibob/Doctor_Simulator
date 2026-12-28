@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Real offline file:// browser + shipped WASM; wall-clock is controlled only
 // after game boot, not simulation minutes. No clinical state is forged.
 'use strict';
@@ -42,7 +43,7 @@ async function run(browser, mobile, reducedMotion) {
         };
         const select = async slot => {await click(`[data-slot="${slot}"]`);await settleDrawer();};
         const firstCase = () => page.evaluate(()=>gameState.patients.find(p=>p.status==='active'&&!p.critical)?.slotKey);
-        await page.goto(clinicUrl);
+        await page.goto(clinicUrl);await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
         // Use real controls before freezing the clock to preserve transitions.
         for(const s of ['#btnEndless','[data-diff=easy]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext']) {
@@ -161,9 +162,13 @@ async function run(browser, mobile, reducedMotion) {
             assert.equal(await page.evaluate(()=>idlePatientReady(getPatientBySlot(document.querySelector('.idle-action-nudge').dataset.slot))),true);
             await select(other[1]);
         }
-        // Reload returns to menu, and does not restore an idle timer or mark.
-        await page.reload();await page.waitForSelector('#btnCampaign');
-        await settleAction(page);await run(18000);await noHint();
+        // Reload is a true startup. Resume the test clock so the queued
+        // announcement may render, then freeze time again for the idle check.
+        await page.clock.resume();
+        await page.reload();await dismissStartupAnnouncement(page);await page.waitForSelector('#btnCampaign');
+        await settleAction(page);
+        await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+1000));
+        await run(18000);await noHint();
         assert.equal(await page.evaluate(()=>idleActionHint.timer),null);
         assert.deepEqual(errors,[]);
         console.log('PASS idle hint',mobile?'mobile':'desktop',reducedMotion);
@@ -180,9 +185,9 @@ async function criticalPriority(browser){
         const criticalSlot=view.patients[1].slot;
         const page=await context.newPage(),errors=[];
         page.on('pageerror',e=>errors.push(e.message));
-        await page.goto(clinicUrl);await page.waitForSelector('#btnCampaign');await settleAction(page);
+        await page.goto(clinicUrl);await dismissStartupAnnouncement(page);await page.waitForSelector('#btnCampaign');await settleAction(page);
         await page.evaluate(({key,save})=>localStorage.setItem(key,save),{key:SAVE_KEY,save:h.saved});
-        await page.reload();await page.locator('#btnContinue').click();await settleAction(page);
+        await page.reload();await dismissStartupAnnouncement(page);await page.locator('#btnContinue').click();await settleAction(page);
         await page.waitForSelector('#btnDoctor');
         await page.waitForSelector('#loadingOverlay.is-active,#loadingOverlay.is-fading',{state:'detached'});
         await page.clock.install();await page.clock.pauseAt(new Date(Date.now()+1000));

@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Actual browser + native engine: a waiting chart cannot be jumped to just
 // because a notification refers to it. Fixed RNG replays a full outpatient bed.
 'use strict';
@@ -16,7 +17,7 @@ async function boot(browser) {
     await page.addInitScript(() => {
         Crypto.prototype.getRandomValues = function(bytes) { bytes.fill(21); return bytes; };
     });
-    await page.goto(url);
+    await page.goto(url);await dismissStartupAnnouncement(page);
     await page.waitForSelector('#btnCampaign');
     await settle(page);
     return {context,page};

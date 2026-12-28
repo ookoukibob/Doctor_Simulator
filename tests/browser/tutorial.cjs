@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Run in an isolated, offline browser with the same environment as tests/browser/web.cjs.
 const {launchClinicBrowser,settleAction} = require('../support/browser.cjs');
 const assert = require('node:assert/strict');
@@ -115,7 +116,7 @@ async function tutorial(browser, width, height, dept, fixture) {
             sub:width < 681 || height < 521 ? '14px' : '15px', fits:true}, id);
     };
     try {
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         for (const sel of ['#btnCampaign','[data-diff=easy]','#btnDiffNext',`[data-dept=${dept}]`,
             '#btnDeptNext','#btnTutorialAccept']) await click(sel);
         if (fixture) {
@@ -130,7 +131,7 @@ async function tutorial(browser, width, height, dept, fixture) {
                 save.next_arrival = 1000;
                 localStorage.setItem(key, JSON.stringify(save));
             }, fixture);
-            await page.reload();
+            await page.reload();await dismissStartupAnnouncement(page);
             await click('#btnContinue');
             await click('#btnHudHelp');
         }
@@ -215,7 +216,7 @@ async function tutorial(browser, width, height, dept, fixture) {
         assert.equal(await page.evaluate(() => snapshot.used_hints),true);
         assert.equal(await page.locator('#btnTutorialHintsToggle.on').count(),1);
         await next();
-        await page.reload();
+        await page.reload();await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnContinue');
         assert.deepEqual(await page.evaluate(() => [snapshot.skills.insight,snapshot.coins]), [1,balance-60]);
         assert.deepEqual(errors,[]);
@@ -235,7 +236,7 @@ async function feedback(browser) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     try {
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
         const key = 'com.antares.clinic-in-session.web.demo-v1';
         // Seed three visits in an isolated browser save. Every reward goes through the WASM dispatcher.
@@ -248,7 +249,7 @@ async function feedback(browser) {
             data.doctor.stress = 60;
             localStorage.setItem(key,JSON.stringify(data));
         },key);
-        await page.reload();
+        await page.reload();await dismissStartupAnnouncement(page);
         await page.click('#btnContinue');
         await page.waitForSelector('#btnDoctor');
         const result = await page.evaluate(async () => {
@@ -287,7 +288,7 @@ async function feedback(browser) {
             treatment:'诊疗顺手！治疗 3 连击 · +20 金币 · 压力 -8',
             glow:true,tag:'+38',bonus:[20,20],fanfares:2,feedback:[],
             streaks:{diagnosis:3,treatment:3},settings:'off'});
-        await page.reload();
+        await page.reload();await dismissStartupAnnouncement(page);
         await page.click('#btnContinue');
         await page.waitForSelector('#btnDoctor');
         assert.equal(await page.locator('.streak-banner').count(),0);

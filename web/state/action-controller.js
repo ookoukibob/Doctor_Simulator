@@ -133,6 +133,10 @@ function dispatch(action, openTutorial = false) {
     // 设置可能连续提交，串行调用避免较早的返回值覆盖后一次修改。
     sequence = sequence.then(async () => {
         const view = await window.__TAURI__.core.invoke('action', {a:action});
+        if (action.kind === 'ack_naiwa_unlock') {
+            Object.assign(snapshot, view);
+            return;
+        }
         if (preference) {
             if (action.kind === 'settings') {
                 applyConfirmedSettings(view, action);
@@ -162,6 +166,9 @@ function dispatch(action, openTutorial = false) {
         const incoming = starting ? log : log.filter(entry => entry.id > gameState.lastNoticeId);
         if (log.length) gameState.lastNoticeId = log[log.length - 1].id;
         syncView(view);
+        if (action.kind === 'view' && typeof queueStartupAnnouncement === 'function') queueStartupAnnouncement();
+        if (action.kind === 'reset' && typeof naiWaUnlockSoundPlayed !== 'undefined') naiWaUnlockSoundPlayed = false;
+        if (typeof naiWaSfx !== 'undefined') naiWaSfx.committed(view, action);
         collectFeedback(previous, view, starting);
         if (action.kind === 'view' || action.kind === 'reset') {
             loadPreferences();
@@ -210,6 +217,7 @@ function dispatch(action, openTutorial = false) {
         ]);
     }).finally(() => {
         if (!preference) busy = false;
+        if (typeof scheduleStartupDialogs === 'function') scheduleStartupDialogs();
         if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     });
     return sequence;

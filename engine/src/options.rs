@@ -457,6 +457,7 @@ impl Game {
         state["outpatientCapacity"] = self.outpatient_capacity().into();
         state["streaks"] = json!({"diagnosis":self.diag_streak, "treatment":self.tx_streak});
         state["feedback"] = json!(self.last_feedback_events);
+        state["naiwa_events"] = if include_catalogs { json!([]) } else { json!(self.naiwa_events) };
         state["effects"] = self.doctor.effects();
         state["intuitionChance"] = json!(skills::INTUITION_CHANCE);
         state["skillCosts"] = json!({"insight":skills::COSTS, "proficiency":skills::COSTS,

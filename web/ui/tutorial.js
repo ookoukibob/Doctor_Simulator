@@ -125,6 +125,7 @@ function closeTutorialOverlay({endTutorial = true} = {}) {
     }
     if (endTutorial && tutorialState.active && snapshot.phase === 'game') setTutorial(false);
     tutorialState.active = false;
+    if (typeof scheduleStartupDialogs === 'function') scheduleStartupDialogs();
     tutorialState.suspendedForModal = false;
     const layer = typeof document !== 'undefined' ? document.getElementById('tutorialLayer') : null;
     if (layer && layer.parentNode) {

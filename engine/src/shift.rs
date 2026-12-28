@@ -223,6 +223,7 @@ impl Game {
                 let best = &mut self.progress[(self.level - 1) as usize];
                 *best = (*best).max(self.stars);
                 self.unlocked = self.unlocked.max((self.level + 1).min(8));
+                self.record_naiwa_completion(self.level);
             }
         }
     }

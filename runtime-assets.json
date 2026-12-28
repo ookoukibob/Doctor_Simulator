@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "dynamic": [
+    "web/assets/audio/naiwa-stamp.mp3",
+    "web/assets/audio/naiwa-stamp-license.txt",
+    "web/assets/fonts/MaShanZheng-OFL.txt",
+    "web/assets/fonts/NotoSerifSC-OFL.txt",
+    "web/assets/audio/naiwa-laugh.mp3",
+    "web/assets/audio/naiwa-hola.mp3"
+  ]
+}

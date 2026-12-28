@@ -955,3 +955,15 @@ node tests/browser/medication.cjs
 样式位于 `web/styles/game-ui.css` 的 `idle-action-nudge`，减少动效时静态描边。新增登记测试 `tests/browser/idle-clinical-hint.cjs` 验证真实离线浏览器页面及精确计时边界；无需因此重建 Rust/WASM。
 
 首步床位导航由 `idlePatientReady`、`idleBedTarget`、`idleButtonUsable` 投影实际可选床位与当前可见按钮，危重优先、等待及历史记录排除，不提交任何引擎动作。
+
+### 9.6 奶蛙皮肤、按科室通关及启动公告（2026-12-28）
+
+`engine/src/naiwa.rs` 是解锁、旧档迁移及提交作用域音效事件的唯一事实源。Game 的 naiwa_progress_version / naiwa_completed / naiwa_unlocked / naiwa_unlock_pending 为持久字段；naiwa_events 只在成功提交后的 view 响应中出现，不持久化，普通 view 不重放。正常 campaign finish 逐科记录关卡，ack_naiwa_unlock 持久确认，settings 拒绝未解锁的 naiwa。临床原有成功分支发事件但不参与判断与计分。原画位于 web/assets/images/faces/naiwa-f0–f9.png；portrait(p) 仍使用 F0–F9，settings-panel 锁定提示、dialogs 启动/解锁队列、action-controller 在事务后调度、audio.js 的 naiWaSfx 为独立可选音效通道。真实重载只显示一次公告，既有浏览器测试显式关闭公告，新增 tests/browser/naiwa-browser.cjs 分类并覆盖三视口、迁移、存档、十图解码和音效通道。维护说明见 [naiwa-assets.md](naiwa-assets.md)。当次未新增临床数据。
+
+### 9.7 奶蛙公告盖章（2026-12-28）
+
+`web/ui/dialogs.js::acknowledgeStartupAnnouncement` 是公告确认唯一入口，动画结束事件触发 contact 音效与弹窗抖动，防重复；`web/styles/game-ui.css` 固定 16:9、4:1 字号及标准 150+100ms 动效；`web/features/audio.js::naiWaSfx.startAnnouncement/stopAnnouncement` 保证可选循环声道清理。字体及许可、敲章 MP3 通过 CSS 与 `runtime-assets.json` 可审计静态闭包分发。相关测试仍由 `tests/browser/naiwa-browser.cjs` 负责。
+
+### 9.8 奶蛙公告防遮挡（2026-12-29）
+
+公告 DOM 的 `.announcement-art` 只占据自适应网格剩余高度并裁限图像；标题、正文和确认按钮优先占据实际内容高度。公共 `--announcement-unit` 同步窗体和字体缩放，防止容器查询更新滞后；`tests/browser/naiwa-browser.cjs::assertAnnouncementLayout/testAnnouncementResizes` 覆盖真实文本盒、图片槽、连续尺寸及中英文换行。

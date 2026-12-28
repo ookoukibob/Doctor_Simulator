@@ -846,4 +846,78 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     });
 }
 
+// Supply authorized local assets here only after they are added to publication.
+const NAIWA_SFX_ASSETS = Object.freeze({ laugh: 'web/assets/audio/naiwa-laugh.mp3', hola: 'web/assets/audio/naiwa-hola.mp3', stamp: 'web/assets/audio/naiwa-stamp.mp3' });
+const naiWaSfx = {
+    clips: {},
+    paths: NAIWA_SFX_ASSETS,
+    announcementActive: false,
+    announcementAttempt: null,
+    announcementPlaying: false,
+    announcementGesture: null,
+    createClip(src) { return new Audio(src); },
+    currentVolume() {
+        if (!gameState.settings?.sfx) return 0;
+        return Math.max(0, Math.min(1, audioEngine.getMasterVolumePercent()/100 * audioEngine.getSfxVolumePercent()/100));
+    },
+    syncVolume() {
+        const gain = this.currentVolume();
+        for (const clip of Object.values(this.clips)) {
+            clip.volume = gain;
+            if (!gain) clip.pause();
+        }
+    },
+    play(kind) {
+        const src = this.paths[kind], gain = this.currentVolume();
+        if (!['laugh','hola','stamp'].includes(kind) || !src || !gain) return;
+        // Separate channels: a new laugh restarts the old laugh, but does not cut Hola.
+        const clip = this.clips[kind] ||= this.createClip(src);
+        clip.volume = gain;
+        clip.pause();
+        try {
+            clip.currentTime = 0;
+            return Promise.resolve(clip.play()).catch(() => {});
+        } catch (_) { return; }
+    },
+    startAnnouncement() {
+        if (!this.paths.laugh || !this.currentVolume() || this.announcementActive) return;
+        this.announcementActive = true;
+        this.announcementGesture = e => { if (e.isTrusted) this.tryAnnouncement(); };
+        document.addEventListener('pointerdown',this.announcementGesture,true);
+        document.addEventListener('keydown',this.announcementGesture,true);
+        this.tryAnnouncement();
+    },
+    tryAnnouncement() {
+        if (!this.announcementActive || this.announcementPlaying || this.announcementAttempt || !this.currentVolume()) return;
+        const clip = this.clips.announcement ||= this.createClip(this.paths.laugh);
+        clip.loop = true;
+        clip.volume = this.currentVolume();
+        try {
+            this.announcementAttempt = Promise.resolve(clip.play()).then(() => {
+                if (!this.announcementActive) { clip.pause(); return; }
+                this.announcementPlaying = true;
+            }, () => {}).finally(() => { this.announcementAttempt = null; });
+        } catch (_) { this.announcementAttempt = null; }
+    },
+    stopAnnouncement() {
+        this.announcementActive = false;
+        this.announcementPlaying = false;
+        if (this.announcementGesture) {
+            document.removeEventListener('pointerdown',this.announcementGesture,true);
+            document.removeEventListener('keydown',this.announcementGesture,true);
+            this.announcementGesture = null;
+        }
+        const clip = this.clips.announcement;
+        if (clip) {
+            clip.pause();
+            clip.loop = false;
+            try { clip.currentTime = 0; } catch (_) {}
+        }
+    },
+    committed(view, action) {
+        if (action.kind === 'view' || gameState.settings?.patientFaceSkin !== 'naiwa' || !view.naiwa_unlocked) return;
+        for (const event of view.naiwa_events || []) this.play(event.kind);
+    }
+};
+
 // ========== NOTIFICATION SYSTEM ==========

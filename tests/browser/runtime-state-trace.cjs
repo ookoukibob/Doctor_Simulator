@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Fixed-RNG real file:// browser trace for runtime/state boundary refactors.
 // Byte identities are emitted for before/after comparison on the exact same
 // engine.js. Functional assertions remain useful after intentional engine changes.
@@ -52,7 +53,7 @@ async function mark(page, step) {
         });
         const p=await context.newPage();
         p.setDefaultTimeout(12000);
-        await p.goto(url);await p.waitForSelector('#btnCampaign');await settle(p);
+        await p.goto(url);await dismissStartupAnnouncement(p);await p.waitForSelector('#btnCampaign');await settle(p);
         assert.equal((await mark(p,'initial-view')).rawHash,null);
         await p.evaluate(async()=>await dispatch({kind:'start',mode:'campaign',difficulty:'normal',department:'psychiatry',level:1}));
         await p.waitForSelector('#btnWait');await settle(p);
@@ -79,7 +80,7 @@ async function mark(page, step) {
         await click(p,'[data-slot="op-01"]');
         await click(p,'#btnWait');
         const waited=await mark(p,'legal-event-wait');assert.ok(waited.time>hint.time);
-        await p.reload();await p.waitForSelector('#btnContinue:enabled');await settle(p);
+        await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnContinue:enabled');await settle(p);
         const reloaded=await mark(p,'reload-readonly');assert.equal(reloaded.rawHash,waited.rawHash);
         await click(p,'#btnContinue');await p.waitForSelector('#btnWait');
         const resumed=await mark(p,'resume-readonly');assert.equal(resumed.rawHash,reloaded.rawHash);

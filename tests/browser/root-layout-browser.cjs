@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // The moved production tree must start directly from file:// and via an
 // actual localhost HTTP listener, using only the local published asset set.
 'use strict';
@@ -41,7 +42,7 @@ async function smoke(browser,url,origin) {
         const errors=[],failed=[];
         page.on('pageerror',error=>errors.push(error.message));
         page.on('requestfailed',request=>failed.push(request.url()));
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
         await settleAction(page);
         const start=await page.evaluate(async()=>{

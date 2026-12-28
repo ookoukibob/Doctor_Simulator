@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // With Playwright installed: CHROMIUM=/path/to/chrome node tests/browser/web.cjs
 const {launchClinicBrowser,createClinicContext,settleAction} = require('../support/browser.cjs');
 const {readDepartmentJson} = require('../support/wasm.cjs');
@@ -114,7 +115,7 @@ async function run(browser, width, height, errors) {
         await settle();
     };
     try {
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
         assert.equal(await page.textContent('.title-main h1'), '值班医生模拟器');
         assert.equal((await page.textContent('.title-english')).trim(), 'doctor simulator');
@@ -187,7 +188,7 @@ async function run(browser, width, height, errors) {
             save.next_arrival = 0;
             localStorage.setItem(key, JSON.stringify(save));
         }, {key,department});
-        await page.reload();
+        await page.reload();await dismissStartupAnnouncement(page);
         await click('#btnContinue');
         await page.waitForSelector('#btnDoctor');
         await pick(0);
@@ -203,7 +204,7 @@ async function run(browser, width, height, errors) {
         await click('#examConfirm');
         await settle();
         assert.equal(await page.evaluate(() => snapshot.patients[0].status), 'examining');
-        await page.reload();
+        await page.reload();await dismissStartupAnnouncement(page);
         await click('#btnContinue');
         await page.waitForSelector('#btnDoctor');
         for (let i=0; i<5 && await page.evaluate(()=>snapshot.patients[0].status==='examining'); i++) await standby();
@@ -283,7 +284,7 @@ async function run(browser, width, height, errors) {
             save.level = 1;
             localStorage.setItem(key, JSON.stringify(save));
         },key);
-        await page.reload();
+        await page.reload();await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
         await page.evaluate(()=>{gameState.screen='handoff';renderScreen()});
         await click('#btnNextAction');
@@ -318,7 +319,7 @@ async function checkCardiology(browser, errors) {
     const click = selector => page.locator(selector).first().click();
     const settle = () => settleAction(page);
     try {
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         await click('#btnCampaign');
         await click('[data-diff=easy]');
         await click('#btnDiffNext');
@@ -346,7 +347,7 @@ async function checkCardiology(browser, errors) {
             return 'op-01';
         }, {key, caseId});
         const pick = () => click(`[data-slot="${slot}"]`);
-        await page.reload();
+        await page.reload();await dismissStartupAnnouncement(page);
         await click('#btnContinue');
         await page.waitForSelector('#btnDoctor');
         await pick();
@@ -413,7 +414,7 @@ async function checkEmergency(browser, errors) {
     const caseId='emergency_pmc_13517991';
     const c=readDepartmentJson('emergency','cases.json').find(c=>c.id===caseId);
     try {
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         for (const selector of ['#btnCampaign','[data-diff=easy]','#btnDiffNext','[data-dept=emergency]','#btnDeptNext']) await click(selector);
         if(await page.locator('#btnTutorialDecline').isVisible()) await click('#btnTutorialDecline');
         await click('#btnStartShift'); await page.waitForSelector('#btnDoctor');
@@ -429,7 +430,7 @@ async function checkEmergency(browser, errors) {
             save.settings.hintsEnabled=false;
             localStorage.setItem(key,JSON.stringify(save));
         },{key,caseId});
-        await page.reload(); await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
+        await page.reload();await dismissStartupAnnouncement(page); await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
         const patient=()=>page.evaluate(()=>snapshot.patients[0]);
         const select=async()=>{const p=await patient(); await click('[data-slot="'+p.slot+'"]');};
         const waitActive=async()=>{for(let i=0;i<30&&(await patient()).status!=='active';i++) await click('#btnWait');assert.equal((await patient()).status,'active');await select();};

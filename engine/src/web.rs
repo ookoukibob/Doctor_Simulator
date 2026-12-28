@@ -93,7 +93,10 @@ mod browser {
             return Ok(patch);
         }
         let state = current.render_state(kind == "view");
-        if kind != "view" { current.last_feedback_events.clear(); }
+        if kind != "view" {
+            current.last_feedback_events.clear();
+            current.naiwa_events.clear();
+        }
         Ok(state)
     }
 

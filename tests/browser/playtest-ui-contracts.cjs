@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 'use strict';
 // Actual page controls in a new local isolated save; not an automated live game.
 const assert=require('node:assert/strict');
@@ -17,11 +18,11 @@ async function run(browser,width,height){
         const readSave=()=>page.evaluate(k=>localStorage.getItem(k),SAVE_KEY);
         const state=()=>page.evaluate(()=>snapshot.patients[0]);
         const resume=async()=>{
-            await page.reload();await click('#btnContinue');await page.waitForSelector('#btnDoctor');
+            await page.reload();await dismissStartupAnnouncement(page);await click('#btnContinue');await page.waitForSelector('#btnDoctor');
             await click('[data-slot="wd-01"]');await page.waitForSelector('#btnSurgery');
             if(touch)await page.waitForSelector('#leftNarrative.drawer-open');
         };
-        await page.goto(clinicUrl);assert.equal(await readSave(),null);
+        await page.goto(clinicUrl);await dismissStartupAnnouncement(page);assert.equal(await readSave(),null);
         for(const s of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=general_surgery]',
             '#btnDeptNext','#btnTutorialDecline','#btnStartShift'])await click(s);
         await page.waitForSelector('#btnDoctor');await settle();

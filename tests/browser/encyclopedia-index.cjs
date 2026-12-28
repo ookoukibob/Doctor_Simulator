@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // File:// regression and comparable synchronous browser timing, no player saves.
 'use strict';
 const {chromium} = require('playwright');
@@ -14,7 +15,7 @@ const mobile = process.argv.includes('--mobile');
         const page = await browser.newPage({viewport, isMobile:mobile, hasTouch:mobile, reducedMotion:'reduce', offline:true});
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
-        await page.goto(pathToFileURL(path.join(__dirname,'../../index.html')).href);
+        await page.goto(pathToFileURL(path.join(__dirname,'../../index.html')).href);await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnEncyclopedia');
         await page.click('#btnEncyclopedia');
         await page.waitForSelector('#btnDrugReference');
