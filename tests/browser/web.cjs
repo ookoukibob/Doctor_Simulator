@@ -118,7 +118,7 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('#btnCampaign');
         assert.equal(await page.textContent('.title-main h1'), '值班医生模拟器');
         assert.equal((await page.textContent('.title-english')).trim(), 'doctor simulator');
-        assert.equal(await page.evaluate(() => snapshot.cases.length), 1832);
+        assert.equal(await page.evaluate(() => snapshot.cases.length), 2032);
         const tips = await page.evaluate(() => HOME_DUTY_TIPS);
         assert(tips.some(t => t.includes('精神科') && t.includes('同时最多') && t.includes('其余科室') && t.includes('不限危重人数')),
             'Home difficulty tip distinguishes psychiatry from other departments');
@@ -134,7 +134,12 @@ async function run(browser, width, height, errors) {
         await page.waitForSelector('[data-dept]');
         const limited = await page.evaluate(() => DUTY_DEPARTMENT_LOCK === 'psychiatry');
         const department = limited ? 'psychiatry' : 'general_surgery';
-        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 15 : 0);
+        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 16 : 0);
+        const buttons = await page.locator('[data-dept]').evaluateAll(rows => rows.map(row=>row.dataset.dept));
+        assert.deepEqual(buttons.slice(0,16), ['nephrology','cardiology','neurology','neurosurgery','endocrinology','gastroenterology','oncology','immunology','pulmonology','ent','dermatology','general_internal','general_surgery','hematology','psychiatry','hepatobiliary']);
+        assert.equal(buttons.length,17);
+        assert.equal(buttons[16],'emergency');
+        assert.equal(await page.locator('[data-dept=emergency]').textContent(),'急诊科');
         if (limited) {
             assert.equal(await page.locator('[data-dept]:enabled').getAttribute('data-dept'), 'psychiatry');
             await page.keyboard.press('ArrowRight');
@@ -283,7 +288,7 @@ async function run(browser, width, height, errors) {
         await page.evaluate(()=>{gameState.screen='handoff';renderScreen()});
         await click('#btnNextAction');
         await page.waitForSelector('[data-dept]');
-        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 15 : 0);
+        assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 16 : 0);
         await click(limited ? '[data-dept=psychiatry]' : '[data-dept=cardiology]');
         await click('#btnDeptNext');
         await click('#btnStartShift');
@@ -397,15 +402,72 @@ async function checkCardiology(browser, errors) {
     }
 }
 
+// Start the new specialty through the original screen and complete a real
+// emergency referral case using UI actions, checking report provenance.
+async function checkEmergency(browser, errors) {
+    const context = await createClinicContext(browser,{viewport:{width:1366,height:768},offline:true,reducedMotion:'reduce'});
+    const page = await context.newPage();
+    page.setDefaultTimeout(9000);
+    page.on('pageerror', e=>errors.push(e.message));
+    const click=async s=>{await page.locator(s).first().click();await settleAction(page);};
+    const caseId='emergency_pmc_13517991';
+    const c=readDepartmentJson('emergency','cases.json').find(c=>c.id===caseId);
+    try {
+        await page.goto(url);
+        for (const selector of ['#btnCampaign','[data-diff=easy]','#btnDiffNext','[data-dept=emergency]','#btnDeptNext']) await click(selector);
+        if(await page.locator('#btnTutorialDecline').isVisible()) await click('#btnTutorialDecline');
+        await click('#btnStartShift'); await page.waitForSelector('#btnDoctor');
+        assert.equal(await page.evaluate(()=>snapshot.department),'emergency');
+        assert.equal(await page.evaluate(()=>snapshot.cases.filter(c=>c.department==='emergency').length),200);
+        assert(await page.evaluate(()=>snapshot.patients.every(p=>snapshot.cases[p.case].department==='emergency')));
+        await page.evaluate(({key,caseId})=>{
+            const save=JSON.parse(localStorage.getItem(key));
+            const index=snapshot.cases.findIndex(c=>c.id===caseId);
+            const p=save.patients.find(p=>p.status==='active');
+            if(index<1832||!p) throw Error('emergency stable index not found');
+            save.patients=[{...p,case:index,slot:'op-01',critical:false,unstable:false,needs_admission:false,admitted:false,countdown:0,age:84,sex:'female',face:'F3',complexity:-30,progression:0,deterioration:80,severity:1,variant:0}];
+            save.settings.hintsEnabled=false;
+            localStorage.setItem(key,JSON.stringify(save));
+        },{key,caseId});
+        await page.reload(); await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
+        const patient=()=>page.evaluate(()=>snapshot.patients[0]);
+        const select=async()=>{const p=await patient(); await click('[data-slot="'+p.slot+'"]');};
+        const waitActive=async()=>{for(let i=0;i<30&&(await patient()).status!=='active';i++) await click('#btnWait');assert.equal((await patient()).status,'active');await select();};
+        await select();assert.equal(await page.evaluate(()=>getSelectedPatient().caseData.id),caseId);
+        const evidence=c.exams[0].result;
+        assert(!(await page.locator('#leftNarrative').innerText()).includes(evidence));
+        await click('#btnPhysicalExam');await click('#btnExam');
+        await page.fill('#examSearch','甲床');
+        await click('[data-exam-id="'+c.exams[0].id+'"]');await click('#examConfirm');
+        await waitActive();
+        assert.equal(await page.evaluate(()=>getSelectedPatient().examsDone.find(e=>e.id==='em_nail_inspection').result),evidence);
+        await click('#btnDiag');await click('[data-diag-id="'+c.correctDiagnosisId+'"]');await click('#diagConfirm');
+        await select();await click('#btnCareJump');
+        await click('#careForm input[value="'+c.carePlan.find(x=>x.correct).id+'"]');await click('#careConfirm');
+        assert.equal((await patient()).status,'referring');
+        await waitActive();
+        assert.equal((await patient()).settled_score,45);
+        await click('#btnFinishDiagnosis');
+        const result=await patient();assert.equal(result.status,'discharged');assert.equal(result.report.totalScore,100);
+        console.log('Emergency: original department picker, stable source case, actual examination/referral/discharge 100/100 OK');
+    } finally { await context.close(); }
+}
+
 (async()=>{
     const browser = await launchClinicBrowser();
     const errors = [];
     try {
+        if(process.env.EMERGENCY_SMOKE_ONLY==='1'){
+            await checkEmergency(browser,errors);
+            assert.deepEqual(errors,[]);
+            return;
+        }
         const results = await Promise.allSettled([[390,844],[320,568],[844,390],[1366,768]].map(([w,h])=>run(browser,w,h,errors)));
         assert.deepEqual(errors,[]);
         for (const r of results) if (r.status==='rejected') console.error(r.reason);
         assert(results.every(r=>r.status==='fulfilled'));
         await checkCardiology(browser, errors);
+        await checkEmergency(browser, errors);
         assert.deepEqual(errors,[]);
     } finally {
         await browser.close();

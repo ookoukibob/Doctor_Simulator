@@ -63,7 +63,8 @@
     ["browser/local-medication-names-browser.cjs"],
     ["browser/ui-screen-characterization.cjs"],
     ["browser/playtest-ui-contracts.cjs"],
-    ["browser/history-notification-browser.cjs"]
+    ["browser/history-notification-browser.cjs"],
+    ["browser/idle-clinical-hint.cjs"]
   ],
   "observations": [
     ["observations/characterization-baseline.cjs"],

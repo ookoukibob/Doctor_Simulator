@@ -27,6 +27,7 @@ function showModal(title, bodyText, buttons) {
         if (event.target.id === 'modalBackdrop') closeModal();
     });
     document.getElementById('modalClose')?.focus();
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
         audioEngine.syncMusicState();
     }
@@ -41,6 +42,7 @@ function showModalHTML(html, options = {}) {
         if (event.target.id === 'modalBackdrop') closeModal();
     });
     document.getElementById('modalClose')?.focus();
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
         audioEngine.syncMusicState();
     }
@@ -49,6 +51,7 @@ function showModalHTML(html, options = {}) {
 function closeModal() {
     const container = document.getElementById('modalContainer');
     if (container) container.innerHTML = '';
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     if (gameState.settingsNeedHudRefresh) {
         gameState.settingsNeedHudRefresh = false;
         if (gameState.screen === 'game' && typeof renderHUD === 'function') renderHUD();
@@ -71,7 +74,10 @@ function isClinicalHintActive(kind = '') {
 
 function closeAbbrevPopover() {
     const container = document.getElementById('abbrevPopoverContainer');
-    if (container) container.innerHTML = '';
+    if (container?.childElementCount) {
+        container.innerHTML = '';
+        if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
+    }
 }
 
 function normalizeExamText(text) {

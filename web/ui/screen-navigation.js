@@ -246,7 +246,7 @@ function renderDepartmentScreen(container, s) {
             }
             transitionToScreen('select_difficulty', 'back');
         });
-        applyStaggerEntrance(container, '.dept-cell', 16);
+        applyStaggerEntrance(container, '.dept-cell', DEPARTMENTS.length);
 }
 
 function renderBriefingScreen(container, s) {
@@ -438,6 +438,7 @@ function renderScreen() {
             `<span class="${i===step?'now':i<step?'done':''}">${i<step?'✓':'0'+(i+1)} ${name}</span>`).join('');
         container.querySelector('.sub-screen').insertAdjacentHTML('afterbegin',`<div class="setup-steps">${steps}</div>`);
     }
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     applyScreenEnterAnimation(container);
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
         audioEngine.syncMusicState();

@@ -36,6 +36,7 @@ function closeMobileDrawer(immediate = false) {
     const bottomDock = document.getElementById('hudBottomDock');
     mobileUIState.drawerOpen = false;
     mobileUIState.moreMenuOpen = false;
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
 
     const restoreBottomDock = () => {
         if (!bottomDock) return;

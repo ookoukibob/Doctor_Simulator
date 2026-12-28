@@ -7,7 +7,7 @@ const {loadWasmBundle, createWasmHarness, seededRandom} = require('../support/wa
 const artifact=loadWasmBundle(process.env.DEVICE_EQ_BUNDLE || undefined);
 let random=seededRandom(0x42504d);
 let h=createWasmHarness({artifact,randomBytes:bytes=>random(bytes)});
-const cases=h.view().cases, bp='bp_monitor', multi='monitor_multi';
+const allCases=h.view().cases, cases=allCases.filter(c=>c.department!=='emergency'), bp='bp_monitor', multi='monitor_multi';
 const special=new Set(['ext_general_internal_hypertension_home','ext_general_internal_masked_hypertension',
     'ext_endocrinology_ad_primary','ext_nephrology_gn_amyloid','card_vasovagal_syncope_01']);
 const eligible=c=>c.correctDeviceIds?.length===1&&c.correctDeviceIds[0]===bp&&!special.has(c.id);
@@ -135,5 +135,6 @@ for(const c of approved.filter(c=>c.canBecomeCritical)) for(const diff of ['hard
 }
 const exclusions=exclusionStates();
 assert.deepEqual(cases.filter(c=>c.deviceAlternatives).map(c=>c.id).sort(),approved.map(c=>c.id).sort());
+assert.equal(allCases.filter(c=>c.department==='emergency'&&c.deviceAlternatives).length,0,'emergency device equivalences must be explicitly authored and tested');
 const out=process.argv[2];if(out)fs.writeFileSync(out,JSON.stringify({sha:artifact.sha256,results,exclusions,criticalPairs},null,2));
 console.log('Device equivalence:',results.length,'same-route pairs,',criticalPairs,'critical pairs, 19 preserved exclusions, dual choice extras, reloaded actual IDs');

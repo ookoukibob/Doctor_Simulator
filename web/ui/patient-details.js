@@ -210,6 +210,7 @@ function showAbbrevTip(triggerEl) {
 <p>${tip.meaning}</p>
 <p style="font-size:11px;">${tip.usage}</p>`;
     container.appendChild(popover);
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     const popRect = popover.getBoundingClientRect();
     let top = rect.bottom + 4;
     let left = rect.left;

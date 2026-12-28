@@ -1,4 +1,5 @@
 // Start the page only after the ordered runtime and state scripts in index.html.
+if (typeof installIdleActionHints === 'function') installIdleActionHints();
 dispatch({kind:'view'});
 // 页面点击关闭缩写弹窗
 document.addEventListener('click', (e) => {

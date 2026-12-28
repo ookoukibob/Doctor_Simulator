@@ -28,6 +28,54 @@ function readDepartmentJson(departmentId, file) {
     return JSON.parse(readFileSync(resolve(database,entry.directory,file),'utf8'));
 }
 
+function emergencyCatalog() {
+    const cases = readDepartmentJson('emergency','cases.json');
+    const rules = readDepartmentJson('emergency','drugs.json').rules || [];
+    assert.equal(cases.length, 200);
+    assert(cases.every(c=>c.department==='emergency'));
+    assert.equal(new Set(cases.map(c=>c.id)).size, 200);
+    const ordinary = c => !c.wardPlan && (
+        ['correctDrugIds','effectiveRegimens','effectiveDrugIds','secondaryDrugIds'].some(key=>c[key]?.length) ||
+        rules.some(r=>r.reviewedForGame&&r.caseId===c.id&&r.diagnosisId===c.correctDiagnosisId));
+    const review = c => c.requiresMedicationReview ?? (typeof c.medicationReview === 'string');
+    const routes={cases, ordinary:0, review:0, noRoute:0, ward:0, mixed:0, noDrugOnly:0, alternateTypes:{}};
+    for (const c of cases) {
+        const care=c.carePlan?.some(x=>x.correct);
+        const firstRule=rules.find(r=>r.reviewedForGame&&r.replaceLegacy&&r.caseId===c.id&&r.diagnosisId===c.correctDiagnosisId);
+        if (ordinary(c)) {
+            routes.ordinary++;
+            if (review(c)) routes.review++;
+            if (care) routes.mixed++;
+            const first=firstRule?.drugIds || (c.correctDrugIds?.length ? c.correctDrugIds :
+                c.effectiveRegimens?.[0] || [c.effectiveDrugIds?.[0] || c.secondaryDrugIds?.[0]].filter(Boolean));
+            if (first.length===1&&first[0]==='no_drug') routes.noDrugOnly++;
+        } else {
+            if (c.wardPlan) routes.ward++; else routes.noRoute++;
+            const type=[care?'C':'', c.correctDeviceIds?.length?'I':'', c.surgeryPlan?.correctId?'S':'',c.wardPlan?'W':''].join('') || 'NONE';
+            routes.alternateTypes[type]=(routes.alternateTypes[type]||0)+1;
+        }
+    }
+    assert.equal(routes.ordinary+routes.noRoute+routes.ward,200);
+    return routes;
+}
+
+// Compare the entire emergency slice against authored IDs and treatment-relevant
+// data. This independent source assertion prevents an engine that drops or
+// changes a route from making the coverage oracle silently follow its output.
+function assertEmergencyCatalog(runtime, expected=emergencyCatalog()) {
+    // Browser bridge values may originate in a distinct VM realm; normalize only the JSON boundary.
+    runtime = JSON.parse(JSON.stringify(runtime));
+    assert.equal(runtime.length,2032);
+    const actual=runtime.filter(c=>c.department==='emergency');
+    assert.deepEqual(actual.map(c=>c.id),expected.cases.map(c=>c.id));
+    assert(runtime.slice(0,1832).every(c=>c.department!=='emergency'));
+    assert(runtime.slice(1832).every(c=>c.department==='emergency'));
+    for(let i=0;i<actual.length;i++) {
+        for(const key of ['correctDiagnosisId','correctDrugIds','effectiveRegimens','effectiveDrugIds','secondaryDrugIds','requiresMedicationReview','medicationReview','medicationSelectionMode','carePlan','correctDeviceIds','deviceAlternatives','wardPlan','reassessment','surgeryPlan','critical','needsAdmission'])
+            assert.deepEqual(actual[i][key],expected.cases[i][key],actual[i].id+' '+key);
+    }
+}
+
 function seededRandom(seed) {
     let state = seed | 0;
     return bytes => {
@@ -96,4 +144,4 @@ function createWasmHarness({
         get rawReply(){ return rawReply; },
     };
 }
-module.exports = {repoRoot,SAVE_KEY,loadWasmBundle,createWasmHarness,seededRandom,readDepartmentJson};
+module.exports = {repoRoot,SAVE_KEY,loadWasmBundle,createWasmHarness,seededRandom,readDepartmentJson,emergencyCatalog,assertEmergencyCatalog};

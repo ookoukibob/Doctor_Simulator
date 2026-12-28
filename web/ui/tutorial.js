@@ -349,6 +349,7 @@ function openTutorialOverlay(startIndex = 0) {
     closeModal();
     closeTutorialOverlay({endTutorial:false});
     tutorialState.active = true;
+    if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     tutorialState.patientId = gameState.selectedPatientId;
     if (!snapshot.tutorial) setTutorial(true);
     tutorialState.completedSteps = new Set();

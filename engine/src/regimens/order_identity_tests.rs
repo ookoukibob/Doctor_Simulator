@@ -107,7 +107,10 @@ fn unaffected_single_selection_cases_reject_combined_choices_without_mutation() 
                 && !AFFECTED.iter().any(|(id, _)| c["id"] == *id)
         })
         .collect();
-    assert_eq!(unaffected.len(), 116);
+    assert_eq!(unaffected.iter().filter(|c| c["department"] != "emergency").count(), 116);
+    let source: Vec<V> = serde_json::from_str(include_str!("../../../database/departments/emergency/cases.json")).unwrap();
+    let emergency_single = source.iter().filter(|c| c["medicationSelectionMode"] == "single").count();
+    assert_eq!(unaffected.len(), 116 + emergency_single);
     for c in unaffected {
         let id = c["id"].as_str().unwrap();
         let mut g = reviewed_game(id);
