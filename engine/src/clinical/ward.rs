@@ -154,6 +154,7 @@ impl Game {
                         p.settled_score = treatment_score(p).0;
                         if unexpected == 0 {
                             p.clear_feedback(ClinicalFeedbackKind::Ward);
+                            self.naiwa_cue("laugh", i);
                             self.emit("change", Some(i), "首诊监护已完成，仍需留观治疗。".into());
                         } else {
                             self.corrective(i, ClinicalFeedbackKind::Ward, format!(
@@ -280,6 +281,9 @@ impl Game {
             text.push_str("；所选留观用药未取得有效分。");
         }
         if complete {
+            if invalid_count == 0 {
+                self.naiwa_cue("laugh", i);
+            }
             self.patients[i].clear_feedback(ClinicalFeedbackKind::Ward);
             self.emit("change", Some(i), text);
         } else {

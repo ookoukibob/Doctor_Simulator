@@ -732,3 +732,115 @@ html.reduce-motion .game-shell button.idle-action-nudge { animation:none; transf
 @media (prefers-reduced-motion:reduce) {
     .game-shell button.idle-action-nudge { animation:none; transform:none; filter:none; }
 }
+
+/* Original Naiwa artwork stays smooth; the unlock frame uses the game's pixel UI. */
+.portrait--naiwa { aspect-ratio:1 / 1; object-fit:contain; box-sizing:border-box; user-select:none; image-rendering:auto; }
+.patient-name .portrait--naiwa,.review-detail-head .portrait--naiwa { padding:3px; }
+.portrait--naiwa[data-face="F0"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f0.png"); }
+.portrait--naiwa[data-face="F1"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f1.png"); }
+.portrait--naiwa[data-face="F2"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f2.png"); }
+.portrait--naiwa[data-face="F3"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f3.png"); }
+.portrait--naiwa[data-face="F4"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f4.png"); }
+.portrait--naiwa[data-face="F5"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f5.png"); }
+.portrait--naiwa[data-face="F6"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f6.png"); }
+.portrait--naiwa[data-face="F7"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f7.png"); }
+.portrait--naiwa[data-face="F8"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f8.png"); }
+.portrait--naiwa[data-face="F9"] { --naiwa-face-asset: url("../assets/images/faces/naiwa-f9.png"); }
+
+.naiwa-skin-option { display:flex; flex:1 1 auto; flex-direction:column; align-items:stretch; max-width:100%; min-width:0; gap:5px; }
+.naiwa-skin-option .seg-btn { display:flex; align-items:center; justify-content:center; gap:5px; white-space:normal; }
+.naiwa-skin-option .seg-btn:disabled { opacity:1; cursor:not-allowed; color:inherit; }
+.naiwa-skin-option .seg-btn img { width:40px;height:40px;object-fit:contain;image-rendering:auto; }
+.naiwa-skin-option small { font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+.modal-panel--naiwa-unlock { border-radius:0!important; border:4px solid var(--midnight); box-shadow:0 6px 0 var(--midnight),0 0 0 3px var(--gold); }
+.naiwa-unlock-art { display:block; margin:.5rem auto; width:min(128px,35vw); aspect-ratio:1;object-fit:contain;image-rendering:auto; }
+.modal-panel--naiwa-unlock .modal-body { text-align:center; }
+.settings-row:has(.naiwa-skin-option) { flex-direction:column;align-items:stretch; }
+.settings-row .segmented:has(.naiwa-skin-option) {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; max-width:100%;
+    margin-left:0; gap:4px; align-items:stretch;
+}
+.settings-row .segmented:has(.naiwa-skin-option) > button { min-width:0;white-space:normal; }
+.settings-row .naiwa-skin-option { grid-column:1 / -1; }
+
+/* Announcement typography uses local, licensed subset assets only. */
+@font-face {
+    font-family:"Naiwa Brush"; src:url("../assets/fonts/naiwa-brush.woff2") format("woff2");
+    font-style:normal; font-weight:400; font-display:swap;
+}
+@font-face {
+    font-family:"Naiwa Mincho"; src:url("../assets/fonts/naiwa-mincho.woff2") format("woff2");
+    font-style:normal; font-weight:400; font-display:swap;
+}
+#modalBackdrop:has(> .modal-panel--announcement) {
+    align-items:center;justify-content:center;padding:0;
+}
+#modalBackdrop > .modal-panel--announcement {
+    box-sizing:border-box; width:min(94vw, 148dvh, 1000px); max-width:none;
+    height:auto; max-height:none; aspect-ratio:16 / 9;
+    margin:0; padding:0; position:relative; display:block;
+    container-type:inline-size; overflow:hidden;
+    background:#fffdf5; color:#181512;
+    border:1px solid #dcd5c4; border-radius:8px;
+    animation:fadeIn .15s ease-out;
+}
+.announcement-paper {
+    position:absolute; inset:0; overflow:hidden; padding:2.2% 3.5%;
+    box-sizing:border-box; display:grid;
+    grid-template-rows:22% 15% minmax(0,1fr) 19%;
+    align-items:center; justify-items:center;
+    text-align:center; gap:0;
+}
+.announcement-title {
+    margin:0; font-family:"Naiwa Brush","Yu Kyokasho","Kaiti SC",KaiTi,serif;
+    font-weight:400; font-size:9.6cqw; line-height:1.05; white-space:nowrap;
+    color:#171411;
+}
+.announcement-text { width:100%; align-self:center; }
+.announcement-text p {
+    margin:0; font-family:"Naiwa Mincho","Yu Mincho","Songti SC",SimSun,serif;
+    font-size:2.4cqw; line-height:1.45; font-weight:400; color:#181512;
+}
+.announcement-naiwa {
+    display:block; width:auto; height:100%; max-width:55%; min-height:0;
+    object-fit:contain; image-rendering:auto; user-select:none;
+}
+#announcementDone {
+    display:block; align-self:center; justify-self:center;
+    min-width:22%; min-height:0; height:min(100%,44px);
+    padding:0 3cqw; font-size:clamp(11px,2.8cqw,22px);
+    line-height:1; margin:0; cursor:pointer;
+}
+#announcementDone:disabled { opacity:.68; cursor:default; }
+.announcement-stamp {
+    position:absolute; right:13%; bottom:15%; width:20%; aspect-ratio:1;
+    opacity:0; color:#ca292c; pointer-events:none; transform-origin:50% 50%;
+}
+.announcement-stamp svg { width:100%; height:100%;display:block; }
+.announcement-stamping .announcement-stamp {
+    animation:announcement-stamp-flight 150ms linear both;
+}
+@keyframes announcement-stamp-flight {
+    0% { opacity:.15; transform:translateY(-5.5cqw) scale(2.2) rotate(-18deg); filter:blur(3px) drop-shadow(7px 8px 5px #ba20204a); }
+    58.333333% { opacity:.88; transform:translateY(-1.1cqw) scale(1.24) rotate(-5deg); filter:blur(.6px) drop-shadow(2px 2px 1px #ba202033); }
+    100% { opacity:.9; transform:translateY(0) scale(1) rotate(0); filter:none; }
+}
+#modalBackdrop > .modal-panel--announcement.announcement-impact { animation:announcement-impact-shake 100ms ease-out both; }
+@keyframes announcement-impact-shake {
+    0%,100% { transform:translate(0,0); }
+    20% { transform:translate(3px,-1px); }
+    45% { transform:translate(-3px,1px); }
+    70% { transform:translate(1px,0); }
+}
+@keyframes announcement-stamp-reduced {
+    from { opacity:0; transform:none; filter:none; }
+    to { opacity:.9; transform:none; filter:none; }
+}
+html.reduce-motion .announcement-stamping .announcement-stamp { animation:announcement-stamp-reduced 100ms ease-out both!important; }
+html.reduce-motion .modal-panel--announcement.announcement-impact { animation:none!important; }
+@media (prefers-reduced-motion:reduce) {
+    .announcement-stamping .announcement-stamp { animation:announcement-stamp-reduced 100ms ease-out both!important; }
+    .modal-panel--announcement.announcement-impact { animation:none!important; }
+}
+html[lang="en"] .announcement-title { font-size:6.2cqw; }
+html[lang="en"] .announcement-text p { font-size:1.55cqw; }

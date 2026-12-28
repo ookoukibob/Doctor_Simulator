@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 
 const {launchClinicBrowser,createClinicContext,settleAction} = require('../support/browser.cjs');
 const assert = require('node:assert/strict');
@@ -103,7 +104,7 @@ async function run(browser, width, height) {
         assert.equal((await state()).patient.correct, correct);
     };
     try {
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         await click('#btnCampaign');
         await click('[data-diff=easy]');
         await click('#btnDiffNext');
@@ -134,7 +135,7 @@ async function run(browser, width, height) {
                 localStorage.setItem(key, JSON.stringify(template));
                 return c;
             }, {key,id,ward,template,slot,extra});
-            await page.reload();
+            await page.reload();await dismissStartupAnnouncement(page);
             await click('#btnContinue');
             await page.waitForSelector('#btnDoctor');
             await click(`[data-slot="${slot}"]`);

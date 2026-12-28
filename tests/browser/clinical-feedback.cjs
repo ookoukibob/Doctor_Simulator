@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Real offline browser regression: isolated contexts and synthetic save fixtures only.
 'use strict';
 const {launchClinicBrowser,createClinicContext,settleAction} = require('../support/browser.cjs');
@@ -15,8 +16,8 @@ async function run(browser,width,height){
     const correction=page.locator('.clinical-correction');
     const state=()=>page.evaluate(()=>snapshot.patients[0]);
     const readCorrection=async re=>{assert(await correction.isVisible(),'latest correction must be visible: '+re);assert.match(await correction.innerText(),re)};
-    const reload=async()=>{await page.reload();await click('#btnContinue');await page.waitForSelector('#btnDoctor');await click('[data-slot="wd-01"]');if(touch)await page.waitForSelector('#leftNarrative.drawer-open');await page.waitForSelector('#btnDrug')};
-    await page.goto(url);await click('#btnCampaign');await click('[data-diff=hard]');await click('#btnDiffNext');await click('[data-dept=general_surgery]');await click('#btnDeptNext');await click('#btnTutorialDecline');await click('#btnStartShift');await page.waitForSelector('#btnDoctor');await settle();
+    const reload=async()=>{await page.reload();await dismissStartupAnnouncement(page);await click('#btnContinue');await page.waitForSelector('#btnDoctor');await click('[data-slot="wd-01"]');if(touch)await page.waitForSelector('#leftNarrative.drawer-open');await page.waitForSelector('#btnDrug')};
+    await page.goto(url);await dismissStartupAnnouncement(page);await click('#btnCampaign');await click('[data-diff=hard]');await click('#btnDiffNext');await click('[data-dept=general_surgery]');await click('#btnDeptNext');await click('#btnTutorialDecline');await click('#btnStartShift');await page.waitForSelector('#btnDoctor');await settle();
     const template=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
     async function seed(id,hints=false,extras={}){
         const c=await page.evaluate(({key,template,id,hints,extras})=>{
@@ -80,7 +81,7 @@ async function run(browser,width,height){
             const row=page.locator('[data-referring-patient="0"]');
             assert(await row.isVisible());assert.match(await row.innerText(),/预计.*完成/);
             const due=away.pending_referral.due_at;
-            await page.reload();await click('#btnContinue');await page.waitForSelector('[data-referring-patient]');
+            await page.reload();await dismissStartupAnnouncement(page);await click('#btnContinue');await page.waitForSelector('[data-referring-patient]');
             assert.equal((await state()).pending_referral.due_at,due);
             if(touch)await click('#btnMobileMore');await click('#btnWait');await settle();
             assert.equal((await state()).status,'active');assert.equal(await row.count(),0);

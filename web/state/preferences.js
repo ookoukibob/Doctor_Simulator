@@ -50,6 +50,7 @@ function applyConfirmedSettings(view, action) {
         loadPreferences();
         if (view.options && gameState.screen === 'game') syncView(snapshot);
         const changed = key => previous[key] !== gameState.settings[key];
+        if (typeof naiWaSfx !== 'undefined') naiWaSfx.syncVolume();
         if (changed('music') || changed('musicVolume')) {
             if (typeof audioEngine !== 'undefined') {
                 if (!gameState.settings.music) audioEngine.stopMusic();

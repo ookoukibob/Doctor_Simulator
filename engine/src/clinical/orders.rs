@@ -253,6 +253,7 @@ impl Game {
                 self.emit("change", Some(i), format!("{base}{warning}"));
             } else {
                 p.clear_feedback(ClinicalFeedbackKind::Treatment);
+                self.naiwa_cue("laugh", i);
                 self.emit("change", Some(i), base);
             }
             return;
@@ -376,6 +377,7 @@ impl Game {
         } else {
             p.clear_feedback(ClinicalFeedbackKind::Treatment);
             p.clear_feedback(ClinicalFeedbackKind::Referral);
+            self.naiwa_cue("laugh", i);
             self.emit("change", Some(i), result);
         }
     }

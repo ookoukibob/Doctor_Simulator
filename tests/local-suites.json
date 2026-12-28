@@ -64,7 +64,8 @@
     ["browser/ui-screen-characterization.cjs"],
     ["browser/playtest-ui-contracts.cjs"],
     ["browser/history-notification-browser.cjs"],
-    ["browser/idle-clinical-hint.cjs"]
+    ["browser/idle-clinical-hint.cjs"],
+    ["browser/naiwa-browser.cjs"]
   ],
   "observations": [
     ["observations/characterization-baseline.cjs"],

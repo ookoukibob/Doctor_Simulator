@@ -83,6 +83,7 @@ impl Game {
             p.report["grade"].as_str().unwrap()
         );
         p.monitor = create_monitor(p, self.now, easy, op);
+        let naiwa_success = p.correct == Some(true) && !unstable && p.monitor["shouldDeteriorate"] == false;
         p.status = "discharged".into();
         p.pending_exams.clear();
         p.slot.clear();
@@ -121,6 +122,7 @@ impl Game {
         // Only a direct discharge includes the same-instant queue reconciliation;
         // the discharge inside expedited admission has its own patient-local receipt.
         let original = format!("{summary} · 当班净变化 {initial_net:+} · 总分 {initial_score_net:+}");
+        if naiwa_success { self.naiwa_cue("hola", i); }
         self.emit("followup", Some(i), original.clone());
         let notice_id = self.next_notice_id;
         if direct {

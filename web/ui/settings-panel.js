@@ -109,7 +109,8 @@ function buildSettingsItems(windowMode) {
         skin: [
             { key: 'patientFaceSkin', label: t('settings.patientFaceSkin'), type: 'segmented', note: t('settings.patientFaceSkinNote'), values: [
                 { value: 'zhapi', label: t('settings.faceSkin.zhapi') },
-                { value: 'pixel', label: t('settings.faceSkin.pixel') }
+                { value: 'pixel', label: t('settings.faceSkin.pixel') },
+                { value: 'naiwa', label: t('settings.faceSkin.naiwa') }
             ] }
         ],
         general: [
@@ -165,6 +166,11 @@ function renderSettingsItem(item, form) {
         let segHtml = '';
         item.values.forEach(entry => {
             const v = entry.value;
+            if (item.key === 'patientFaceSkin' && v === 'naiwa') {
+                const locked = !snapshot?.naiwa_unlocked;
+                segHtml += `<div class="naiwa-skin-option"><button type="button" class="seg-btn ${val===v?'selected':''}" data-seg-key="${item.key}" data-seg-val="naiwa" ${locked?'disabled aria-disabled="true"':''} aria-describedby="naiwaSkinCondition"><img src="web/assets/images/faces/naiwa-f0.png" alt="" draggable="false"> ${locked ? pixel('lock') : ''}${escapeHtml(entry.label)}</button><small id="naiwaSkinCondition">${escapeHtml(t(locked ? 'naiwa.condition' : 'naiwa.unlocked'))}</small></div>`;
+                return;
+            }
             segHtml += `<button class="seg-btn ${val===v?'selected':''}" data-seg-key="${item.key}" data-seg-val="${escapeHtml(String(v))}" ${item.numeric ? 'data-seg-num="1"' : ''}>${escapeHtml(entry.label)}</button>`;
         });
         return `<div class="settings-row settings-row--segmented">
@@ -240,6 +246,7 @@ function bindSettingsPanel(panel) {
         btn.addEventListener('click', () => {
             const key = btn.dataset.segKey;
             const val = btn.dataset.segNum === '1' ? parseInt(btn.dataset.segVal, 10) : btn.dataset.segVal;
+            if (key === 'patientFaceSkin' && val === 'naiwa' && !snapshot?.naiwa_unlocked) return;
             saveSettings({[key]:val});
         });
     });

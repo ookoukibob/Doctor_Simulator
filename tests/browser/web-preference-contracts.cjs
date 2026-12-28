@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -47,7 +48,7 @@ async function failOnce(page) {
 async function boot(context) {
     const page=await context.newPage();
     page.setDefaultTimeout(12000);
-    await page.goto(url);
+    await page.goto(url);await dismissStartupAnnouncement(page);
     await page.waitForSelector('#btnCampaign');
     return page;
 }
@@ -140,7 +141,7 @@ async function queuedTest(context) {
     await click(p,'[data-setting=hintsEnabled]');
     let s=await assertSetting(p,'hintsEnabled',true);
     assert.equal(s.used,true);assert.equal(s.diskUsed,true);
-    await p.reload();await p.waitForSelector('#btnContinue:enabled');await settle(p);
+    await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnContinue:enabled');await settle(p);
     await assertSetting(p,'hintsEnabled',true);
     await assertSetting(p,'abbrevTipsEnabled',!initial.ui.abbrevTipsEnabled);
     await p.close();
@@ -158,7 +159,7 @@ async function staleTest(context) {
     assert.match(await stale.locator('.modal-panel').innerText(),/其他页面/);
     assert.deepEqual([s.ui.hintsEnabled,s.engine.hintsEnabled,s.disk.hintsEnabled],[true,true,false]);
     assert.equal(await owner.evaluate(k=>localStorage.getItem(k),key),raw);
-    await stale.reload();await stale.waitForSelector('#btnContinue:enabled');await settle(stale);
+    await stale.reload();await dismissStartupAnnouncement(stale);await stale.waitForSelector('#btnContinue:enabled');await settle(stale);
     await assertSetting(stale,'hintsEnabled',false);
     await owner.close();await stale.close();
 }
@@ -179,7 +180,7 @@ async function audioTest(context) {
     await assertSetting(p,'music',before.music);
     assert.equal(await p.locator('#btnHudMusic').evaluate(e=>e.classList.contains('is-muted')),!before.music);
     await close(p);await click(p,'#btnHudMusic');await assertSetting(p,'music',!before.music);
-    await p.reload();await p.waitForSelector('#btnContinue:enabled');await settle(p);
+    await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnContinue:enabled');await settle(p);
     await assertSetting(p,'music',!before.music);await assertSetting(p,'masterVolume',36);
     await p.close();
 }
@@ -192,7 +193,7 @@ async function zoomTest(context) {
         console.log('zoom',val,s.zoom);
         assert.equal(s.zoom,val/100,'CSS zoom must match confirmed scale, including same value');
     }
-    await p.reload();await p.waitForSelector('#btnCampaign');await settle(p);
+    await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnCampaign');await settle(p);
     assert.equal((await state(p)).zoom,1.25,'reload uses saved zoom');
     await settings(p,'display');await failOnce(p);
     await click(p,'[data-seg-key=fontScale][data-seg-val="100"]');
@@ -208,7 +209,7 @@ async function notificationTest(browser) {
             await click(p,'[data-setting=keepUnreadInStack]');
             if(!enable) await click(p,'[data-setting=keepUnreadInStack]');
             await assertSetting(p,'keepUnreadInStack',enable);await close(p);
-            await p.reload();await p.waitForSelector('#btnCampaign');await settle(p);
+            await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnCampaign');await settle(p);
             await assertSetting(p,'keepUnreadInStack',enable);
             await start(p);
             const n=await p.evaluate(()=>{
@@ -267,7 +268,7 @@ async function skinTest(context) {
     await close(p);
     assert.equal(await p.locator('.slot-face svg.portrait').count()>0,true,'pixel skin restores SVG portraits');
     assert.equal(await p.locator('.patient-name svg.portrait').count(),1);
-    await p.reload();await p.waitForSelector('#btnContinue:enabled');await settle(p);
+    await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnContinue:enabled');await settle(p);
     await assertSetting(p,'patientFaceSkin','pixel');
     await click(p,'#btnContinue');
     await p.waitForSelector('#btnHudSettings');
@@ -276,7 +277,7 @@ async function skinTest(context) {
     await settings(p,'skin');
     await click(p,'[data-seg-key=patientFaceSkin][data-seg-val="zhapi"]');
     await assertSetting(p,'patientFaceSkin','zhapi');
-    await p.reload();await p.waitForSelector('#btnContinue:enabled');await settle(p);
+    await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnContinue:enabled');await settle(p);
     await assertSetting(p,'patientFaceSkin','zhapi');
     await p.close();
 }

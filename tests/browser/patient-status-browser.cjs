@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Regression for the reported case. Offline context uses a synthetic game save only.
 'use strict';
 const assert=require('node:assert/strict');
@@ -18,10 +19,10 @@ async function run(browser,width,height){
             assert.equal(await page.locator('[data-slot="wd-01"] .slot-label').textContent(),expected);
         };
         const resume=async()=>{
-            await page.reload(); await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
+            await page.reload();await dismissStartupAnnouncement(page); await click('#btnContinue'); await page.waitForSelector('#btnDoctor');
             await click('[data-slot="wd-01"]'); await page.waitForSelector('#btnReassessment');
         };
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         for(const s of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext','#btnTutorialDecline','#btnStartShift'])await click(s);
         await page.waitForSelector('#btnDoctor'); await settle();
         const choice=await page.evaluate(key=>{

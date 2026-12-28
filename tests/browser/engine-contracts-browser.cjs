@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Exercise actual page bridge and actual receipt details with the audit's fixed random bytes.
 'use strict';
 const assert=require('node:assert/strict');
@@ -14,7 +15,7 @@ const key='com.antares.clinic-in-session.web.demo-v1';
         page.on('pageerror',e=>errors.push(e.message));
         page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
         await page.addInitScript(()=>Object.defineProperty(crypto,'getRandomValues',{value:array=>{array.fill(21);return array;}}));
-        await page.goto(url);await page.waitForSelector('#btnCampaign');await page.evaluate(()=>sequence);
+        await page.goto(url);await dismissStartupAnnouncement(page);await page.waitForSelector('#btnCampaign');await page.evaluate(()=>sequence);
         assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);
         const start = difficulty => act({kind:'start',mode:'campaign',level:1,department:'psychiatry',difficulty});
         async function act(action){await page.evaluate(async a=>{await dispatch(a);await sequence;},action);assert.deepEqual(errors,[]);}
@@ -43,7 +44,7 @@ const key='com.antares.clinic-in-session.web.demo-v1';
             state:[snapshot.now,snapshot.phase,snapshot.patients[0].status,snapshot.patients[0].exam_returning,snapshot.patients[0].pending_exams,snapshot.patients[0].exams]
         }),key);
         assert.deepEqual(before.state,[480,'handoff','examining',false,[],[]]);
-        await page.reload();await page.waitForSelector('#btnCampaign');await page.evaluate(()=>sequence);
+        await page.reload();await dismissStartupAnnouncement(page);await page.waitForSelector('#btnCampaign');await page.evaluate(()=>sequence);
         const after=await page.evaluate(key=>({
             exact:localStorage.getItem(key),
             state:[snapshot.now,snapshot.phase,snapshot.patients[0].status,snapshot.patients[0].exam_returning,snapshot.patients[0].pending_exams,snapshot.patients[0].exams]

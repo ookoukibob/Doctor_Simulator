@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Real game actions in isolated offline Chrome; seed only a single initial case
 // and the random value for the existing discharge recurrence.
 'use strict';
@@ -23,7 +24,7 @@ async function run(browser,width,height) {
         const ledger=()=>page.evaluate(()=>({score:snapshot.score,coins:snapshot.coins,rating:snapshot.rating,
             stats:snapshot.stats,report:snapshot.patients[0].report}));
         const load=async () => {
-            await page.reload();
+            await page.reload();await dismissStartupAnnouncement(page);
             await click('#btnContinue');
             await page.waitForSelector('#btnDoctor');
         };
@@ -60,7 +61,7 @@ async function run(browser,width,height) {
             await page.waitForSelector('#reviewPatientChart');
             assert.deepEqual(await ledger(),before,'review must not settle or score a visit');
         };
-        await page.goto(url);
+        await page.goto(url);await dismissStartupAnnouncement(page);
         for(const sel of ['#btnCampaign','[data-diff=hard]','#btnDiffNext','[data-dept=psychiatry]',
             '#btnDeptNext','#btnTutorialDecline','#btnStartShift']) await click(sel);
         await page.waitForSelector('#btnDoctor'); await settle();

@@ -100,8 +100,10 @@ function portrait(p) {
     const rawFace = p?.faceId ?? p?.face;
     const rawTier = p?.severityTier ?? p?.severity ?? 2;
     const faceId = typeof getDisplayFace === 'function' ? getDisplayFace(rawFace, rawTier) : (rawFace || 'F2');
-    const src = ZHAPI_FACE_IMAGES[faceId] || ZHAPI_FACE_IMAGES.F2;
-    return `<img class="portrait portrait--zhapi" data-face="${escapeHtml(faceId)}" src="${src}" alt="" aria-hidden="true" draggable="false">`;
+    const nai = skin === 'naiwa';
+    const safeFace = Object.hasOwn(ZHAPI_FACE_IMAGES, faceId) ? faceId : 'F2';
+    const src = nai ? `web/assets/images/faces/naiwa-${safeFace.toLowerCase()}.png` : ZHAPI_FACE_IMAGES[safeFace];
+    return `<img class="portrait portrait--${nai ? 'naiwa' : 'zhapi'}" data-face="${escapeHtml(faceId)}" src="${src}" alt="" aria-hidden="true" draggable="false">`;
 }
 
 // Only route shortcuts to visible, enabled controls. Modal forms keep native text and keyboard handling.

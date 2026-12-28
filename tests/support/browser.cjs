@@ -25,6 +25,15 @@ async function clickAndSettle(page, selector, options={}) {
     await page.click(selector,options);
     await settleAction(page);
 }
+// Actual startup announcement is dismissed only in tests that are not studying
+// it. A storage/recovery error keeps priority and remains visible to the test.
+async function dismissStartupAnnouncement(page) {
+    await page.waitForFunction(() => typeof startupAnnouncementSeen !== 'undefined' &&
+        (startupAnnouncementSeen || document.querySelector('#btnRetryLoad, .modal-panel:not(.modal-panel--announcement)')));
+    if (!await page.locator('#announcementDone').isVisible()) return;
+    await page.locator('#announcementDone').click();
+    await page.locator('#announcementDone').waitFor({state:'detached'});
+}
 async function openClinicPage({browser, context, contextOptions={}, fixture, url=clinicUrl}={}) {
     if (!browser && !context) throw Error('browser or explicit shared context required');
     const ownsContext = !context;
@@ -34,6 +43,7 @@ async function openClinicPage({browser, context, contextOptions={}, fixture, url
         page = await ctx.newPage();
         if (fixture) await fixture(page,ctx);
         await page.goto(url);
+        await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
         await settleAction(page);
         return {
@@ -49,4 +59,4 @@ async function openClinicPage({browser, context, contextOptions={}, fixture, url
         throw error;
     }
 }
-module.exports = {clinicUrl,launchClinicBrowser,createClinicContext,settleAction,clickAndSettle,openClinicPage};
+module.exports = {dismissStartupAnnouncement,clinicUrl,launchClinicBrowser,createClinicContext,settleAction,clickAndSettle,openClinicPage};

@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 const {launchClinicBrowser,createClinicContext} = require('../support/browser.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -27,7 +28,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
         async function open() {
             const tab = await context.newPage();
             tab.setDefaultTimeout(10000);
-            await tab.goto(url);
+            await tab.goto(url);await dismissStartupAnnouncement(tab);
             await tab.waitForSelector('#btnCampaign');
             return tab;
         }
@@ -45,7 +46,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
         const rawSave = () => p.evaluate(k => localStorage.getItem(k), key);
         const won = await rawSave();
         assert.equal((await act(loser,{kind:'view'})).phase,'menu', 'loser must not commit its start');
-        await loser.reload();
+        await loser.reload();await dismissStartupAnnouncement(loser);
         await loser.waitForSelector('#btnContinue:enabled');
         assert.equal(await rawSave(),won,'reload must not save');
         await act(loser,{kind:'settings',settings:{masterVolume:41}});
@@ -53,7 +54,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
         assert.equal(recovered.now,before.now); assert.equal(recovered.mode,before.mode);
         assert.equal(recovered.settings.masterVolume,41,'reloaded loser may edit the winning state');
         await q.close();
-        await p.reload();
+        await p.reload();await dismissStartupAnnouncement(p);
         await p.waitForSelector('#btnCampaign');
         await act(p,start);
         const base = await save();
@@ -67,7 +68,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
 
         const noLock = await context.newPage();
         await noLock.addInitScript(() => Object.defineProperty(navigator,'locks',{value:undefined}));
-        await noLock.goto(url);
+        await noLock.goto(url);await dismissStartupAnnouncement(noLock);
         const raw = await rawSave();
         assert.equal((await act(noLock,{kind:'view'})).now,newer.now);
         await assert.rejects(act(noLock,{kind:'standby_until_event'}),/不支持安全的多标签页存档锁定/);
@@ -100,7 +101,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
                 Storage.prototype.getItem = () => { throw new DOMException('denied','SecurityError'); };
             }
         });
-        await denied.goto(url);
+        await denied.goto(url);await dismissStartupAnnouncement(denied);
         await denied.waitForSelector('#btnRetryLoad, .modal-panel');
         assert.equal(await denied.locator('#appRoot #btnRetryLoad').count(),1);
         assert.deepEqual(await save(),disk);
@@ -144,12 +145,12 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
                 }
             },withoutLocks);
             tab.setDefaultTimeout(10000);
-            await tab.goto(url);
+            await tab.goto(url);await dismissStartupAnnouncement(tab);
             await readTutorialBoot(tab);
             return tab;
         }
         const lessonTab=await tutorialTab(false);
-        await lessonTab.reload();
+        await lessonTab.reload();await dismissStartupAnnouncement(lessonTab);
         await readTutorialBoot(lessonTab);
         const lessonReadOnly=await tutorialTab(true);
         assert.equal((await act(lessonReadOnly,{kind:'view'})).tutorial,true);
@@ -162,12 +163,12 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
         assert.deepEqual(await lessonTab.evaluate(()=>window.observedLocks),['clinic-save']);
         assert.deepEqual(await lessonTab.evaluate(()=>window.actionErrors),[]);
         await lessonTab.close();
-        await p.reload();
+        await p.reload();await dismissStartupAnnouncement(p);
         await p.waitForSelector('#btnContinue:enabled');
 
         const load = async game => {
             await p.evaluate(([k,v]) => localStorage.setItem(k,JSON.stringify(v)),[key,game]);
-            await p.reload();
+            await p.reload();await dismissStartupAnnouncement(p);
             await p.click('#btnContinue');
             await p.waitForSelector('#btnDoctor');
         };
@@ -178,7 +179,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
         const cases = (await act(p,{kind:'view'})).cases;
         await p.evaluate(([k,v]) => localStorage.setItem(k,JSON.stringify(v)),
             [key,{...base,settings:{...base.settings,language:'en'}}]);
-        await p.reload();
+        await p.reload();await dismissStartupAnnouncement(p);
         await click('#btnCampaign');
         assert.equal(await p.locator('#btnDiffNext').innerText(),'Next');
         assert.match(await p.evaluate(() => t('settings.languageNote')), /partial/i);
@@ -209,7 +210,7 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
         const settledBytes=await rawSave();
         await assert.rejects(act(p,{kind:'ward_plan',i:0,choices:[wardCase.wardPlan.options[0].id]}),/已完成留观处置/);
         assert.equal(await rawSave(),settledBytes,'completed treatment cannot score twice');
-        await p.reload();
+        await p.reload();await dismissStartupAnnouncement(p);
         await click('#btnCampaign');
         await click('#btnDiffNext');
         await p.focus('[data-dept="psychiatry"]');

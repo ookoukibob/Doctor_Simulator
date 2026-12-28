@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // Disposable unlocked campaign profile, otherwise real stage 8 spawn, UI and shipped WASM.
 // No injected diagnoses, completed reports, scoring, clock advances or server access.
 'use strict';
@@ -33,9 +34,9 @@ async function run(browser, difficulty, mobile, retry, extraDrug=false) {
     fixture.act({kind:'settings',settings:difficulty==='easy' ? {} : {hintsEnabled:false}});
     const save = JSON.parse(fixture.saved);
     save.unlocked=8;
-    await page.goto(clinicUrl);
+    await page.goto(clinicUrl);await dismissStartupAnnouncement(page);
     await page.evaluate(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),{key:SAVE_KEY,save});
-    await page.reload();
+    await page.reload();await dismissStartupAnnouncement(page);
     for (const s of ['#btnCampaign','[data-diff="'+difficulty+'"]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext']) await tap(s);
     if (await page.locator('#btnTutorialDecline').isVisible()) await tap('#btnTutorialDecline');
     await tap('#btnStartShift'); await page.waitForSelector('#btnDoctor');
@@ -110,7 +111,7 @@ async function run(browser, difficulty, mobile, retry, extraDrug=false) {
     await tap('#wardPlanConfirm');
     await checkWaiting();
     const due=(await p()).ward_plan_due_at;
-    await page.reload(); await tap('#btnContinue'); await page.waitForSelector('#btnDoctor'); await open();
+    await page.reload();await dismissStartupAnnouncement(page); await tap('#btnContinue'); await page.waitForSelector('#btnDoctor'); await open();
     assert.equal((await p()).ward_plan_due_at,due); await checkWaiting(); await waitUntilSettled();
     if (extraDrug) {
       const failed=await p(); assert.deepEqual([failed.ward_plan_result.medication,failed.ward_plan_result.care],[0,10]);

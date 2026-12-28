@@ -9,6 +9,7 @@ mod action;
 mod clinical;
 mod doctor;
 mod options;
+mod naiwa;
 mod regimens;
 mod save;
 mod shift;
@@ -257,6 +258,16 @@ pub struct Game {
     progress: [i32; 8],
     unlocked: i32,
     #[serde(default)]
+    naiwa_progress_version: u32,
+    #[serde(default)]
+    naiwa_completed: std::collections::BTreeMap<String, std::collections::BTreeSet<i32>>,
+    #[serde(default)]
+    naiwa_unlocked: bool,
+    #[serde(default)]
+    naiwa_unlock_pending: bool,
+    #[serde(default, skip)]
+    naiwa_events: Vec<V>,
+    #[serde(default)]
     endless_best: i32,
     #[serde(default)]
     endless_deaths: i32,
@@ -315,6 +326,11 @@ impl Default for Game {
             stars: Default::default(),
             progress: Default::default(),
             unlocked: 1,
+            naiwa_progress_version: 1,
+            naiwa_completed: Default::default(),
+            naiwa_unlocked: false,
+            naiwa_unlock_pending: false,
+            naiwa_events: Vec::new(),
             endless_best: 0,
             endless_deaths: 0,
             recent_cases: Default::default(),
@@ -475,6 +491,7 @@ impl Game {
                 target.entry(k.clone()).or_insert_with(|| v.clone());
             }
         }
+        g.migrate_naiwa();
         // 旧版可能保存了强制双危重开局。保留患者、医嘱和进度，只撤销超出限制的危重状态。
         let expired = g.expire_current_critical_deadlines();
         let failed = g.phase == "fail";

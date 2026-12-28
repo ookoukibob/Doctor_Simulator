@@ -8,10 +8,12 @@ impl Game {
     pub fn apply(&mut self, a: &V) -> Result<(), String> {
         let kind = a["kind"].as_str().ok_or("缺少操作")?;
         self.last_feedback_events.clear();
+        self.naiwa_events.clear();
         match kind {
             "view" => {}
             "reset" => *self = Self::default(),
             "settings" => self.apply_settings_action(a)?,
+            "ack_naiwa_unlock" => self.naiwa_unlock_pending = false,
             "tutorial" => {
                 self.tutorial = a["enabled"] == true;
                 self.settings["tutorialPromptSeen"] = true.into();
@@ -40,6 +42,9 @@ impl Game {
 
     fn apply_settings_action(&mut self, a: &V) -> Result<(), String> {
         let input = a["settings"].as_object().ok_or("设置格式错误")?;
+        if input.get("patientFaceSkin").is_some_and(|v| v == "naiwa") && !self.naiwa_unlocked {
+            return Err("奶蛙皮肤尚未解锁".into());
+        }
         for (k, v) in input {
             let existing = &self.settings[k];
             let allowed_string = matches!(
@@ -58,7 +63,7 @@ impl Game {
                     )
                     | ("plainLabGuide", Some("auto" | "on" | "off"))
                     | ("language", Some("zh-CN" | "en"))
-                    | ("patientFaceSkin", Some("zhapi" | "pixel"))
+                    | ("patientFaceSkin", Some("zhapi" | "pixel" | "naiwa"))
             );
             if existing.is_boolean() && v.is_boolean()
                 || existing.is_number() && v.as_u64().is_some_and(|n| n <= 200)

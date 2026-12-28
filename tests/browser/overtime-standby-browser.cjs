@@ -1,3 +1,4 @@
+const {dismissStartupAnnouncement} = require('../support/browser.cjs');
 // User-facing single smart wait button and actual shipped WASM, isolated saves.
 'use strict';
 const assert=require('node:assert/strict');
@@ -14,7 +15,7 @@ async function run(browser,width,height){
   const click=s=>page.locator(s).first()[touch?'tap':'click']();
   const settle=()=>settleAction(page);
   const wait=async()=>{if(touch)await click('#btnMobileMore'); const b=page.locator('#btnWait');await b.waitFor({state:'visible'});assert(await b.isEnabled());assert.equal((await b.textContent()).trim(),'等待');assert.equal(await page.locator('#btnStandby15,#btnStandby30,#btnStandby60').count(),0);await click('#btnWait');await settle();};
-  await page.goto(url);for(const s of ['#btnCampaign','[data-diff=normal]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext','#btnTutorialDecline','#btnStartShift'])await click(s);
+  await page.goto(url);await dismissStartupAnnouncement(page);for(const s of ['#btnCampaign','[data-diff=normal]','#btnDiffNext','[data-dept=psychiatry]','#btnDeptNext','#btnTutorialDecline','#btnStartShift'])await click(s);
   await page.waitForSelector('#btnDoctor');await settle();
   const template=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
   const seed=async mode=>{
@@ -26,7 +27,7 @@ async function run(browser,width,height){
     if(mode==='exam-overtime')save={...save,now:1020,next_arrival:0,exam_overtime:true,patients:[{...patient,slot:'',status:'examining',spawn:1018,visit:1018,exam_followthrough:true,pending_exams:[{id:'tsh',due_at:1041}]}]};
     localStorage.setItem(key,JSON.stringify(save));
    },{key,template,mode});
-   await page.reload();await click('#btnContinue');await page.waitForSelector('#btnDoctor');await settle();
+   await page.reload();await dismissStartupAnnouncement(page);await click('#btnContinue');await page.waitForSelector('#btnDoctor');await settle();
   };
   await seed('exam');await wait();let result=await page.evaluate(()=>({now:snapshot.now,p:snapshot.patients[0],length:snapshot.patients.length}));assert.equal(result.now,507);assert.equal(result.p.status,'active');assert.equal(result.p.exams.length,2);assert.equal(result.length,1);
   await wait();result=await page.evaluate(()=>({now:snapshot.now,length:snapshot.patients.length}));assert.equal(result.now,508);assert.equal(result.length,2);

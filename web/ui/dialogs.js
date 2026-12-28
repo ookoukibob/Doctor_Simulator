@@ -49,6 +49,10 @@ function showModalHTML(html, options = {}) {
 }
 
 function closeModal() {
+    const openAnnouncement = document.querySelector('.modal-panel--announcement');
+    if (openAnnouncement && !openAnnouncement.classList.contains('announcement-confirmed')) return;
+    if (openAnnouncement) naiWaSfx.stopAnnouncement();
+    const unlockUserDismiss = document.querySelector('.modal-panel--naiwa-unlock') && !busy;
     const container = document.getElementById('modalContainer');
     if (container) container.innerHTML = '';
     if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
@@ -62,6 +66,96 @@ function closeModal() {
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
         audioEngine.syncMusicState();
     }
+    if (unlockUserDismiss) {
+        dispatch({kind:'ack_naiwa_unlock'});
+    } else if (typeof scheduleStartupDialogs === 'function') {
+        scheduleStartupDialogs();
+    }
+}
+
+// Only a successful initialization queues the announcement; never on ordinary
+// menu navigation or repeated engine views. Pending unlocks persist in Rust.
+// Each announcement is represented by one or more localized bullet keys.
+const startupAnnouncement = Object.freeze({
+    id: 'naiwa-introduction',
+    title: 'announcement.title',
+    items: ['announcement.recent']
+});
+let startupAnnouncementQueued = false;
+let startupAnnouncementSeen = false;
+let naiWaUnlockSoundPlayed = false;
+let startupDialogTimer = null;
+function queueStartupAnnouncement() {
+    if (!startupAnnouncementSeen) startupAnnouncementQueued = true;
+}
+function scheduleStartupDialogs() {
+    if (startupDialogTimer !== null) return;
+    startupDialogTimer = setTimeout(() => {
+        startupDialogTimer = null;
+        if (busy || !snapshot || document.querySelector('.modal-backdrop') || tutorialState.active) return;
+        if (startupAnnouncementQueued && !startupAnnouncementSeen) {
+            startupAnnouncementSeen = true;
+            startupAnnouncementQueued = false;
+            showModalHTML(`<div class="announcement-paper">
+                <h2 id="startupAnnouncementTitle" class="announcement-title">${escapeHtml(t(startupAnnouncement.title))}</h2>
+                <div class="announcement-text">${startupAnnouncement.items.map(key=>`<p>${escapeHtml(t(key))}</p>`).join('')}</div>
+                <img class="announcement-naiwa" src="web/assets/images/faces/naiwa-f0.png" alt="${escapeHtml(t('settings.faceSkin.naiwa'))}" draggable="false">
+                <button type="button" class="btn-primary announcement-done" id="announcementDone">${escapeHtml(t('announcement.ack'))}</button>
+                <div class="announcement-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="6"/><path fill="currentColor" d="M50 16 L60 39 L85 41 L66 57 L72 82 L50 69 L28 82 L34 57 L15 41 L40 39 Z"/></svg></div>
+                </div>`, {panelClass:'modal-panel--announcement'});
+            const panel = document.querySelector('.modal-panel--announcement');
+            panel.setAttribute('aria-labelledby','startupAnnouncementTitle');
+            const done = document.getElementById('announcementDone');
+            done.focus({preventScroll:true});
+            done.onclick = () => acknowledgeStartupAnnouncement(panel);
+            naiWaSfx.startAnnouncement();
+            return;
+        }
+        if (!snapshot.naiwa_unlock_pending) return;
+        showModalHTML(`<div class="modal-header"><h2 id="naiwaUnlockTitle">${escapeHtml(t('naiwa.unlockTitle'))}</h2><button class="modal-close" id="modalClose" aria-label="${escapeHtml(t('settings.done'))}">×</button></div>
+            <div class="modal-body"><img class="naiwa-unlock-art" src="web/assets/images/faces/naiwa-f0.png" alt="${escapeHtml(t('settings.faceSkin.naiwa'))}"><p>${escapeHtml(t('naiwa.unlockBody'))}</p></div>
+            <div class="modal-actions"><button class="btn-primary" id="naiwaUnlockDone">${escapeHtml(t('settings.done'))}</button></div>`, {panelClass:'modal-panel--naiwa-unlock'});
+        document.querySelector('.modal-panel--naiwa-unlock').setAttribute('aria-labelledby','naiwaUnlockTitle');
+        document.getElementById('modalClose').onclick = closeModal;
+        document.getElementById('naiwaUnlockDone').onclick = closeModal;
+        if (!naiWaUnlockSoundPlayed) {
+            naiWaUnlockSoundPlayed = true;
+            naiWaSfx.play('laugh');
+        }
+    }, 0);
+}
+
+// The impact event, not the initial click, plays the stamp. The fallback
+// only handles browsers that suppress CSS animationend. Both paths are one-shot.
+function acknowledgeStartupAnnouncement(panel) {
+    if (panel.classList.contains('announcement-stamping')) return;
+    const done = panel.querySelector('#announcementDone');
+    done.disabled = true;
+    done.setAttribute('aria-busy','true');
+    naiWaSfx.stopAnnouncement();
+    const reduced = typeof prefersReducedMotion === 'function' && prefersReducedMotion();
+    const flightMs = reduced ? 100 : 150;
+    const stamp = panel.querySelector('.announcement-stamp');
+    let impacted = false;
+    let fallback;
+    const impact = () => {
+        if (impacted) return;
+        impacted = true;
+        clearTimeout(fallback);
+        stamp.removeEventListener('animationend', onAnimationEnd);
+        panel.classList.add('announcement-impact');
+        naiWaSfx.play('stamp');
+        setTimeout(() => {
+            panel.classList.add('announcement-confirmed');
+            closeModal();
+        }, reduced ? 60 : 100);
+    };
+    const onAnimationEnd = e => {
+        if (e.target === stamp && ['announcement-stamp-flight','announcement-stamp-reduced'].includes(e.animationName)) impact();
+    };
+    stamp.addEventListener('animationend',onAnimationEnd);
+    panel.classList.add('announcement-stamping');
+    fallback = setTimeout(impact,flightMs + 40);
 }
 
 function isClinicalHintActive(kind = '') {

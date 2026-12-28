@@ -131,6 +131,7 @@ impl Game {
         }));
         if kind == "success" {
             p.clear_feedback(ClinicalFeedbackKind::Surgery);
+            self.naiwa_cue("laugh", i);
             self.emit("surgery_ok", Some(i), summary);
         } else {
             self.emit_clinical_feedback(i, ClinicalFeedbackKind::Surgery, summary, None, "surgery_warn");
