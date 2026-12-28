@@ -4092,11 +4092,13 @@ fn default_settings_enable_hints_and_skin_fields_with_legacy_save_compat() {
 }
 
 /// Cover the real campaign clock: no injected patient, edited due time, forced
-/// result, or direct settle_ward_plan() call. Waiting may stop for other patients.
+/// result, or direct settle_ward_plan() call. Isolate the scripted patient
+/// from randomly generated walk-ins; separate shift tests verify concurrent
+/// returns and terminal critical deaths while waiting.
 #[test]
 fn huang_ward_public_actions_return_report_and_score_across_difficulties() {
     fn order(g: &mut Game, kind: &str, choices: V) {
-        g.apply(&json!({"kind":kind,"i":0,"choices":choices})).unwrap();
+        g.apply(&json!({"kind":kind,"i":0,"choices":choices})).unwrap_or_else(|err| panic!("{kind} at {} in {} ({}): {err}", g.now, g.difficulty, g.phase));
     }
     fn wait_while(g: &mut Game, pending: impl Fn(&Patient) -> bool) {
         for _ in 0..128 {
@@ -4112,6 +4114,12 @@ fn huang_ward_public_actions_return_report_and_score_across_difficulties() {
         g.apply(&json!({"kind":"start","mode":"campaign","department":"psychiatry","difficulty":difficulty,"level":8})).unwrap();
         let c = g.patients[0].data();
         assert_eq!(c["id"], "psy_acute_toxic_delirium_huang");
+        assert_eq!(g.patients.len(), 3, "campaign opener retains all opening slots");
+        // This regression measures Huang’s actual public route, not triage of
+        // two unrelated random opening patients. Keep the real opener and clock;
+        // exclude unrelated walk-ins only in this test fixture.
+        g.patients.truncate(1);
+        g.next_arrival = 0;
         order(&mut g, "diagnosis", json!([c["correctDiagnosisId"]]));
         order(&mut g, "device", c["correctDeviceIds"].clone());
         order(&mut g, "admit", json!([]));
