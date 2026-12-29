@@ -437,6 +437,9 @@ body[data-scene] .menu-screen :is(.difficulty-btn,.dept-cell,.shift-route button
 .skill-balance { display:flex; align-items:center; gap:5px; margin-left:auto; margin-right:16px; font:bold 19px monospace; color:#844900; }
 .skill-card { --skill:#167f70; margin-top:14px; padding:14px 16px; border:1px solid #c1cfdc; border-left:5px solid var(--skill); border-radius:6px; background:#fbfdfd; }
 .skill-card.intuition { --skill:#b8730c; }
+.skill-card.intuition .skill-title b { color:#8e5909; }
+.exam-selected { max-height:min(7rem, 16vh); overflow:auto; margin:0 0 .4rem; padding:.35rem; border:1px solid var(--line); }
+.exam-selected button { margin:.15rem; }
 .skill-card.proficiency { --skill:#476cbe; }
 .skill-title,.skill-action { display:flex; align-items:center; gap:8px; }
 .skill-title .pixel-icon { color:var(--skill); font-size:20px; }
@@ -478,7 +481,10 @@ body[data-scene] .menu-screen :is(.difficulty-btn,.dept-cell,.shift-route button
     padding: 10px 12px; border-radius: 10px; background: var(--surface-alt, #f4f7f8);
     border: 1px solid var(--border, #d8e2e6); font-size: 13px;
 }
-.msgbox-item.is-clickable { cursor: pointer; }
+/* The row remains a list item. A full-row button also supports Tab, Space and Enter. */
+.msgbox-item.is-clickable { position:relative; cursor:pointer; }
+.msgbox-jump { position:absolute; inset:0; width:100%; border:0; border-radius:inherit; background:transparent; color:transparent; font-size:0; }
+.msgbox-jump:focus-visible { outline:2px solid var(--active, #0f766e); outline-offset:1px; }
 .msgbox-item.is-clickable:hover { border-color: var(--active, #0f766e); }
 .msgbox-item.kind-return_urgent, .msgbox-item.kind-surgery_warn { border-left: 3px solid var(--danger, #dc2626); }
 .msgbox-item.kind-change { border-left: 3px solid var(--warn, #d97706); }
@@ -525,6 +531,12 @@ body[data-scene] .menu-screen :is(.difficulty-btn,.dept-cell,.shift-route button
 /* 接诊栏保留一个可见入口，避免长病历把评估选项推到首屏之外。 */
 .game-shell .main-hud .action-buttons :is(#btnCareJump, #btnReassessment, #btnWardPlan,#btnWardWait) {
     grid-column:1 / -1;
+}
+/* The paired assessment entries occupy the same two-column row. A lone
+   entry or a ward-plan action keeps its original full-width presentation.
+   Narrow layouts retain their existing responsive column spans. */
+.game-shell .main-hud .action-buttons:where(:has(> #btnCareJump + #btnReassessment)) :is(#btnCareJump, #btnReassessment) {
+    grid-column:auto;
 }
 .game-shell .main-hud .action-buttons :is(#btnCareJump, #btnReassessment, #btnWardPlan,#btnWardWait):enabled {
     background:#e2f2ef; border-color:#288776; color:#124448;
@@ -778,7 +790,10 @@ html.reduce-motion .game-shell button.idle-action-nudge { animation:none; transf
 #modalBackdrop > .modal-panel--announcement {
     /* Use the same viewport-based unit for width and content metrics.
        Container-query font sizes can lag behind the panel during resize. */
-    --announcement-unit:min(.94vw, 1.48dvh, 10px);
+    /* At increased UI zoom the layout still reports unscaled viewport units.
+       Bound both axes before the fixed aspect ratio expands the panel. */
+    --announcement-zoom: max(1, var(--ui-zoom, 1));
+    --announcement-unit:min(.94vw / var(--announcement-zoom), 1.48dvh / var(--announcement-zoom), 10px);
     box-sizing:border-box; width:calc(100 * var(--announcement-unit)); max-width:none;
     height:auto; max-height:none; aspect-ratio:16 / 9;
     margin:0; padding:0; position:relative; display:block;

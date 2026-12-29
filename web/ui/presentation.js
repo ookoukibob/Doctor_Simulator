@@ -253,6 +253,8 @@ function selectPatient(patientId, slotKey) {
         openMobileDrawerState();
     }
     renderHUD();
+    // A jump removes the old DOM (including the message button or bed).
+    document.getElementById('leftNarrative')?.focus({preventScroll:true});
     if (typeof notifyTutorialAction === 'function') {
         notifyTutorialAction('select_patient', { patientId, slotKey });
     }
@@ -405,6 +407,13 @@ function currentReferralMonitoring(p) {
 
 // Navigation describes existing controls; it never chooses an order or dispatches a clinical action.
 function medicationNavigation(p, access = clinicalWorkflowView(p)) {
+    const navigation = describeMedicationNavigation(p, access);
+    const block = (p.examOvertime && clinicalActionBlock(p, 'physical'))
+        || clinicalButtonBlock(p, navigation.actionId);
+    return block ? {text:block} : navigation;
+}
+
+function describeMedicationNavigation(p, access) {
     const {reason,care} = access;
     if (access.inactive) return {text:'患者当前不在接诊中，暂不能开药。'};
     if (access.inSurgery) return {text:p.surgeryState?.phase === 'preparing' ? '术前准备中，暂不能开药。' : '手术进行中，暂不能开药。'};
@@ -428,6 +437,8 @@ function medicationNavigation(p, access = clinicalWorkflowView(p)) {
             return {text:'本病例无普通用药方案，可在「仪器」中处置。', actionId:'btnDevice', label:'打开仪器'};
         }
         if (care) {
+            const referralBlock = clinicalActionBlock(p, 'care');
+            if (referralBlock) return {text:referralBlock};
             // All current non-psychiatry catalogs are specialty catalogs; their care
             // submissions require a confirmed diagnosis. Psychiatry does not impose it.
             if (p.caseData.department !== 'psychiatry' && p.diagnosisCorrect !== true) {
@@ -742,20 +753,119 @@ const LAB_MEANINGS = [
     [/超声|CT|磁共振|造影|影像|X 线/, '对照症状位置，看看局部结构或血流有没有变化。']
 ];
 
-const LAB_SIGN = /[↑↓]+|动态上升|升高|增高|偏高|下降|降低|偏低|高于参考上限|低于参考下限|(?:超出|超过|低于|高于)正常范围|中重度|重度|明显受损|意识障碍|阳性|[（(][+＋]+[）)]|ST\s*段?(?:明显|持续性)?(?:抬高|压低)|减弱|增大|积液|梗死|出血|占位|狭窄|危急(?:值)?|异常|增多|减少|增厚|扩张|肿大|堵塞|闭塞|水肿|窦速|过速|过缓|受限|缺氧|不规则|不正常|血栓|结节|肿块|坏死|梗阻|贫血|(\d+(?:\.\d+)?)\s*→\s*(\d+(?:\.\d+)?)/gi;
+const LAB_SIGN = /[↑↓]+|动态上升|升高|增高|偏高|下降|降低|偏低|高于参考上限|低于参考下限|(?:超出|超过|低于|高于)正常范围|中重度|重度|现实检验受损|明显受损|意识障碍|阳性|[（(][+＋]+[）)]|ST\s*段?(?:明显|持续性)?(?:抬高|压低)|减弱|增大|积液|梗死|出血|占位|狭窄|危急(?:值)?|异常|增多|减少|增厚|扩张|肿大|堵塞|闭塞|水肿|窦速|过速|过缓|受限|缺氧|不规则|不正常|血栓|结节|肿块|坏死|梗阻|贫血|(\d+(?:\.\d+)?)\s*→\s*(\d+(?:\.\d+)?)/gi;
+// 只使用本次已回报的量表。练习不读取未开项目的结果，也不替玩家下诊断。
+const SCALE_REVIEW = {
+    phq9: ['情绪和兴趣', '回看情绪低落、兴趣减少的频率，再对照患者描述的睡眠和精力。'],
+    gad7: ['焦虑和担忧', '回看担忧是否难以控制，以及紧张是否影响日常活动。'],
+    panss: ['阳性、阴性和一般精神症状', '这里的阳性和阴性指不同类型的表现。分别核对异常体验、主动性和情感表达。'],
+    ymrs: ['躁狂表现', '把活动量、说话速度和睡眠需求与患者平时的状态对照。'],
+    ybocs: ['强迫观念与行为', '区分反复出现的想法和重复动作，再核对耗时与困扰程度。'],
+    mmse_moca: ['认知表现', '对照定向、记忆和注意表现，先确认使用的是哪种量表，避免直接混比分数。']
+};
+// The engine marks this exam completed even when the case has no authored value.
+function completedReportState(exam) {
+    const text = String(exam.result ?? '').trim();
+    if (text === '暂无检查结果') return 'missing';
+    if (!text || /已回报无值|未实施或未出值|检查结果已回报（示例）/.test(text)) return 'placeholder';
+    if (!Object.hasOwn(SCALE_REVIEW, exam.id)) return 'reported';
+    // A caveat about another scale or an optional interview does not invalidate a
+    // completed primary report. For partial PANSS retain observations, not a full quiz.
+    const own = exam.id.split('_');
+    const namedScales = s => s.toLowerCase().replace(/[-\s]/g,'').match(/phq9|gad7|panss|ybocs|ymrs|mmse|moca/g) || [];
+    const namesOwn = namedScales(text).some(name => own.includes(name));
+    const clauses = text.split(/[，,；;。\n]/).filter(clause => {
+        const mentioned = namedScales(clause);
+        return !/^\s*(?:补充|附加|可选)(?:家属)?(?:访谈|检查|条目)/.test(clause) &&
+            (!namesOwn || !mentioned.length || mentioned.some(name => own.includes(name)));
+    });
+    if (clauses.some(s => /无法(?:可靠)?完成|无法配合评估|无法可靠判定|不具备完成.{0,18}的条件|暂不适合直接按.{0,18}解读|测验结果不可靠|条目无法完整评定|条目多数无法引出|(?:条目|分量表|评分|问卷结果)[^，；。]{0,12}(?:未(?:评估|评定|评分|评|测(?:量)?|能评(?:估|定)?)|无法评(?:估|定)?|缺失|不完整)|(?:仅|只)(?:能)?(?:完成|评估|记录|评定)(?:部分|[阳阴]性)(?:量表|分量表|条目|项目)/.test(s)))
+        return 'limited';
+    if (clauses.some(s => /未施测|未实施|不适用|未采标本|未完成|未做|示例/.test(s))) return 'placeholder';
+    return 'reported';
+}
+function reviewableScales(patient) {
+    return patient.examsDone.filter(e => Object.hasOwn(SCALE_REVIEW, e.id) && typeof e.result === 'string' &&
+        completedReportState(e) === 'reported');
+}
+function openScaleReview(patient) {
+    const reports = reviewableScales(patient);
+    let index = 0, correct = 0;
+    function ask() {
+        const report = reports[index];
+        const ids = Object.keys(SCALE_REVIEW);
+        const pos = ids.indexOf(report.id);
+        const answers = [report.id, ids[(pos+1)%ids.length], ids[(pos+3)%ids.length]];
+        const shift = Math.floor(Math.random()*3);
+        answers.push(...answers.splice(0, shift));
+        showModal(`量表复盘 · ${index+1} / ${reports.length}`,
+            `${escapeHtml(report.displayName)} 主要评估哪方面？<br>练习不消耗班次时间，不影响得分。`,
+            answers.map(id => ({label:SCALE_REVIEW[id][0], action() {
+                const hit = id === report.id;
+                if (hit) correct++;
+                const [topic, note] = SCALE_REVIEW[report.id];
+                const last = ++index === reports.length;
+                showModal(hit ? '回答正确' : '再看一下这份报告',
+                    `<strong>${topic}</strong> · ${note}<br><br>本次回报 · ${escapeHtml(report.result)}<br><br>已答对 ${correct} / ${index} 题`,
+                    [{label:last ? '返回病历' : '下一题', action:last ? closeModal : ask}]);
+            }})));
+    }
+    if (reports.length) ask();
+}
+
+
+// A keyword anywhere in a narrative is not an overall verdict. Only a complete,
+// explicitly scoped conclusion gets a whole-report badge. Everything else stays neutral
+// at report level; explicit observations can still be highlighted within the source.
+function reportVerdict(exam, text) {
+    const line = text.trim().replace(/^【游戏模拟(?:检查|化验)】\s*/, '').replace(/[。.!！]+$/, '').trim();
+    const subject = /^(?:(?:本次|本项|该项|本份)?(?:检查|检验|报告|量表|评估)(?:结果|结论)?|(?:各|全部|所有)(?:项|指标|项目|条目))\s*[：:]?\s*(?:均|整体|总体)?\s*/;
+    let value = line.replace(subject,'');
+    // The catalog's full item name (or its own parenthesized label) can explicitly
+    // identify the entire current exam. Never infer from other analytes or subscales.
+    const names = String(exam.displayName || '').split(/[（(）)]/).map(x=>x.trim()).filter(x=>x.length>1).sort((a,b)=>b.length-a.length);
+    const scoped = line.replace(/^(?:本次|本项|该项)/,'');
+    const named = names.find(name=>scoped.toLowerCase().startsWith(name.toLowerCase()));
+    if (named) value = scoped.slice(named.length).replace(/^(?:面板|筛查|检查|检验|检测|评估)?(?:结果|结论)?\s*[：:]?\s*(?:均|整体|总体)?\s*/,'');
+    if (/^(?:正常(?:范围(?:内)?)?|在正常范围内?|在参考范围内|参考范围内|未见(?:明显)?异常|阴性)$/.test(value))
+        return 'normal';
+    if (/^(?:明确异常|异常|阳性|危急值)$/.test(value)) return 'abnormal';
+    return null;
+}
+// completedAt is historical. Today's skills can change the projected time
+// for a new order, so never use that projection as time already spent.
+function missingReportText(exam) {
+    const en = gameState.settings.language === 'en';
+    const at = Number.isFinite(exam.completedAt) ? formatTime(exam.completedAt) + ' ' : '';
+    return at + (en ? 'Completed. Waiting time applied. No interpretable result is available for this case.'
+        : '检查已回报，已计入等待时间。本关无可判读结果。');
+}
+
 function renderLabResult(exam) {
     const text = String(exam.result ?? '');
+    const state = completedReportState(exam);
+    if (state === 'missing') {
+        return '<span class="lab-plain-note">' + escapeHtml(missingReportText(exam)) + '</span>';
+    }
     if (!plainLabGuideEnabled() || text === '检查结果已回报（示例）') return escapeHtml(text);
-    if (/已回报无值|未实施或未出值|未实施|不适用|未采标本|未做该检查/.test(text)) {
+    if (state === 'limited') {
+        const status = gameState.settings.language === 'en' ? 'This report does not support a complete scale interpretation.' : '通俗解读：本次量表不足以作完整判读，请以报告原文为准。';
+        return escapeHtml(text) + '<span class="lab-plain-note">' + status + '</span>';
+    }
+    if (state === 'placeholder' || /已回报无值|未实施或未出值|未实施|不适用|未采标本|未做该检查/.test(text)) {
         return escapeHtml(text) + '<span class="lab-plain-note">通俗解读：本项没有可用的检查结果，不能据此判断是否正常。</span>';
     }
     let cursor = 0, html = '', urgent = false;
     for (const match of text.matchAll(LAB_SIGN)) {
         const prefix = text.slice(0, match.index).split(/[，,。；;：:\n]|但|而/).pop();
+        const suffix = text.slice(match.index+match[0].length).split(/[，,。；;：:\n]|但|而/)[0];
+        if (/不能排除|尚不能排除|无法排除|未排除|是否|不确定|待(?:复核|核实|确认)|可能|疑似|未证实/.test(prefix+match[0]+suffix)) continue;
         if (/(未见|未发现|未提示|无|没有|否认|排除|不伴|不支持|未达|未出现|未|非)[^，。；]{0,14}$/.test(prefix) &&
             !/不能排除|未排除|无法排除/.test(prefix)) continue;
+        if (prefix.endsWith('不') && /^(?:增多|升高|增高|降低|减少|扩张)$/.test(match[0])) continue;
         if (match[1] && Number(match[2]) <= Number(match[1])) continue;
-        if (match[0] === '阳性' && /革兰(?:氏)?$/.test(prefix)) continue;
+        if (match[0] === '阳性' && (/革兰(?:氏)?$/.test(prefix) ||
+            /^(?:条目|(?:分)?量表|(?:精神病性)?症状|[、，,和与及]阴性(?:[、，,和与及]一般)?(?:精神)?(?:症状|条目|量表))/.test(text.slice(match.index + match[0].length)))) continue;
         const critical = /危急|梗死|闭塞|ST\s*段?抬高|↑↑|↓↓/i.test(match[0]) ||
             /大量|严重|显著|急性/.test(prefix.slice(-4));
         urgent ||= critical;
@@ -763,14 +873,29 @@ function renderLabResult(exam) {
             '<span class="lab-abnormal-text' + (critical ? ' is-critical' : '') + '">' + escapeHtml(match[0]) + '</span>';
         cursor = match.index + match[0].length;
     }
-    const normal = !cursor && /未见(?:明显)?异常|正常|阴性|参考范围内/.test(text) &&
-        !/不正常|非正常|(?:超出|超过|低于|高于)正常|阴性症状|革兰(?:氏)?阴性|未见正常|未恢复正常|不在正常|非阴性/.test(text);
+    const normalItemsOnly = exam.id === 'panss' && /[阳阴]性(?:条目|(?:分)?量表)(?:均)?(?:在)?正常/.test(text);
+    const verdict = reportVerdict(exam, text);
+    const normal = verdict === 'normal' && !cursor;
+    const abnormal = verdict === 'abnormal';
     const meaning = LAB_MEANINGS.find(([pattern]) => pattern.test(exam.id) || pattern.test(exam.displayName))?.[1];
-    const note = normal ? '这项检查未提示明确异常，仍需对照症状和其他检查。' :
+    const note = normalItemsOnly ? '这里的正常仅指报告所述条目，不能外推为整份量表的结论。' :
+        normal ? '这项检查未提示明确异常，仍需对照症状和其他检查。' :
         meaning || (cursor ? '标出的变化是进一步判断的线索，请对照主诉、查体和前后结果。' : '请结合主诉和查体判断，单项结果不足以确定病因。');
     const badge = normal ? '<span class="lab-abnormal-badge is-normal">正常</span>' :
-        cursor ? '<span class="lab-abnormal-badge' + (urgent ? ' is-critical' : '') + '">' + (urgent ? '重点关注' : '异常') + '</span>' : '';
+        abnormal ? '<span class="lab-abnormal-badge' + (urgent ? ' is-critical' : '') + '">' + (urgent ? '重点关注' : '异常') + '</span>' : '';
     return badge + html + escapeHtml(text.slice(cursor)) + '<span class="lab-plain-note">通俗解读：' + note + '</span>';
+}
+
+// Different catalogue entries can share both title and duration. Keep the
+// game's ID visible through selection and results without revealing the key.
+function examLabeler(choices) {
+    const seen = new Set(), duplicates = new Set();
+    for (const {displayName} of choices) {
+        if (seen.has(displayName)) duplicates.add(displayName);
+        seen.add(displayName);
+    }
+    return item => duplicates.has(item.displayName)
+        ? item.displayName + '（' + item.id + '）' : item.displayName;
 }
 
 function renderLabRow(exam) {

@@ -156,6 +156,8 @@ function dispatch(action, openTutorial = false) {
         else if (action.kind === 'view') setLoadingProgress(85);
         const previous = snapshot;
         const starting = ['start','reset','view','next','retry'].includes(action.kind);
+        const stayInClinic = !starting && gameState.screen === 'game' && view.phase === 'game';
+        const returnFocus = stayInClinic ? captureAcknowledgementFocus() : null;
         if (starting) {
             resetPanels();
             gameState.lastNoticeId = 0;
@@ -172,11 +174,12 @@ function dispatch(action, openTutorial = false) {
         collectFeedback(previous, view, starting);
         if (action.kind === 'view' || action.kind === 'reset') {
             loadPreferences();
+            if (action.kind === 'reset' && document.fullscreenElement) applyWindowSettings();
             gameState.screen = 'menu';
         } else {
             gameState.screen = view.phase === 'fail' ? 'campaign_fail' : view.phase;
         }
-        closeModal();
+        closeModal(!stayInClinic);
         renderScreen();
         if (gameState.screen === 'game') {
             publishNotices(incoming, action);
@@ -186,6 +189,11 @@ function dispatch(action, openTutorial = false) {
                 view.stats.wrong_treatments > previous.stats.wrong_treatments) audioEngine.triggerErrorMusic();
             if (openTutorial) openTutorialOverlay();
             tutorialActionComplete(action, previous);
+            // A fresh screen has replaced the old launch node. Restore only
+            // if no new screen/modal code has deliberately positioned focus.
+            if (stayInClinic && document.activeElement === document.body && !document.querySelector('.modal-panel')) {
+                restoreFocusAnchor(returnFocus);
+            }
         }
         if (action.kind === 'view') {
             hideLoadingOverlay(false, 280);

@@ -86,12 +86,15 @@ for (const [choices, points, coins, correct, harmful, reasons] of [
     [['no_drug','loperamide'],35,26,1,1,[['治疗好转 · 60 分',20],['有效处置',9],['多余治疗 × 1',-3]]]
 ]) {
     const {engine, i, before, fullCatalog} = rectalCase();
+    assert.equal(before.doctor.pending_diagnosis,15);
     const noOrders = reviewProjection(fullCatalog,before,i);
     assert.equal(noOrders.row,'无','no treatment submitted');
     const after = engine.act({kind:'drug',i,choices});
     const p = after.patients[i];
     assert.deepEqual([p.settled_score, after.coins - before.coins, after.stats.correct_treatments,
-        p.harmful], [points,coins,correct,harmful], choices.join('+'));
+        p.harmful], [points,coins + (correct ? 15 : 0),correct,harmful], choices.join('+'));
+    assert.equal(after.doctor.pending_diagnosis ?? 0,correct ? 0 : 15);
+    if (correct) reasons.unshift(['诊断奖励 · 暂存结算',15]);
     if (correct) {
         const notice = after.notice_log.at(-1).text;
         assert.match(notice, /暂不开药方案已选/);

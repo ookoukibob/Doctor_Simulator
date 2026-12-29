@@ -245,6 +245,7 @@ impl Game {
             if (self.mode == "endless" && self.endless_deaths >= 3)
                 || (self.mode != "endless" && self.stats.deaths >= 2)
             {
+                self.doctor.settle_diagnosis(&mut self.coins, self.now, false);
                 self.phase = "fail".into();
             }
             self.refresh_rating();
@@ -341,6 +342,7 @@ impl Game {
             if (self.mode == "endless" && self.endless_deaths >= 3)
                 || (self.mode != "endless" && self.stats.deaths >= 2)
             {
+                self.doctor.settle_diagnosis(&mut self.coins, self.now, false);
                 self.phase = "fail".into();
                 return false;
             }
@@ -376,6 +378,7 @@ impl Game {
 
     pub(crate) fn check_stress(&mut self) -> bool {
         if self.phase == "game" && self.doctor.exhausted() {
+            self.doctor.settle_diagnosis(&mut self.coins, self.now, false);
             self.phase = "fail".into();
             self.refresh_score();
             return true;

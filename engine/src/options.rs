@@ -373,6 +373,8 @@ impl Game {
         let projected = self.project_order_choices(p);
         let seed = projected.seed;
         let mut result = projected.into_view();
+        result["physicalExamMinutes"] = self.minutes(crate::clinical::PHYSICAL_EXAM_BASE_MINUTES).into();
+        result["surgeryPrepMinutes"] = self.minutes(crate::clinical::SURGERY_PREP_BASE_MINUTES).into();
         if c["interview"].is_object() {
             result["interviewMinutes"] = self.minutes(5).into();
         }
@@ -479,6 +481,20 @@ impl Game {
         }
         state["checks"] = json!(checks_for(&self.department));
         state["options"] = V::Array(self.patients.iter().map(|p| self.options(p)).collect());
+        // Only existing state-admission blockers are projected. An unblocked
+        // action is not a promise that its eventual choices/requirements pass.
+        state["patientActionBlocks"] = V::Array(self.patients.iter().enumerate().map(|(i, p)| {
+            let mut blocked = serde_json::Map::new();
+            for kind in ["interview", "physical", "insight", "exam", "diagnosis", "drug",
+                "device", "consult", "surgery", "admit", "expedite", "transfer", "care",
+                "ward_plan", "reassess", "discharge"] {
+                if let Some(reason) = self.patient_action_block(i, p, kind) {
+                    blocked.insert(kind.into(), reason.message().into());
+                }
+            }
+            V::Object(blocked)
+        }).collect());
+        state["waitBlockReason"] = self.standby_horizon().err().into();
         let mut tips = Vec::new();
         for p in &self.patients {
             let tip = &p.data()["handoffTip"];

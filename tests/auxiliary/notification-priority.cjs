@@ -62,10 +62,21 @@ test('same priority remains newest first, ordinary-only bursts still keep latest
     const more=[entry(9,'change','危重 · 剩余约 20 分钟'),entry(10,'change','危重 · 剩余约 19 分钟'),
         entry(11,'admit','普通到诊')];
     f.ui.snapshot.notice_log.push(...more);f.ui.publishNotices(more);
-    assert.match(f.stack.innerHTML,/危重 · 剩余约 19 分钟/);
+    assert.match(f.stack.innerHTML,/发出时.*剩余约 19 分钟/);
     const newest=f.ui.gameState.notifications.find(n=>n.noticeId===10);
     f.ui.dismissNotification(newest.id,false);
-    assert.match(f.stack.innerHTML,/危重 · 剩余约 20 分钟/);
+    assert.match(f.stack.innerHTML,/发出时.*剩余约 20 分钟/);
     assert.equal(f.ui.getUnreadNoticeCount(),11,'auto/silent dismissal does not mark history read');
     assert(f.timers.size<=6);
+});
+
+test('only saved countdown events are identified as past readings on both surfaces',()=>{
+    const entries=[entry(1,'admit','危重 · 剩余约 10 分钟'),entry(2,'change','危重 · 剩余约 20 分钟')];
+    const f=fixture(entries), before=JSON.stringify(entries);
+    f.ui.publishNotices(entries);
+    assert.match(f.stack.innerHTML,/发出时[^<]*剩余约 20 分钟/);
+    f.ui.openMessageBoxModal();
+    assert.match(f.modalHtml,/发出时[^<]*剩余约 20 分钟/);
+    assert.doesNotMatch(f.modalHtml,/发出时[^<]*剩余约 10 分钟/);
+    assert.equal(JSON.stringify(entries),before);
 });

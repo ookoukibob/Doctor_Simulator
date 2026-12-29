@@ -41,7 +41,7 @@ function getPatientWorkflowGuidance(p, navigation, access = clinicalWorkflowView
         { key: 'physical', label: '查体', actionId: 'btnPhysicalExam', done: Boolean(p.hasSeenPhysicalExam) },
         {
             key: 'exam',
-            label: hintsOn && recExamIds.length > 0 ? `检查 ${matchedRecCount}/${recExamIds.length}` : '检查',
+            label: '检查',
             actionId: 'btnExam',
             done: examDone
         },
@@ -84,19 +84,29 @@ function getPatientWorkflowGuidance(p, navigation, access = clinicalWorkflowView
         });
     }
 
+    // Completed steps are history. Pending steps can only recommend an
+    // operation if its current Rust state-admission gate also allows it.
+    const workBlock = clinicalActionBlock(p, 'physical');
+    for (const step of steps) {
+        step.blocked = step.actionId ? clinicalButtonBlock(p, step.actionId) : workBlock;
+        if (!step.blocked && step.actionId === 'btnDiag' && p.carried)
+            step.blocked = '已交接首诊诊断';
+        if (!step.blocked && step.actionId === 'btnConsult' && !clinicalConsultView(p, gameState.department, access).allowed)
+            step.blocked = '当前不可申请会诊';
+    }
     const pendingSteps = steps.filter(s => !s.done);
     const doneActionIds = [...new Set(steps.filter(s => s.done).map(s => s.actionId))];
-    const pendingActionIds = [...new Set(pendingSteps.map(s => s.actionId))];
+    const pendingActionIds = [...new Set(pendingSteps.filter(s => !s.blocked).map(s => s.actionId).filter(Boolean))];
 
     const exitBtnId = isOutpatientOrER ? 'btnFinishDiagnosis' : 'btnDischarge';
     let primaryActionId = null;
     let primaryLabel = '待完成';
     if (pendingSteps.length > 0) {
         // Skip disabled consult button until diagnosis is placed
-        const firstActionable = pendingSteps.find(s => s.actionId && !(s.actionId === 'btnConsult' && !needsConsultNoSpoiler));
+        const firstActionable = pendingSteps.find(s => !s.blocked && s.actionId && !(s.actionId === 'btnConsult' && !needsConsultNoSpoiler));
         primaryActionId = firstActionable?.actionId || null;
         primaryLabel = '待完成';
-    } else {
+    } else if (!clinicalButtonBlock(p, exitBtnId)) {
         primaryActionId = exitBtnId;
         primaryLabel = isOutpatientOrER ? '可结束诊断' : '可办理出院';
     }
@@ -111,12 +121,15 @@ function getPatientWorkflowGuidance(p, navigation, access = clinicalWorkflowView
         primaryLabel,
         pendingActionIds,
         doneActionIds,
-        readyToExit: pendingSteps.length === 0
+        readyToExit: pendingSteps.length === 0 && !clinicalButtonBlock(p, exitBtnId)
     };
 }
 
 function buildPatientClinicalHintBanner(p) {
     if (!p || p.inSurgery || !gameState.settings || !gameState.settings.hintsEnabled) return '';
+    // During follow-through-only time the engine may reject every clinical
+    // order except a bed-clearing discharge. Do not recommend barred orders.
+    if (p.examOvertime && clinicalActionBlock(p, 'physical')) return '';
     const caseData = p.caseData || {};
     const isOutpatientOrER = Boolean(p.slotKey && p.slotKey.startsWith('op-'));
     const tags = [];
@@ -124,7 +137,9 @@ function buildPatientClinicalHintBanner(p) {
     const recExamIds = p.options.exam.filter(item => item.hint).map(item => item.id);
     if (recExamIds.length > 0) {
         const matched = recExamIds.filter(id => (p.examsDone || []).some(e => e.id === id)).length;
-        tags.push(matched >= recExamIds.length ? '推荐检查已齐' : `推荐检查 ${matched}/${recExamIds.length}`);
+        tags.push(matched >= recExamIds.length ? '推荐检查已齐' : (
+            clinicalActionBlock(p, 'exam') ? '推荐检查待完成 · 当前不能新增检查'
+                : '推荐检查待完成'));
     }
 
     if (p.diagnosisCorrect === true) {
@@ -139,7 +154,8 @@ function buildPatientClinicalHintBanner(p) {
     if (p.outcome === 'improved') {
         tags.push('治疗已完成');
     } else if (p.options.care?.length && !p.options.careFallback) {
-        tags.push(p.options.treatment?.hasDrugRoute ? '用药或评估转介' : '评估转介');
+        tags.push(clinicalActionBlock(p, 'care') ? '当前不能新增转介'
+            : (p.options.treatment?.hasDrugRoute ? '用药或评估转介' : '评估转介'));
     } else if (deferred) {
         tags.push('建议暂不开药并评估');
     } else if (needDrug && needDev) {
@@ -163,6 +179,8 @@ function buildPatientClinicalHintBanner(p) {
         } else {
             tags.push(isOutpatientOrER && !p.critical ? '有手术指征（需先入院）' : '有手术指征');
         }
+    } else if (caseData.surgeryReviewStatus === 'unverified') {
+        tags.push('手术配置待审（当前未开放）');
     } else {
         tags.push('无手术指征');
     }
@@ -187,19 +205,23 @@ function buildWorkflowProgressHtml(guidance) {
         </div>`;
     }
     if (!guidance.steps || !guidance.steps.length) return '';
-    const firstPendingKey = guidance.steps.find(s => !s.done)?.key || null;
+    const firstPendingKey = guidance.steps.find(s => !s.done && !s.blocked && s.actionId)?.key || null;
     const pillsHtml = guidance.steps.map(step => {
         const cls = step.done
             ? 'is-done'
             : (step.key === firstPendingKey ? 'is-current' : 'is-pending');
         const content = `<span class="workflow-pill-icon" aria-hidden="true">${step.done ? '✓' : '•'}</span>
             <span>${escapeHtml(step.label)}</span>`;
+        if (step.done)
+            return `<span class="workflow-pill is-done" title="已完成">${content}</span>`;
+        if (step.blocked)
+            return `<span class="workflow-pill is-pending" title="${escapeHtml(step.blocked)}">
+                <span>${escapeHtml(step.label)} · 暂不可操作</span></span>`;
         return step.actionId
-            ? `<button type="button" class="workflow-pill ${cls}" data-focus-action="${escapeHtml(step.actionId)}" title="${step.done ? '已完成' : '待完成：点击定位按钮'}">${content}</button>`
+            ? `<button type="button" class="workflow-pill ${cls}" data-focus-action="${escapeHtml(step.actionId)}" title="待完成：点击定位按钮">${content}</button>`
             : `<span class="workflow-pill ${cls}">${content}</span>`;
     }).join('');
-    return `<div class="workflow-progress-strip" id="workflowProgressStrip" aria-label="诊疗待完成进度">
-        <span class="workflow-strip-label">流程</span>
+    return `<div class="workflow-progress-strip" id="workflowProgressStrip" role="group" aria-label="诊疗待完成进度">
         <div class="workflow-pills">${pillsHtml}</div>
     </div>`;
 }

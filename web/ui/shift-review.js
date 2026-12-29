@@ -73,7 +73,8 @@ function renderShiftReviewScreen(container) {
                 const tag = recExamIds.has(e.id) ? '推荐 · 计入检查分'
                     : policy?.standardizedScale ? '量表 · 不占额外排查额度'
                     : policy?.countsAsWorkup ? '额外排查 · 不单独计分' : '非推荐 · 不计分';
-                return `${e.displayName}（${e.result}）[${tag}]`;
+                const result = completedReportState(e) === 'missing' ? missingReportText(e) : e.result;
+                return `${e.displayName}（${result}）[${tag}]`;
             }).join('；') + (extraExamCount > 2 ? `（注：额外排查 ${extraExamCount} 项，超出 2 项免扣额度已扣分）` : '')
             : '无';
         const surgeryOutcomeLabels = {

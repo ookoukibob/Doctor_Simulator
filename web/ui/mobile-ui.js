@@ -38,6 +38,16 @@ function closeMobileDrawer(immediate = false) {
     mobileUIState.moreMenuOpen = false;
     if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
 
+    if (drawer && isCompactViewport()) {
+        const beds = document.querySelector('.bed-list');
+        if (beds) beds.inert = false;
+        if (bottomDock) bottomDock.inert = false;
+        drawer.inert = true;
+        const slot = getSelectedPatient()?.slotKey;
+        const bed = [...(beds?.querySelectorAll('[data-slot]') || [])].find(node => node.dataset.slot === slot);
+        (bed || document.getElementById('btnHudMsgbox'))?.focus({preventScroll:true});
+    }
+
     const restoreBottomDock = () => {
         if (!bottomDock) return;
         bottomDock.removeAttribute('data-swiping');

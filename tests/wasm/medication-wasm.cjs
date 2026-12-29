@@ -32,30 +32,33 @@ function loadBrowserBridge(writeSave) {
     };
     let available=0, blocked=0, ward=0;
     const original={available:0,blocked:0,ward:0};
-    // One multi-patient snapshot for all authored case IDs. Loading fixtures uses stable
+    // Use small batches so each active patient has a distinct real bed. Fixtures use stable
     // current indices; this is a test-only save and never reads real user storage.
     for (const dept of new Set(base.cases.map(c=>c.department))) {
-        const candidates=base.cases.map((c,i)=>({c,i})).filter(({c})=>c.department===dept);
-        const patients=candidates.map(({c,i},n)=>({...patient,case:i,slot:'wd-01',status:'active',
-            critical:false,unstable:false,variant:0,diagnosis:c.correctDiagnosisId,correct:true,
-            physical:false,interviewed:true,outcome:'',surgery_until:0,ward_plan_due_at:0,
-            drugs:[],devices:[],drugs_confirmed:false,devices_confirmed:false,
-            settled_drugs:[],settled_devices:[],settled_score:0,treatment_tier:''}));
-        storage.set(key,JSON.stringify({...template,department:dept,patients}));
-        const view=await loadBrowserBridge()({kind:'view'});
-        assert.equal(view.patients.length,patients.length);
-        candidates.forEach(({c},n)=>{
-            const o=view.options[n]; assert(o);
-            assert.equal(o.treatment.canOrderDrug,o.drug.length>0,c.id);
-            assert.equal(o.treatment.canOrderDrug,o.treatment.drugBlockReason===null,c.id);
-            if(o.treatment.canOrderDrug) {
-                available++;if(c.department!=='emergency') original.available++;
-                for(const d of c.correctDrugIds||[]) assert(o.drug.some(x=>x.id===d),c.id+':'+d);
-            } else {
-                if(c.wardPlan) { ward++; if(c.department!=='emergency') original.ward++; assert.equal(o.treatment.drugBlockReason,'ward_plan',c.id); }
-                else {blocked++; if(c.department!=='emergency') original.blocked++; assert.equal(o.treatment.drugBlockReason,'no_route',c.id);}
-            }
-        });
+        const cases=base.cases.map((c,i)=>({c,i})).filter(({c})=>c.department===dept);
+        for (let first=0;first<cases.length;first+=4) {
+            const candidates=cases.slice(first,first+4);
+            const patients=candidates.map(({c,i},n)=>({...patient,case:i,slot:'wd-'+String(n+1).padStart(2,'0'),status:'active',
+                critical:false,unstable:false,variant:0,diagnosis:c.correctDiagnosisId,correct:true,
+                physical:false,interviewed:true,outcome:'',surgery_until:0,ward_plan_due_at:0,
+                drugs:[],devices:[],drugs_confirmed:false,devices_confirmed:false,
+                settled_drugs:[],settled_devices:[],settled_score:0,treatment_tier:''}));
+            storage.set(key,JSON.stringify({...template,department:dept,patients}));
+            const view=await loadBrowserBridge()({kind:'view'});
+            assert.equal(view.patients.length,patients.length);
+            candidates.forEach(({c},n)=>{
+                const o=view.options[n]; assert(o);
+                assert.equal(o.treatment.canOrderDrug,o.drug.length>0,c.id);
+                assert.equal(o.treatment.canOrderDrug,o.treatment.drugBlockReason===null,c.id);
+                if(o.treatment.canOrderDrug) {
+                    available++;if(c.department!=='emergency') original.available++;
+                    for(const d of c.correctDrugIds||[]) assert(o.drug.some(x=>x.id===d),c.id+':'+d);
+                } else {
+                    if(c.wardPlan) { ward++; if(c.department!=='emergency') original.ward++; assert.equal(o.treatment.drugBlockReason,'ward_plan',c.id); }
+                    else {blocked++; if(c.department!=='emergency') original.blocked++; assert.equal(o.treatment.drugBlockReason,'no_route',c.id);}
+                }
+            });
+        }
     }
     assert.deepEqual(original,{available:1250,blocked:581,ward:1});
     assert.equal(available,1250+emergency.ordinary); assert.equal(blocked,581+emergency.noRoute); assert.equal(ward,1+emergency.ward);

@@ -13,6 +13,17 @@ function noticeUrgency(kind, text) {
     return kind === 'return_urgent' ? 1 : 0;
 }
 
+// The same saved event may be read much later. Keep the payload intact for
+// priority, replay and read tracking. Only the bedside counter is live.
+function noticeDisplayText(kind, text, uid) {
+    if (kind === 'change' && /^危重 · 剩余约 [0-9]+ 分钟$/.test(text))
+        return text.replace('剩余约', '发出时剩余约');
+    if ((kind === 'admit' || kind === 'followup') && text.startsWith('最近出现与') &&
+        gameState.patients.find(p => p.uid === uid)?.practiceDiagnosis)
+        return '处置练习 · 查看题设病历';
+    return text;
+}
+
 // The input order is newest-first. Stable sorting preserves that order
 // within each priority, including multiple events at the same game minute.
 function orderNotifications(items) {
@@ -519,7 +530,7 @@ function renderNotifications() {
 
         const slotDisplay = n.slotKey ? (n.slotKey === 'waiting' ? '候诊队列' : getSlotLabel(n.slotKey)) : '';
         let nameLine = slotDisplay ? `${escapeHtml(n.name)} · ${escapeHtml(slotDisplay)}` : escapeHtml(n.name);
-        let bodyText = escapeHtml(n.text);
+        let bodyText = escapeHtml(noticeDisplayText(n.type, n.text, n.patientId));
         if (n.type === 'finish_diag' && n.meta?.report) {
             const rep = n.meta.report;
             nameLine = `${escapeHtml(n.name)} · 诊断完整性 ${rep.totalScore}分（${escapeHtml(rep.grade)}）`;
@@ -695,12 +706,13 @@ function openMessageBoxModal() {
         const clickable = Boolean(getSelectablePatient(uid));
         const presentationKind = noticeUrgency(entry.kind,entry.text) ? 'return_urgent' : (entry.kind || 'system');
         return `<li class="msgbox-item kind-${escapeHtml(presentationKind)}${clickable ? ' is-clickable' : ''}"${clickable ? ` data-msg-patient="${escapeHtml(uid)}" data-msg-slot="${escapeHtml(p.slotKey || entry.slot)}"` : ''}>
+            ${clickable ? `<button type="button" class="msgbox-jump" aria-label="${escapeHtml(formatTime(entry.at)+' · '+who+' · '+getSlotLabel(p.slotKey))}">${escapeHtml(who)}</button>` : ''}
             <div class="msgbox-meta">
                 <span class="msgbox-tag">${escapeHtml(kindLabel(entry))}</span>
                 <strong>${escapeHtml(who)}${slotText ? ` · ${escapeHtml(slotText)}` : ''}</strong>
                 <time>${escapeHtml(formatTime(entry.at))}</time>
             </div>
-            <p>${escapeHtml(entry.text || '')}</p>
+            <p>${escapeHtml(noticeDisplayText(entry.kind, entry.text || '', uid))}</p>
         </li>`;
     }).join('');
     showModalHTML(`

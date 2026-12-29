@@ -31,8 +31,8 @@ function renderHudShell({view,state,mobile,p,queue,narrativeHtml,compact,elapsed
   <div class="notification-band">${notifHtml}</div>
   <div class="main-hud">
     <div class="drawer-backdrop ${backdropStateClass}" id="drawerBackdrop" aria-hidden="true"></div>
-    <div class="left-narrative ${drawerStateClass}" id="leftNarrative" role="${compact ? 'dialog' : 'region'}" aria-label="患者诊疗详情">${narrativeHtml}</div>
-    ${compact ? '<div class="bed-list">' : ''}
+    <div class="left-narrative ${drawerStateClass}" id="leftNarrative" tabindex="-1" ${compact && !mobile.drawerOpen ? 'inert' : ''} role="${compact ? 'dialog' : 'region'}" aria-label="患者诊疗详情">${narrativeHtml}</div>
+    ${compact ? `<div class="bed-list" ${mobile.drawerOpen ? 'inert' : ''}>` : ''}
     ${renderHudBeds(queue, state.shiftType, state.selectedPatientId)}
     ${renderHudQueue(queue)}
     ${compact ? '</div>' : ''}
@@ -44,7 +44,7 @@ function renderHudShell({view,state,mobile,p,queue,narrativeHtml,compact,elapsed
       <div class="patient-history-body" id="patientHistoryBody">${p ? '' : '<p class="patient-history-empty">选择患者后，在这里查看门急诊与入院记录。</p>'}</div>
     </aside>
   </div>
-  <div class="hud-bottom-dock ${dockHiddenInitial ? 'dock-hidden' : ''}" id="hudBottomDock" ${dockHiddenInitial ? 'aria-hidden="true"' : ''}>
+  <div class="hud-bottom-dock ${dockHiddenInitial ? 'dock-hidden' : ''}" id="hudBottomDock" ${compact && mobile.drawerOpen ? 'inert' : ''} ${dockHiddenInitial ? 'aria-hidden="true"' : ''}>
     ${doctorButton()}
     <div class="bottom-rating-bar">
       <div class="rating-track-wrap">
@@ -55,7 +55,7 @@ function renderHudShell({view,state,mobile,p,queue,narrativeHtml,compact,elapsed
     </div>
     <div class="hud-more-control" id="hudMoreControl">
       <div class="hud-more-menu ${mobile.moreMenuOpen ? 'open' : ''}" id="hudMoreMenu" role="menu">
-        <button class="btn-secondary hud-menu-item" id="btnWait" role="menuitem">${t('hud.wait')}</button>
+        <button class="btn-secondary hud-menu-item" id="btnWait" role="menuitem" ${view.waitBlockReason ? `disabled title="${escapeHtml(view.waitBlockReason)}"` : ''}>${t('hud.wait')}</button>
         <button class="btn-ghost hud-menu-item hud-menu-leave" id="btnMenuLeave" role="menuitem">${t('hud.leave')}</button>
       </div>
       <button class="mobile-more-trigger ${mobile.moreMenuOpen ? 'open' : ''}" id="btnMobileMore" type="button" aria-label="更多操作（等待与离开）" aria-haspopup="menu" aria-expanded="${mobile.moreMenuOpen ? 'true' : 'false'}">

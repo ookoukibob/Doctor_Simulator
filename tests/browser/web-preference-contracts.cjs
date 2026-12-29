@@ -184,6 +184,29 @@ async function audioTest(context) {
     await assertSetting(p,'music',!before.music);await assertSetting(p,'masterVolume',36);
     await p.close();
 }
+async function fullscreenTest(context) {
+    const p=await boot(context);
+    await settings(p,'display');
+    await p.evaluate(()=>{
+        const original=Element.prototype.requestFullscreen;
+        Element.prototype.requestFullscreen=function(){
+            Element.prototype.requestFullscreen=original;
+            return Promise.reject(new Error('simulated denial'));
+        };
+    });
+    const full='[data-seg-val="fullscreen"]';
+    await click(p,full);
+    await assertSetting(p,'windowMode','fullscreen');
+    assert.match(await p.innerText('#windowModeNotice'),/重试/);
+    await click(p,full);
+    await p.waitForFunction(()=>document.fullscreenElement && !document.getElementById('windowModeNotice').textContent);
+    await click(p,'[data-settings-tab=general]');
+    await click(p,'#btnResetSave');
+    await click(p,'[data-modal-action="确认重置"]');
+    await p.waitForFunction(()=>!document.fullscreenElement);
+    await assertSetting(p,'windowMode','windowed');
+    await p.close();
+}
 async function zoomTest(context) {
     const p=await boot(context);await settings(p,'display');
     for(const val of [125,125,100,125]){
@@ -195,6 +218,27 @@ async function zoomTest(context) {
     }
     await p.reload();await dismissStartupAnnouncement(p);await p.waitForSelector('#btnCampaign');await settle(p);
     assert.equal((await state(p)).zoom,1.25,'reload uses saved zoom');
+    await start(p);
+    for (const [width,height] of [[1280,850],[1024,720],[1100,720]]) {
+        await p.setViewportSize({width,height});
+        // The resize handler measures the visual viewport on the next frame.
+        await p.waitForFunction(() =>
+            Math.abs(document.querySelector('.game-shell').getBoundingClientRect().height - innerHeight) < 1);
+        const visible = await p.evaluate(() => {
+            // A notification can cover just the hour while the clock box still fits.
+            const clock = document.querySelector('.clock'), wait = document.querySelector('#btnWait');
+            const range = document.createRange();
+            range.selectNodeContents(clock);
+            const hits = (el,rect,x) => rect.top >= 0 && rect.bottom <= innerHeight &&
+                el.contains(document.elementFromPoint(rect.left + x * rect.width, rect.top + rect.height / 2));
+            return !!document.querySelector('.notif-top-card') &&
+                [0.05,0.5,0.95].every(x => hits(clock,range.getBoundingClientRect(),x)) &&
+                hits(wait,wait.getBoundingClientRect(),0.5);
+        });
+        const extra = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+        assert(extra <= 1, 'unexpected page scroll at '+width+': '+extra);
+        assert(visible,'clock and wait must remain unobscured at 125% on '+width);
+    }
     await settings(p,'display');await failOnce(p);
     await click(p,'[data-seg-key=fontScale][data-seg-val="100"]');
     const s=await assertSetting(p,'fontScale',125);
@@ -306,7 +350,7 @@ async function narrowSkinTest(browser) {
     const browser=await chromium.launch(process.env.CHROMIUM ? {executablePath:process.env.CHROMIUM} : {});
     try {
         const mode=process.argv[2]||'all';
-        for(const [name,test] of [['settings',preferenceTest],['queued',queuedTest],['stale',staleTest],['audio',audioTest],['zoom',zoomTest],['skin',skinTest]]){
+        for(const [name,test] of [['settings',preferenceTest],['queued',queuedTest],['stale',staleTest],['audio',audioTest],['zoom',zoomTest],['fullscreen',fullscreenTest],['skin',skinTest]]){
             if(mode!=='all'&&mode!==name)continue;
             const context=await browser.newContext({offline:true,reducedMotion:'reduce',viewport:{width:1366,height:850}});
             try{await test(context);console.log(name+' PASS');}finally{await context.close();}

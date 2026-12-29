@@ -213,6 +213,7 @@ impl Game {
         for p in &mut self.patients {
             p.prepare_service_handoff(self.now, !early && p.can_carry());
         }
+        self.doctor.settle_diagnosis(&mut self.coins, self.now, !early);
         self.early = early;
         self.phase = "handoff".into();
         self.refresh_score();

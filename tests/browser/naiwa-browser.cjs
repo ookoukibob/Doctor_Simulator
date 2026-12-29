@@ -50,6 +50,21 @@ async function testAnnouncementResizes(browser) {
       await page.locator('.announcement-text').evaluate(el=>el.style.removeProperty('width'));
     }
     console.log('Naiwa responsive announcement: 28 resize states + 2 wrapped-text cases PASS');
+    // A persisted UI zoom also applies to the announcement on the next document load.
+    await page.setViewportSize({width:844,height:390});
+    await page.click('#announcementDone');
+    await page.waitForSelector('#announcementDone',{state:'detached'});
+    await page.click('#btnSettings');
+    await page.click('[data-seg-key="fontScale"][data-seg-val="125"]');
+    await settleAction(page);
+    await page.reload();
+    await page.waitForSelector('#announcementDone');
+    assert.equal(await page.evaluate(()=>snapshot.settings.fontScale),125);
+    await assertAnnouncementLayout(page,'844x390 at 125%');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'announcementDone');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#announcementDone',{state:'detached'});
+    console.log('Naiwa 125% landscape and keyboard acknowledgement PASS');
   } finally {await context.close();}
 }
 

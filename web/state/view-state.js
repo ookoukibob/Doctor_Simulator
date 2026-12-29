@@ -60,6 +60,24 @@ function visitStageLabel(p, options, chiefComplaint) {
     return chief.length > 14 ? chief.slice(0, 14) + '…' : (chief || '待接诊');
 }
 
+// These legacy exercises use the same disease name in the quote, exam
+// reports and referral text. Identify the literal template, never the answer
+// key. Keep the original available explicitly and preserve all scored IDs.
+function practiceView(data, exams, options) {
+    const name = data.id.startsWith('add_') &&
+        /^「我担心是(.+)，希望先把危险情况排除。」$/.exec(data.patientStatement)?.[1];
+    if (!name) return null;
+    const mask = value => typeof value === 'string' ? value.replaceAll(name, '〔题设病名〕') : value;
+    const reports = rows => rows.map(row => ({...row, result:mask(row.result)}));
+    const care = rows => rows?.map(row => ({...row, label:mask(row.label)}));
+    const chart = Object.fromEntries(Object.entries(data.formalChart).map(([key,value]) => [key,mask(value)]));
+    const record = {...data, formalChart:chart, interview:{...data.interview,text:mask(data.interview.text)},
+        exams:reports(data.exams), carePlan:care(data.carePlan), labelProgression:data.labelProgression.map(mask)};
+    for (const key of ['title','chiefComplaint','patientStatement','initialLabel','medicalRecord','physicalExam','medicationNote','handoffTip'])
+        record[key] = mask(data[key]);
+    return {practiceDiagnosis:name, caseData:record, examsDone:reports(exams), options:{...options,care:care(options.care)}};
+}
+
 function patientView(p, index) {
     const data = snapshot.cases[p.case];
     const surgery = getSurgeryById(p.surgery_id);
@@ -67,10 +85,13 @@ function patientView(p, index) {
     const phase = p.surgery_preparing ? 'preparing' : 'operating';
     const completeAt = p.surgery_preparing ? p.surgery_prep_until : p.surgery_until;
     const options = snapshot.options[index];
+    const practice = snapshot.phase === 'game' && !snapshot.settings.hintsEnabled && p.correct !== true
+        ? practiceView(data, p.exams, options) : null;
     return {
         ...p, uid: String(index), caseData: data, options,
+        actionBlocks: snapshot.patientActionBlocks?.[index], examOvertime: snapshot.exam_overtime,
         visitMinutes: p.visit, sex: data.sex, slotKey: p.slot,
-        label: visitStageLabel(p, options, data.chiefComplaint) + (p.variant > 0 ? '（变体）' : ''),
+        label: visitStageLabel(p, options, practice ? '处置练习' : data.chiefComplaint) + (p.variant > 0 ? '（变体）' : ''),
         faceId: p.face, severityTier: p.severity, deathCountdown: p.countdown,
         needsAdmission: p.needs_admission, isReturned: p.returns > 0,
         hasSeenPhysicalExam: p.physical, examsDone: p.exams,
@@ -88,7 +109,8 @@ function patientView(p, index) {
             displayName:surgery?.displayName || p.surgery_id, phase, completeAt,
             remainingMinutes:Math.max(0, completeAt - snapshot.now)
         } : null,
-        surgeryHistory: p.surgery_history
+        surgeryHistory: p.surgery_history,
+        ...practice
     };
 }
 

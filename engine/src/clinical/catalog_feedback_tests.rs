@@ -195,7 +195,8 @@ fn no_drug_disposition_ledger_describes_the_credited_route_not_the_risky_extra()
         let before_ledger = serde_json::to_value(&g.doctor).unwrap()["entries"].as_array().unwrap().len();
         let notice = order(&mut g, "drug", choices.clone());
         assert_eq!(g.patients[0].settled_score, points, "{choices}");
-        assert_eq!(g.coins - before, coins, "{choices}");
+        assert_eq!(g.coins - before, coins + if correct > 0 { 15 } else { 0 }, "{choices}");
+        assert_eq!(g.doctor.pending_diagnosis, if correct > 0 { 0 } else { 15 });
         assert_eq!(g.stats.correct_treatments, correct, "{choices}");
         assert_eq!(g.patients[0].harmful, harmful, "{choices}");
         if correct > 0 {
@@ -206,6 +207,8 @@ fn no_drug_disposition_ledger_describes_the_credited_route_not_the_risky_extra()
         let entries: Vec<_> = ledger["entries"].as_array().unwrap()[before_ledger..].iter()
             .map(|e| (e["reason"].as_str().unwrap(), e["delta"].as_i64().unwrap() as i32))
             .collect();
-        assert_eq!(entries, expected_reasons, "{choices}");
+        let mut expected = expected_reasons;
+        if correct > 0 { expected.insert(0, ("诊断奖励 · 暂存结算", 15)); }
+        assert_eq!(entries, expected, "{choices}");
     }
 }

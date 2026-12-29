@@ -128,7 +128,9 @@ document.addEventListener('keydown', event => {
     if (!items.length) return;
     const current=items.indexOf(document.activeElement);
     if (key==='Enter' && !event.repeat && (event.target===document.body || (current>=0 && ['select_difficulty','select_dept','briefing'].includes(screen)))) {
-        if (screen==='select_dept' && current>=0) items[current].click();
+        // A focus ring is not a selection. On a new choice, let the native
+        // button select it first; Enter on the chosen one keeps the advance shortcut.
+        if (current>=0 && !items[current].matches('.selected,[aria-pressed="true"]')) return;
         const next={menu:'.title-choice.lead',select_difficulty:'#btnDiffNext',select_dept:'#btnDeptNext',briefing:'#btnStartShift'};
         if (next[screen]) { event.preventDefault(); document.querySelector(next[screen])?.click(); }
     }
@@ -167,7 +169,7 @@ function doctorBadge() {
 
 function doctorButton() {
     const stress=snapshot.doctor.stress;
-    return `<button id="btnDoctor" class="doctor-button" type="button" aria-haspopup="dialog" aria-label="医生状态，全局经济 ${snapshot.coins}，压力 ${stress}">
+    return `<button id="btnDoctor" class="doctor-button" type="button" aria-haspopup="dialog" aria-label="医生状态，可用金币 ${snapshot.coins}，待结诊断奖励 ${snapshot.doctor.pending_diagnosis || 0}，压力 ${stress}">
         ${doctorBadge()}<span>医生状态<strong>${coinIcon()}<span id="hudCoins">${snapshot.coins}</span></strong></span>
         <span class="hud-stress ${stress>=80?'danger':''}">压力 ${stress}<span><i style="width:${stress}%"></i></span></span>
     </button>`;
@@ -196,7 +198,7 @@ function collectFeedback(before, after, starting) {
         const previous = before.patients[p.uid];
         const line = patientReaction(previous, p);
         const accurate = p.diag_rewarded && !previous?.diag_rewarded;
-        if (line || accurate) reactions.set(p.uid, {line:line || '诊断准确', until:now + 3500});
+        if (line || accurate) reactions.set(p.uid, {line:(line || '诊断准确') + (accurate && snapshot.doctor.pending_diagnosis > 0 ? ' · 诊断奖励暂存' : ''), until:now + 3500});
     }
     if (bonuses.length) {
         glowUntil = now + 1600;
@@ -213,7 +215,7 @@ function collectFeedback(before, after, starting) {
             const banner = document.createElement('div');
             banner.className = 'streak-banner';
             const name = event.track === 'diagnosis' ? '诊断' : '治疗';
-            banner.textContent = `诊疗顺手！${name} ${event.count} 连击 · +${event.coinsDelta} 金币 · 压力 ${event.stressDelta}`;
+            banner.textContent = `诊疗顺手！${name} ${event.count} 连击 · ${event.pendingCoins ? '+' + event.pendingCoins + ' 诊断奖励（按暂存规则结算）' : '+' + event.coinsDelta + ' 金币'} · 压力 ${event.stressDelta}`;
             stack.append(banner);
             setTimeout(() => {
                 banner.remove();

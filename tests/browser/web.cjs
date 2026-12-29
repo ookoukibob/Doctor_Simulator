@@ -286,13 +286,18 @@ async function run(browser, width, height, errors) {
         },key);
         await page.reload();await dismissStartupAnnouncement(page);
         await page.waitForSelector('#btnCampaign');
-        await page.evaluate(()=>{gameState.screen='handoff';renderScreen()});
+        await click('#btnContinue');
+        await page.waitForSelector('#btnNextAction');
         await click('#btnNextAction');
         await page.waitForSelector('[data-dept]');
         assert.equal(await page.locator('[data-dept]:disabled').count(), limited ? 16 : 0);
         await click(limited ? '[data-dept=psychiatry]' : '[data-dept=cardiology]');
         await click('#btnDeptNext');
         await click('#btnStartShift');
+        if (!limited) {
+            assert.equal(await page.evaluate(()=>snapshot.phase),'handoff');
+            await click('[data-modal-action="换科接班"]');
+        }
         await wait(()=>snapshot.level===2 && snapshot.phase==='game');
         assert.equal(await page.evaluate(()=>snapshot.department),limited ? 'psychiatry' : 'cardiology');
         assert.equal(await page.locator('.night-op-grid .slot-cell').count(),limited ? 4 : 2);

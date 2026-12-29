@@ -21,32 +21,42 @@ function positionTutorialElements(step, layer) {
     const maskLeft = layer.querySelector('.tutorial-mask-left');
     const maskRight = layer.querySelector('.tutorial-mask-right');
     const clickGuard = layer.querySelector('.tutorial-click-guard');
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    // DOM rectangles include CSS zoom, while overlay offsets and scrollTop use layout pixels.
+    const zoom = Number(document.documentElement?.style?.zoom) || 1;
+    const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vw = screenWidth / zoom;
+    const bounds = el => {
+        if (!el) return null;
+        const {left, right, top, bottom, width, height} = el.getBoundingClientRect();
+        return {left:left/zoom, right:right/zoom, top:top/zoom, bottom:bottom/zoom,
+            width:width/zoom, height:height/zoom};
+    };
     // Restrict the spotlight to the open patient sheet only when its target is
     // inside that sheet. Fixed bottom-dock actions can sit below the sheet; clipping
     // their spotlight at the sheet edge lets the bottom mask cover the actual target.
     const sheet = document.querySelector('#leftNarrative.drawer-open');
     const targetEl = resolveTutorialTargetElement(step);
-    const sheetRect = sheet?.getBoundingClientRect();
-    const targetRectForSheet = targetEl?.getBoundingClientRect();
+    const sheetRect = bounds(sheet);
+    const targetRectForSheet = bounds(targetEl);
     const targetInsideSheet = Boolean(sheet && targetEl && sheet.contains(targetEl)
         && targetRectForSheet && targetRectForSheet.top >= sheetRect.top - 1
         && targetRectForSheet.bottom <= sheetRect.bottom + 1);
-    const playHeight = layer.getBoundingClientRect().height || window.innerHeight;
+    const playHeight = bounds(layer).height || window.innerHeight / zoom;
     const vh = targetInsideSheet ? sheetRect.bottom : playHeight;
     if (!popover) return;
+    popover.style.maxWidth = Math.max(1, vw - 24) + 'px';
 
     clearTutorialTargetHighlight();
     if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-        if (vw < 681 && step.interactive) {
+        if (screenWidth < 681 && step.interactive) {
             // Only scroll when the target is clipped; repeated scrollIntoView calls
             // during scroll-driven repositioning can otherwise keep moving the drawer.
-            const targetRect = targetEl.getBoundingClientRect();
+            const targetRect = bounds(targetEl);
             // The mobile chart scrolls independently above the workbench.
             // An in-viewport button can still be clipped by the workbench.
             // Use the scroll container bounds, not just the screen/drawer.
             const scrollParent = targetEl.closest('#narrativeScroll, .bed-list');
-            const scrollRect = scrollParent?.getBoundingClientRect();
+            const scrollRect = bounds(scrollParent);
             const visibleTop = Math.max(8, scrollRect ? scrollRect.top + 8 : 8);
             const visibleBottom = Math.min(vh - 8, scrollRect ? scrollRect.bottom - 8 : vh - 8);
             if (targetRect.top < visibleTop || targetRect.bottom > visibleBottom) {
@@ -60,9 +70,9 @@ function positionTutorialElements(step, layer) {
         } else {
             const scrollParent = typeof targetEl.closest === 'function' ? targetEl.closest('#narrativeScroll, .bed-list') : null;
             if (scrollParent && scrollParent !== targetEl && typeof scrollParent.getBoundingClientRect === 'function' && typeof targetEl.getBoundingClientRect === 'function') {
-                const pRect = scrollParent.getBoundingClientRect();
-                const tRect = targetEl.getBoundingClientRect();
-                if (scrollParent.id === 'narrativeScroll' && vw < 681) {
+                const pRect = bounds(scrollParent);
+                const tRect = bounds(targetEl);
+                if (scrollParent.id === 'narrativeScroll' && screenWidth < 681) {
                     scrollParent.scrollTop += tRect.top - pRect.top - 10;
                 } else if (tRect.top < pRect.top + 8 || tRect.bottom > pRect.bottom - 8) {
                     targetEl.scrollIntoView({ block: 'center', inline: 'nearest' });
@@ -72,13 +82,13 @@ function positionTutorialElements(step, layer) {
     }
     let rect = null;
     if (targetEl && typeof targetEl.getBoundingClientRect === 'function') {
-        const raw = targetEl.getBoundingClientRect();
+        const raw = bounds(targetEl);
         if (raw.width > 0 && raw.height > 0) {
             const pad = step.interactive ? 4 : 6;
             const top = Math.max(4, raw.top - pad);
             const left = Math.max(4, raw.left - pad);
             const right = Math.min(vw - 4, raw.right + pad);
-            const needsReadingSpace = step.id === 'read_chart' && vw < 681;
+            const needsReadingSpace = step.id === 'read_chart' && screenWidth < 681;
             const bottom = Math.min(needsReadingSpace ? Math.max(top + 46, vh - 295) : vh - 4, raw.bottom + pad);
             rect = {
                 top,

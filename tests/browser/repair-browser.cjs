@@ -267,6 +267,10 @@ const key = 'com.antares.clinic-in-session.web.demo-v1';
             }
             if (route === 'switch' || route === 'endless') await click('#btnDeptNext');
             await click('#btnStartShift');
+            if (route === 'manual' || route === 'switch') {
+                assert.equal((await save()).phase,'handoff');
+                await click('[data-modal-action="开始新班次"]');
+            }
             await p.waitForSelector('#btnDoctor');
             const next = await save();
             assert.equal(next.level,route === 'manual' ? 1 : 2);

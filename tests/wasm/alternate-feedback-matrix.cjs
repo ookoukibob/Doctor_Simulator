@@ -77,7 +77,14 @@ function settleCare(s){
 function completeCare(id){return settleCare(act('care',[id]))}
 function doneCare(){prepCare();const s=completeCare(c.carePlan.find(x=>x.correct).id);assert.equal(s.patients[0].outcome,'improved');assert.equal(s.patients[0].settled_score,45);return s}
 function wait(s,key){for(let i=0;i<10&&s.patients[0][key];i++)s=ok('standby',[],{minutes:60});assert.equal(s.patients[0][key],0);return s}
-function setReady(extra){const g=JSON.parse(harness.saved);Object.assign(g.patients[0],extra);restore(g)}
+function setReady(extra){
+ const g=JSON.parse(harness.saved);
+ // Pressure arrivals during referral can already occupy the first ward bed.
+ const occupied=new Set(g.patients.slice(1).filter(p=>p.status==='active').map(p=>p.slot));
+ const slot=['wd-01','wd-02','wd-03','wd-04'].find(id=>!occupied.has(id));
+ assert(slot,'fixture requires a free ward bed');
+ Object.assign(g.patients[0],extra,{slot,admitted:true});restore(g)
+}
 for(c of target){
  report.caseCount++;const req=c.correctDeviceIds||[],care=c.carePlan||[],validCare=care.filter(x=>x.correct),wrongCare=care.filter(x=>!x.correct),valid=validCare[0],tag=[care.length?'C':'',req.length?'I':'',c.surgeryPlan?.correctId?'S':'',c.wardPlan?'W':''].join('');
  report.cases[c.id]={department:c.department,route:tag,reassessment:!!c.reassessment,requiredDevices:req.length};add(report.summary,tag);
@@ -128,13 +135,13 @@ for(c of target){
   test('reassessment_before_dx',()=>{load({dx:'none'});denied('reassess',[best.id],/先开具诊断/)});
   test('reassessment_before_requirements',()=>{load();const s=ok('reassess',[best.id]);assert.match(msg(s),/条件未齐/);assert.equal(s.stats.completeness_score,0);assert(s.patients[0].reassessment_result==null);assert(s.patients[0].clinical_feedback?.text,'reassessment requirement feedback absent')});
   for(const x of c.reassessment.options)test(x.points===10?'correct_reassessment':'wrong_or_partial_reassessment',()=>{
-   doneCare();setReady({slot:'wd-01',admitted:true,interviewed:true,exams:(c.reassessment.requiredExamIds||[]).map(id=>c.exams.find(x=>x.id===id)||{id,result:'fixture'})});const s=ok('reassess',[x.id]);assert.equal(s.patients[0].reassessment_result.points,x.points);assert.equal(s.stats.completeness_score,x.points);assert(msg(s).includes('当班基础分 +'+x.points)); if(x.points<10)assert.equal(s.patients[0].clinical_feedback?.kind,'reassessment');else assert(s.patients[0].clinical_feedback==null); denied('reassess',[x.id],/已提交/)
+   doneCare();setReady({interviewed:true,exams:(c.reassessment.requiredExamIds||[]).map(id=>c.exams.find(x=>x.id===id)||{id,result:'fixture'})});const s=ok('reassess',[x.id]);assert.equal(s.patients[0].reassessment_result.points,x.points);assert.equal(s.stats.completeness_score,x.points);assert(msg(s).includes('当班基础分 +'+x.points)); if(x.points<10)assert.equal(s.patients[0].clinical_feedback?.kind,'reassessment');else assert(s.patients[0].clinical_feedback==null); denied('reassess',[x.id],/已提交/)
   },{choice:x.id,points:x.points})
  }else if(c.department==='psychiatry'&&!c.wardPlan)test('unsupported_reassessment_fallback',()=>{load();const s=ok('reassess',['unplanned_observation']);assert.match(msg(s),/本病例无需留观/);assert.equal(s.stats.completeness_score,-25);assert(s.patients[0].clinical_feedback?.text,'unsupported observation warning absent')});
  if(c.surgeryPlan?.correctId){
   const id=c.surgeryPlan.correctId;
   test('surgery_not_admitted',()=>{load();denied('surgery',[id],/收治入院/)});
-  const ready=()=>{doneCare();setReady({slot:'wd-01',admitted:true});return ok('diagnosis',[c.correctDiagnosisId])};
+  const ready=()=>{doneCare();setReady({});return ok('diagnosis',[c.correctDiagnosisId])};
   const opts=ready().options[0].surgery;
   for(const x of opts)test(x.id===id?'correct_surgery':'wrong_surgery',()=>{
    ready();const s=wait(ok('surgery',[x.id]),'surgery_until'),p=s.patients[0],m=msg(s,x.id===id?'surgery_ok':'surgery_warn');
@@ -145,7 +152,7 @@ for(c of target){
   const opts=c.wardPlan.options,best=opts.find(o=>o.group==='drug'&&o.points===10),goodCare=opts.filter(o=>o.group==='care'&&o.points>0);
   test('ward_before_dx',()=>{load({dx:'none'});denied('ward_plan',[best.id],/先开具诊断/)});
   test('ward_before_requirements',()=>{load();const s=ok('ward_plan',[best.id]);assert.match(msg(s),/条件未齐/);assert.equal(s.patients[0].ward_plan_due_at,0);assert(s.patients[0].ward_plan_result==null);assert(s.patients[0].clinical_feedback?.text,'ward requirement feedback absent')});
-  const ready=()=>{load();full(req);setReady({slot:'wd-01',admitted:true,exams:c.wardPlan.requiredExamIds.map(id=>c.exams.find(x=>x.id===id))})};
+  const ready=()=>{load();full(req);setReady({exams:c.wardPlan.requiredExamIds.map(id=>c.exams.find(x=>x.id===id))})};
   if(c.wardPlan.combination) {
    const bp=opts.find(o=>o.role==='bp_control'),care=goodCare.map(o=>o.id);
    for(const x of opts.filter(o=>o.group==='drug'))test('ward_combination_role',()=>{

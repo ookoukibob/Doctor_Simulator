@@ -136,6 +136,11 @@ async function tutorial(browser, width, height, dept, fixture) {
             await click('#btnHudHelp');
         }
         await step('header_notif');
+        for (const key of ['Tab','Tab','Tab','Tab','Shift+Tab']) {
+            await page.keyboard.press(key);
+            assert(await page.evaluate(()=>!!document.activeElement.closest('#tutorialLayer')),
+                'keyboard focus escaped the tutorial');
+        }
         await next();
         await step('select_patient');
         await click('.slot-cell.tutorial-target-bounce');
@@ -270,6 +275,7 @@ async function feedback(browser) {
             closeModal();
             const disabled = !document.querySelector('.lab-plain-note');
             for (let i=0;i<3;i++) await act('diagnosis',i,'anxiety');
+            const pending = snapshot.doctor.pending_diagnosis;
             const diagnosis = document.querySelector('.streak-banner')?.textContent;
             const glow = document.querySelector('#btnDoctor').classList.contains('is-streak-glow');
             const tag = document.querySelector('#btnDoctor .coin-gain')?.textContent;
@@ -280,13 +286,13 @@ async function feedback(browser) {
             const treatment = document.querySelector('.streak-banner:last-child')?.textContent;
             const bonus = snapshot.doctor.entries.filter(e => e.reason.includes('诊疗顺手')).map(e => e.delta);
             const view = await window.__TAURI__.core.invoke('action',{a:{kind:'view'}});
-            return {reaction,guide,disabled,diagnosis,treatment,glow,tag,bonus,fanfares,feedback:view.feedback,
+            return {pending,cleared:snapshot.doctor.pending_diagnosis ?? 0,reaction,guide,disabled,diagnosis,treatment,glow,tag,bonus,fanfares,feedback:view.feedback,
                 streaks:snapshot.streaks,settings:view.settings.plainLabGuide};
         });
         assert.deepEqual(result, {reaction:true,guide:true,disabled:true,
-            diagnosis:'诊疗顺手！诊断 3 连击 · +20 金币 · 压力 -8',
+            pending:71,cleared:0,diagnosis:'诊疗顺手！诊断 3 连击 · +20 诊断奖励（按暂存规则结算） · 压力 -8',
             treatment:'诊疗顺手！治疗 3 连击 · +20 金币 · 压力 -8',
-            glow:true,tag:'+38',bonus:[20,20],fanfares:2,feedback:[],
+            glow:true,tag:'+6',bonus:[0,20],fanfares:2,feedback:[],
             streaks:{diagnosis:3,treatment:3},settings:'off'});
         await page.reload();await dismissStartupAnnouncement(page);
         await page.click('#btnContinue');

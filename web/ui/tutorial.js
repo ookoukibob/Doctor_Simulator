@@ -7,6 +7,7 @@ const tutorialState = {
     keyHandler: null,
     resizeHandler: null,
     repositionTimer: null,
+    positionFrame: null,
     autoAdvanceTimer: null,
     completedSteps: new Set(),
     suspendedForModal: false,
@@ -104,7 +105,48 @@ function ensureTutorialLayer() {
     return layer;
 }
 
+// The actual button can move even after the resize/scroll callbacks have
+// finished (drawer reflow, font/animation changes, replaced HUD). During a
+// lesson compare live geometry each visible frame, but only reposition when
+// the target or layout really changed. A ResizeObserver alone misses moves
+// which don't change an element's size.
+function watchTutorialPosition() {
+    if (typeof requestAnimationFrame !== 'function') return;
+    let previous = null;
+    const rectKey = node => {
+        const rect = node?.getBoundingClientRect();
+        return rect ? [rect.x, rect.y, rect.width, rect.height].join(',') : '';
+    };
+    const sample = () => {
+        if (!tutorialState.active) {
+            tutorialState.positionFrame = null;
+            return;
+        }
+        const layer = document.getElementById('tutorialLayer');
+        const popover = layer?.querySelector('.tutorial-popover');
+        if (layer && popover && !tutorialState.suspendedForModal) {
+            const step = tutorialStep();
+            const target = resolveTutorialTargetElement(step);
+            const sheet = document.querySelector('#leftNarrative.drawer-open');
+            const geometry = () => [window.innerWidth, window.innerHeight, rectKey(layer), rectKey(target),
+                rectKey(sheet), popover.offsetWidth, popover.offsetHeight, step.id, step.selector,
+                step.interactive, step.pointerLabel].join('|');
+            const key = geometry();
+            if (!previous || previous.target !== target || previous.popover !== popover || previous.key !== key) {
+                positionTutorialElements(step, layer);
+                previous = {target, popover, key:geometry()};
+            }
+        } else previous = null;
+        tutorialState.positionFrame = requestAnimationFrame(sample);
+    };
+    tutorialState.positionFrame = requestAnimationFrame(sample);
+}
+
 function closeTutorialOverlay({endTutorial = true} = {}) {
+    if (tutorialState.positionFrame != null) {
+        cancelAnimationFrame(tutorialState.positionFrame);
+        tutorialState.positionFrame = null;
+    }
     if (tutorialState.repositionTimer) {
         clearTimeout(tutorialState.repositionTimer);
         tutorialState.repositionTimer = null;
@@ -115,7 +157,7 @@ function closeTutorialOverlay({endTutorial = true} = {}) {
     }
     clearTutorialTargetHighlight();
     if (tutorialState.keyHandler && typeof document !== 'undefined') {
-        document.removeEventListener('keydown', tutorialState.keyHandler);
+        document.removeEventListener('keydown', tutorialState.keyHandler, true);
         tutorialState.keyHandler = null;
     }
     if (tutorialState.resizeHandler && typeof window !== 'undefined') {
@@ -359,6 +401,25 @@ function openTutorialOverlay(startIndex = 0) {
 
     tutorialState.keyHandler = (event) => {
         if (!tutorialState.active || tutorialState.suspendedForModal) return;
+        if (document.querySelector('.modal-backdrop')) return;
+        if (['Tab','Enter',' '].includes(event.key)) {
+            const layer = document.getElementById('tutorialLayer');
+            const step = tutorialStep();
+            const target = step?.interactive && resolveTutorialTargetElement(step);
+            // The highlighted control lives outside the overlay. Only it and lesson
+            // navigation should be operable while the rest of the HUD is masked.
+            const controls = [...(layer?.querySelectorAll('button') || [])];
+            if (target && target.tabIndex >= 0) controls.unshift(target);
+            const visible = controls.filter(el => !el.disabled && el.getClientRects().length);
+            const index = visible.indexOf(document.activeElement);
+            if (event.key !== 'Tab' && index >= 0) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const next = index < 0 ? (event.shiftKey ? visible.length - 1 : 0)
+                : (index + (event.shiftKey ? -1 : 1) + visible.length) % visible.length;
+            visible[next]?.focus({preventScroll:true});
+            return;
+        }
         if (event.key === 'Escape') {
             event.preventDefault();
             closeTutorialOverlay();
@@ -388,7 +449,7 @@ function openTutorialOverlay(startIndex = 0) {
         else reposition();
     };
     if (typeof document !== 'undefined') {
-        document.addEventListener('keydown', tutorialState.keyHandler);
+        document.addEventListener('keydown', tutorialState.keyHandler, true);
     }
     if (typeof window !== 'undefined') {
         window.addEventListener('resize', tutorialState.resizeHandler);
@@ -399,6 +460,7 @@ function openTutorialOverlay(startIndex = 0) {
         document.addEventListener('scroll', tutorialState.resizeHandler, true);
     }
     renderTutorialStep();
+    watchTutorialPosition();
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
         audioEngine.syncMusicState();
     }

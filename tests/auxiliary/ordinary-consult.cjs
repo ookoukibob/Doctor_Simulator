@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const button = {};
-const container = {};
+const container = {querySelector: () => null};
 const ui = vm.createContext({
     gameState: {department:'psychiatry', patients:[]},
     document: {

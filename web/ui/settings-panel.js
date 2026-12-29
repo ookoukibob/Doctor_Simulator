@@ -139,7 +139,7 @@ function renderSettingsItem(item, form) {
         if (item.type === 'toggle') {
             return `<div class="settings-row">
     <label>${escapeHtml(item.label)}</label>
-    <button class="toggle-switch ${val?'on':''}" data-setting="${item.key}" aria-label="${escapeHtml(item.label)}"></button>
+    <button class="toggle-switch ${val?'on':''}" role="switch" aria-checked="${Boolean(gameState.settings[item.key])}" data-setting="${item.key}" aria-label="${escapeHtml(item.label)}"></button>
   </div>`;
         }
         if (item.type === 'slider') {
@@ -168,10 +168,10 @@ function renderSettingsItem(item, form) {
             const v = entry.value;
             if (item.key === 'patientFaceSkin' && v === 'naiwa') {
                 const locked = !snapshot?.naiwa_unlocked;
-                segHtml += `<div class="naiwa-skin-option"><button type="button" class="seg-btn ${val===v?'selected':''}" data-seg-key="${item.key}" data-seg-val="naiwa" ${locked?'disabled aria-disabled="true"':''} aria-describedby="naiwaSkinCondition"><img src="web/assets/images/faces/naiwa-f0.png" alt="" draggable="false"> ${locked ? pixel('lock') : ''}${escapeHtml(entry.label)}</button><small id="naiwaSkinCondition">${escapeHtml(t(locked ? 'naiwa.condition' : 'naiwa.unlocked'))}</small></div>`;
+                segHtml += `<div class="naiwa-skin-option"><button type="button" class="seg-btn ${val===v?'selected':''}" aria-pressed="${String(gameState.settings[item.key])===String(v)}" data-seg-key="${item.key}" data-seg-val="naiwa" ${locked?'disabled aria-disabled="true"':''} aria-describedby="naiwaSkinCondition"><img src="web/assets/images/faces/naiwa-f0.png" alt="" draggable="false"> ${locked ? pixel('lock') : ''}${escapeHtml(entry.label)}</button><small id="naiwaSkinCondition">${escapeHtml(t(locked ? 'naiwa.condition' : 'naiwa.unlocked'))}</small></div>`;
                 return;
             }
-            segHtml += `<button class="seg-btn ${val===v?'selected':''}" data-seg-key="${item.key}" data-seg-val="${escapeHtml(String(v))}" ${item.numeric ? 'data-seg-num="1"' : ''}>${escapeHtml(entry.label)}</button>`;
+            segHtml += `<button class="seg-btn ${val===v?'selected':''}" aria-pressed="${String(gameState.settings[item.key])===String(v)}" data-seg-key="${item.key}" data-seg-val="${escapeHtml(String(v))}" ${item.numeric ? 'data-seg-num="1"' : ''}>${escapeHtml(entry.label)}</button>`;
         });
         return `<div class="settings-row settings-row--segmented">
     <div><label>${escapeHtml(item.label)}</label>${item.note ? `<small class="settings-hint">${escapeHtml(item.note)}</small>` : ''}</div>
@@ -189,6 +189,7 @@ function renderSettingsPanelMarkup(form,activeSettingsTab,windowMode) {
 ${tabBar}
 <div class="modal-body modal-body--settings">
 ${itemsByTab[activeSettingsTab].map(item=>renderSettingsItem(item,form)).join('')}`;
+    if (activeSettingsTab === 'display') html += '<div id="windowModeNotice" role="status"></div>';
     if (activeSettingsTab === 'general') {
         html += `<div class="settings-row">
         <label>${t('settings.tutorial')}</label>
@@ -269,6 +270,7 @@ function openSettingsModal(initialTab = activeSettingsTab) {
     const panel=document.querySelector('.modal-panel--settings');
     attachSettingsHorizontalScrollLock(panel);
     bindSettingsPanel(panel);
+    if (activeSettingsTab === 'display') refreshWindowNotice();
 }
 
 function refreshSettingsControls() {
@@ -277,11 +279,13 @@ function refreshSettingsControls() {
     document.querySelectorAll('[data-setting]').forEach(btn => {
         const key = btn.dataset.setting;
         btn.classList.toggle('on', Boolean(form[key]));
+        btn.setAttribute('aria-checked', String(Boolean(gameState.settings[key])));
         btn.setAttribute('aria-busy', String(busyFor(key)));
     });
     document.querySelectorAll('[data-seg-key]').forEach(btn => {
         const key = btn.dataset.segKey, value = btn.dataset.segVal;
         btn.classList.toggle('selected', String(form[key]) === value);
+        btn.setAttribute('aria-pressed', String(String(gameState.settings[key]) === value));
         btn.setAttribute('aria-busy', String(busyFor(key)));
     });
     document.querySelectorAll('[data-select-key]').forEach(select => {

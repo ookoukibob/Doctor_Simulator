@@ -39,7 +39,7 @@ impl Game {
                 self.emit("change", Some(i), "本次查体奖励已在未完成的班次中领取".into());
             }
             self.doctor.adjust(-1, 0, 0, 0);
-            10
+            PHYSICAL_EXAM_BASE_MINUTES
         };
         Ok(ClinicalEffect::Advance(cost))
     }
@@ -94,7 +94,8 @@ impl Game {
         let rewarded = p.diag_rewarded;
         if correct && !rewarded {
             p.diag_rewarded = true;
-            self.doctor.record(&mut self.coins, self.now, &p.name, "诊断准确".into(), 15);
+            let hold = self.stats.correct_treatments == 0 && self.stats.successful_surgeries == 0;
+            self.doctor.add_diagnosis_income(&mut self.coins, self.now, &p.name, "诊断准确".into(), 15, false, hold);
             self.streak_hit(i, true);
         } else if !correct {
             self.diag_streak = 0;
