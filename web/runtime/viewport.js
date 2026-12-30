@@ -1,7 +1,7 @@
 // Browser-specific window and viewport adaptations, independent of game rules.
 async function applyBrowserWindow({ mode, resolution }) {
     if (mode !== 'windowed') {
-        if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
         return;
     }
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -60,6 +60,7 @@ const updateGameViewport = (() => {
     function schedule() {
         if (!frame) frame = requestAnimationFrame(measure);
     }
+    window.addEventListener('fullscreenchange', () => refreshWindowNotice());
     viewport?.addEventListener('resize', schedule);
     viewport?.addEventListener('scroll', schedule);
     for (const event of ['resize', 'pageshow', 'focusin', 'focusout', 'fullscreenchange', 'orientationchange']) {

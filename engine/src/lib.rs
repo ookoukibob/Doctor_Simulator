@@ -468,7 +468,14 @@ impl Game {
         &self.settings
     }
     fn validate_save(mut g: Self) -> Result<Self, String> {
-        if g.coins < 0
+        if g.coins < 0 || g.doctor.pending_diagnosis < 0
+            || g.coins.checked_add(g.doctor.pending_diagnosis).is_none()
+            || !(0..=1).contains(&g.doctor.ordinary_rounding_shortfall)
+            || g.doctor.ordinary_reward_tenths.is_some_and(|r| !(0..=9).contains(&r))
+            || ((g.doctor.pending_diagnosis > 0 || g.doctor.ordinary_rounding_shortfall > 0)
+                && g.doctor.ordinary_reward_tenths.is_none())
+            || (g.doctor.ordinary_reward_tenths.is_some() &&
+                (g.phase != "game" || g.stats.correct_treatments > 0 || g.stats.successful_surgeries > 0))
             || !g.skills.valid()
             || g.patients.iter().any(|p| p.insight > g.skills.insight)
             || !g.allowed()
@@ -482,12 +489,37 @@ impl Game {
         {
             return Err("存档中的科室或游戏数据无效".into());
         }
+        // Only live visits can resume off-bed work. A settled shift may still
+        // describe a referral whose order was cancelled at handoff.
+        if g.progress.iter().any(|stars| !(0..=3).contains(stars)) {
+            return Err("存档中的班次星级无效".into());
+        }
+        if g.phase == "game" {
+            let mut occupied = std::collections::HashSet::new();
+            for patient in &g.patients {
+                if patient.status == "active" && !patient.slot.is_empty()
+                    && !occupied.insert(patient.slot.as_str())
+                {
+                    return Err("存档中有重复占用的床位".into());
+                }
+                match (&patient.pending_referral, patient.status.as_str()) {
+                    (Some(order), "referring") if patient.slot.is_empty()
+                        && patient.data()["carePlan"].as_array()
+                            .is_some_and(|plan| plan.iter().any(|row| row["id"] == order.id)) => {}
+                    (Some(_), _) | (None, "referring") => return Err("存档中的转介任务与患者状态不符".into()),
+                    (None, _) => {}
+                }
+            }
+        }
         // 为旧存档补齐新增的默认设置字段，确保白名单可正常写入。
         if let (Some(defaults), Some(target)) = (
             Self::default().settings.as_object(),
             g.settings.as_object_mut(),
         ) {
             for (k, v) in defaults {
+                if v.is_boolean() && target.get(k).is_some_and(|item| !item.is_boolean()) {
+                    return Err("存档中的开关设置无效".into());
+                }
                 target.entry(k.clone()).or_insert_with(|| v.clone());
             }
         }

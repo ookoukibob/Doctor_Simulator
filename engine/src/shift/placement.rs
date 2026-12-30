@@ -135,7 +135,9 @@ impl Game {
                 let notice = if p.referral_returning {
                     Some(("referral", "转介结果已回，已返回续诊".into()))
                 } else if p.exam_returning {
-                    (!done.is_empty()).then(|| ("lab", format!("{prefix}已返回续诊")))
+                    // The report may already have been published while the bed was full.
+                    // Assignment, not another report, is the new event.
+                    Some(("lab", format!("{prefix}已返回续诊")))
                 } else {
                     Some(("admit", "已入格".into()))
                 };

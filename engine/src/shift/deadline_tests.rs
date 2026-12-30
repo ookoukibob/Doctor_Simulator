@@ -465,6 +465,10 @@ fn critical_handoff_rejects_stale_unrelated_or_excess_provenance() {
     let mut wrong_operation = real.clone();
     wrong_operation["critical_handoff"]["surgery_id"] = json!("not_an_operation");
     save["patients"] = json!([stale, unrelated, wrong_operation, real, real, real]);
+    // Only provenance differs in this fixture. Each active visit needs its own bed.
+    for (index, patient) in save["patients"].as_array_mut().unwrap().iter_mut().enumerate() {
+        patient["slot"] = format!("wd-{:02}", index + 1).into();
+    }
     let restored = Game::load(&save.to_string()).unwrap();
     assert_eq!(restored.patients.iter().map(|p| p.critical).collect::<Vec<_>>(),
                [false, false, false, true, true, false]);

@@ -120,7 +120,9 @@ function idleRequirementAction(p, requirements, access) {
 }
 
 function idlePatientReady(p, access = clinicalWorkflowView(p)) {
-    return Boolean(p && !access.actionLocked && !p.pending_exams?.length &&
+    return Boolean(p && !access.actionLocked &&
+        (!clinicalActionBlock(p, 'physical') || !clinicalActionBlock(p, 'discharge')) &&
+        !p.pending_exams?.length &&
         !p.exam_returning && !p.referral_returning && !p.options.exam.some(e => Number.isFinite(e.dueAt)));
 }
 
@@ -204,6 +206,7 @@ function idleHintTarget() {
     const p = getSelectedPatient();
     if (!idlePatientReady(p) || (isCompactViewport() && !mobileUIState.drawerOpen)) return idleBedTarget();
     const id = nextIdleClinicalAction(p);
+    if (id && clinicalButtonBlock(p, id)) return null;
     const button = id && document.getElementById(id);
     return idleButtonUsable(button) ? button : null;
 }

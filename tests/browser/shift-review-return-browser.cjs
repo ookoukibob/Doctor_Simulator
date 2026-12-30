@@ -171,7 +171,7 @@ async function run(browser,width,height) {
         await order('drug',['no_drug','loperamide']);
         assert.equal((await state()).settled_score,35);
         assert.equal((await state()).harmful,1);
-        assert.equal(await page.evaluate(()=>snapshot.coins),coinsBefore+26);
+        assert.equal(await page.evaluate(()=>snapshot.coins),coinsBefore+15+26); // Release diagnosis credit once on treatment.
         await click('#btnFinishDiagnosis'); await settle();
         const mixedReport=(await state()).report;
         assert.deepEqual([...mixedReport.finalDrugs].sort(),['loperamide','no_drug']);

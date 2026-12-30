@@ -46,13 +46,13 @@ function assertTerminal(v,i){
 function dying(p,status,countdown) {
     return {...p,status,slot:status==='active'?'op-01':'',critical:true,countdown,
         critical_rescue_extension_used:true,critical_rescue_extension_minutes:10,
-        pending_exams:[{id:'tsh',due_at:481}],pending_referral:{id:'fixture_referral',due_at:481},
+        pending_exams:[{id:'tsh',due_at:481}],pending_referral:status==='referring'?{id:'assessment',due_at:481}:null,
         exam_returning:status==='waiting',referral_returning:status==='waiting',return_queue_due:479,
         exam_followthrough:true,exam_batch_done:['fixture'],ward_plan_due_at:481,ward_plan_orders:['fixture'],
         surgery_preparing:true,surgery_id:'fixture',surgery_prep_until:481,surgery_until:501};
 }
 for (const status of ['active','waiting','examining','referring']) for (const countdown of [0,1]) {
-    const e=boot('death/'+status+'/'+countdown),{g,p}=e.base('psy_delirium_01');
+    const e=boot('death/'+status+'/'+countdown),{g,p}=e.base(status==='referring'?'exp_psy_old_carpenter':'psy_delirium_01');
     let v=e.restore({...g,patients:[dying(p,status,countdown)]});
     if(countdown===1)v=e.act(wait);
     assert.equal(v.now,480+countdown);assert.equal(v.stats.deaths,1);assertTerminal(v,0);

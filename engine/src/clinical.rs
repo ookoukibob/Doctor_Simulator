@@ -31,6 +31,9 @@ use feedback::{
 pub(super) const UNPLANNED_REFERRAL: &str = "unplanned_referral";
 pub(super) const WARD_DRUG_REDIRECT: &str = "普通用药不适用于本阶段，请通过「留观处置」开具用药。";
 pub(super) const UNPLANNED_OBSERVATION: &str = "unplanned_observation";
+// Share the same base prices between commands and their UI quotes.
+pub(crate) const PHYSICAL_EXAM_BASE_MINUTES: i32 = 10;
+pub(crate) const SURGERY_PREP_BASE_MINUTES: i32 = 10;
 fn number(value: &V) -> i32 {
     value.as_i64().unwrap_or_default() as i32
 }

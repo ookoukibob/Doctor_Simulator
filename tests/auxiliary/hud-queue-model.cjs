@@ -45,7 +45,8 @@ test('variable outpatient capacity and filtering stay consistent',()=>{
 test('index orders the HUD/screen modules and their UI initializer installs only once',()=>{
     const root=path.join(__dirname,'../..');
     const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
-    const entry=[...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]);
+    // Query versions distinguish HTTP cache entries, not on-disk modules.
+    const entry=[...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1].split(/[?#]/,1)[0]);
     const first=entry.indexOf('web/ui/workflow.js'), last=entry.indexOf('web/ui/initialize.js');
     assert(first>=0&&last>first,'the screen module group is declared in the real entry');
     const scripts=entry.slice(first,last+1);

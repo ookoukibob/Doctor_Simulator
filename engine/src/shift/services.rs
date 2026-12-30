@@ -107,7 +107,7 @@ impl Game {
     /// A finite upper bound on an event-driven wait. Patient deterioration or
     /// the next service boundary can interrupt this wait earlier. This is not
     /// a prediction of the next dynamic clinical event.
-    pub(super) fn standby_horizon(&self) -> Result<i32, String> {
+    pub(crate) fn standby_horizon(&self) -> Result<i32, String> {
         if self.overtime {
             return Ok(self.end.saturating_add(60));
         }

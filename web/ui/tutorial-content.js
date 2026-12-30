@@ -32,7 +32,7 @@ const TUTORIAL_STEPS = [
             '点击带虚线的医学缩写，如 <code>ECG</code> 或 <code>CT</code>，可以查看释义。')
     },
     {
-        id:'physical_exam', headline:'体格检查', subtitle:'查体 10 分钟，获取体征与即时奖励',
+        id:'physical_exam', headline:'体格检查', subtitle:'查体耗时见按钮，获取体征与即时奖励',
         selector:'#btnPhysicalExam', mobileDrawer:'open', interactive:true, actionKey:'physical_exam',
         pointerLabel:'点这里查体', taskPrompt:'点击「查体」，留意患者的反馈',
         bodyHtml:tutorialBullets('先看体征，判断病情急缓。查体基础奖励 <strong>+10 金币</strong>，压力减 1。',

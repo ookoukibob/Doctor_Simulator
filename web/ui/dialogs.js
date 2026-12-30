@@ -1,6 +1,66 @@
+// Keep the original launch control across a replacement/nested dialog. The
+// HUD may be redrawn while settings are open, so also retain its stable id.
+let modalLauncher = null;
+function captureFocusAnchor(node) {
+    if (!node || node === document.body || !node.isConnected) return null;
+    const bed = node.closest('button[data-slot]');
+    const patientArea = node.closest('#leftNarrative,#patientHistory');
+    const patient = bed ? getPatientBySlot(bed.dataset.slot)?.uid : patientArea ? gameState.selectedPatientId : null;
+    return {node, id:node.id, bed: Boolean(bed), patient, patientArea: Boolean(patientArea)};
+}
+
+function rememberModalLauncher(container) {
+    if (container.querySelector('.modal-panel')) return;
+    modalLauncher = captureFocusAnchor(document.activeElement);
+}
+
+function focusAvailable(node) {
+    if (!node || node.disabled || node.closest('[inert],[aria-hidden="true"]') ||
+        !node.getClientRects().length) return false;
+    node.focus({preventScroll:true});
+    return document.activeElement === node;
+}
+
+function restoreFocusAnchor(anchor) {
+    if (!anchor) return;
+    const patient = anchor.patient != null ? getSelectablePatient(anchor.patient) : null;
+    const samePatient = patient && patient.uid === gameState.selectedPatientId;
+    const bed = patient && document.querySelector('button.slot-cell[data-slot="' + CSS.escape(patient.slotKey) + '"]');
+    if (anchor.bed) {
+        // Beds belong to patients, not coordinates. A different patient might
+        // have occupied this slot while the saved action was pending.
+        if (focusAvailable(bed)) return;
+    } else if (!anchor.patientArea || samePatient) {
+        if (focusAvailable(anchor.node.isConnected ? anchor.node : document.getElementById(anchor.id))) return;
+    }
+    if (gameState.screen !== 'game') return;
+    if (samePatient && focusAvailable(document.getElementById('leftNarrative'))) return;
+    if (focusAvailable(bed)) return;
+    // The original patient is no longer here, or the original control is no
+    // longer available. Use a neutral visible control, never another patient.
+    focusAvailable(document.getElementById('btnHudMsgbox'));
+}
+
+function captureAcknowledgementFocus() {
+    const active = document.activeElement;
+    // Capture at acknowledgement, not submission: the player may already
+    // have dismissed the dialog and chosen a different patient/control.
+    if (document.querySelector('.modal-panel')?.contains(active)) return modalLauncher;
+    return captureFocusAnchor(active);
+}
+
+function nameModal(container) {
+    const dialog = container.querySelector('.modal-panel');
+    const heading = dialog?.querySelector('.modal-header h2, h2, h3');
+    if (heading) {
+        if (!heading.id) heading.id = 'modalAccessibleTitle';
+        dialog.setAttribute('aria-labelledby', heading.id);
+    }
+}
 function showModal(title, bodyText, buttons) {
     const container = document.getElementById('modalContainer');
     if (!container) return;
+    rememberModalLauncher(container);
     let btnsHtml = '';
     if (buttons) {
         buttons.forEach(b => {
@@ -26,6 +86,7 @@ function showModal(title, bodyText, buttons) {
     document.getElementById('modalBackdrop').addEventListener('click', event => {
         if (event.target.id === 'modalBackdrop') closeModal();
     });
+    nameModal(container);
     document.getElementById('modalClose')?.focus();
     if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
@@ -36,11 +97,13 @@ function showModal(title, bodyText, buttons) {
 function showModalHTML(html, options = {}) {
     const container = document.getElementById('modalContainer');
     if (!container) return;
+    rememberModalLauncher(container);
     const panelClass = options && options.panelClass ? ` ${options.panelClass}` : '';
     container.innerHTML = `<div class="modal-backdrop" id="modalBackdrop"><div class="modal-panel${panelClass}" role="dialog" aria-modal="true">${html}</div></div>`;
     document.getElementById('modalBackdrop').addEventListener('click', event => {
         if (event.target.id === 'modalBackdrop') closeModal();
     });
+    nameModal(container);
     document.getElementById('modalClose')?.focus();
     if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     if (typeof audioEngine !== 'undefined' && typeof audioEngine.syncMusicState === 'function') {
@@ -48,18 +111,23 @@ function showModalHTML(html, options = {}) {
     }
 }
 
-function closeModal() {
+function closeModal(restoreFocus = true) {
     const openAnnouncement = document.querySelector('.modal-panel--announcement');
     if (openAnnouncement && !openAnnouncement.classList.contains('announcement-confirmed')) return;
     if (openAnnouncement) naiWaSfx.stopAnnouncement();
     const unlockUserDismiss = document.querySelector('.modal-panel--naiwa-unlock') && !busy;
     const container = document.getElementById('modalContainer');
+    const launcher = container?.querySelector('.modal-panel') ? modalLauncher : null;
+    modalLauncher = null;
     if (container) container.innerHTML = '';
     if (typeof resetIdleActionHint === 'function') resetIdleActionHint();
     if (gameState.settingsNeedHudRefresh) {
         gameState.settingsNeedHudRefresh = false;
         if (gameState.screen === 'game' && typeof renderHUD === 'function') renderHUD();
     }
+    // The action controller restores after replacing the HUD; event handlers
+    // pass an Event object here, so only explicit false suppresses the return.
+    if (restoreFocus !== false) restoreFocusAnchor(launcher);
     if (typeof onTutorialModalClosed === 'function') {
         onTutorialModalClosed();
     }
@@ -194,14 +262,16 @@ function matchesExam(fields, query) {
 function getExamGroups(patient, showHint) {
     const assessmentTitle = '精神状态评估';
     const scaleTitle = '精神科常用量表与专项检查';
+    const label = examLabeler(patient.options.exam);
     const checks = patient.options.exam.map(chk => {
+        const done = patient.examsDone.find(item => item.id === chk.id);
         const fields = [chk.displayName, chk.pinyinInitials || '', chk.id];
         if (chk.category === 'mental_state') fields.push(assessmentTitle);
         if (chk.category === 'psychiatry_scale') fields.push(scaleTitle);
         return {
-            chk, isRec: chk.hint, frequency: chk.frequency ?? 0, minutes: chk.minutes,
+            chk: {...chk, displayName:label(chk)}, isRec: chk.hint, frequency: chk.frequency ?? 0, minutes: chk.minutes,
             fields: fields.map(normalizeExamText),
-            isDone: patient.examsDone.some(item => item.id === chk.id),
+            isDone: Boolean(done), noValue: done && completedReportState(done) === 'missing',
             dueAt: chk.dueAt
         };
     });
@@ -219,21 +289,26 @@ function getExamGroups(patient, showHint) {
 
 function openExamModal(patientId) {
     const p = gameState.patients.find(pp => pp.uid === patientId);
-    if (!p || p.inSurgery || p.status !== 'active') return;
+    if (!p || p.inSurgery || p.status !== 'active' || clinicalActionBlock(p, 'exam')) return;
     const showHint = isClinicalHintActive('exam');
     const groups = getExamGroups(p, showHint);
     const checks = groups.flatMap(g => g.items);
     const remaining = checks.filter(e => e.isRec && !e.isDone && e.dueAt == null).length;
     const selected = new Set();
-    const hint = showHint ? `<div class="modal-hint-banner">${gameState.settings.hintsEnabled ? '临床提示' : '教学指引'} · ${remaining ? '还有 ' + remaining + ' 项推荐检查，已在各组内标出。' : '没有尚未开具的推荐检查。'}</div>` : '';
+    const pendingHint = gameState.settings.hintsEnabled ? '待开具的推荐检查已在各组内标出。'
+        : `还有 ${remaining} 项推荐检查，已在各组内标出。`;
+    const hint = showHint ? `<div class="modal-hint-banner">${gameState.settings.hintsEnabled ? '临床提示' : '教学指引'} · ${remaining ? pendingHint : '没有尚未开具的推荐检查。'}</div>` : '';
     if (typeof notifyTutorialAction === 'function') notifyTutorialAction('exam_modal_open');
     showModalHTML(`
         <div class="modal-header"><h2>开具检查 · ${escapeHtml(p.name)}</h2>
             <button class="modal-close" id="modalClose" aria-label="关闭">×</button></div>
         <input type="search" class="pharmacy-search" id="examSearch" aria-label="搜索检查"
             placeholder="搜索检查名称、英文缩写或拼音首字母" autocomplete="off">
+        <section id="examSelected" class="exam-selected" aria-label="已选检查" hidden>
+            <strong>已选检查（点击可移除）</strong><div id="examSelectedChoices"></div>
+        </section>
         <div class="modal-body" id="examList">${hint}${intuitionNote(p.options.exam)}
-            <p class="exam-policy-note">精力耗时 ×${(snapshot.effects.timeTenths/10).toFixed(1)} · 熟练减时 ${snapshot.skills.proficiency*3}% · 已计入下方时长。检查并行进行，全部回报后患者返诊。</p>
+            <p class="exam-policy-note">精力耗时 ×${(snapshot.effects.timeTenths/10).toFixed(1)} · 熟练减时 ${snapshot.skills.proficiency*3}% · 已计入下方时长。检查并行进行，全部回报后患者返诊。没有可判读结果的项目也需要等待。同名项目按括号内编号分别记录和计分。</p>
             <p class="exam-policy-note">${gameState.department === 'psychiatry'
                 ? '完成任一项推荐检查即可拿到检查分。量表不占额外排查额度；其余额外排查前两项免扣，第三项起每项扣 2 分，最多扣 10 分。'
                 : '按推荐检查完成比例计分。补充化验仅在完成医嘱后显示为游戏模拟结果；不等同于到院已完成检查。'}</p>
@@ -247,7 +322,7 @@ function openExamModal(patientId) {
                         data-exam-id="${escapeHtml(chk.id)}" aria-pressed="false" ${isDone || isPending ? 'disabled' : ''}>
                         <span>${escapeHtml(chk.displayName)}</span>
                         <span class="option-right-tags">${marked ? '<span class="hint-badge">提示</span>' : ''}
-                            ${isDone ? '结果已回' : isPending ? '待回报 · ' + formatTime(dueAt) : minutes + ' 分钟'}</span>
+                            ${entry.noValue ? '已回报 · 无值' : isDone ? '结果已回' : isPending ? '待回报 · ' + formatTime(dueAt) : minutes + ' 分钟'}</span>
                     </button>`;
                 }).join('')}</div>
             </section>`).join('')}
@@ -263,19 +338,34 @@ function openExamModal(patientId) {
     const buttons = list.querySelectorAll('[data-exam-id]');
     document.getElementById('modalClose').addEventListener('click', closeModal);
     document.getElementById('examClose').addEventListener('click', closeModal);
-    buttons.forEach((button, index) => {
-        const entry = checks[index];
-        button.addEventListener('click', () => {
-            if (selected.has(entry)) selected.delete(entry);
-            else selected.add(entry);
-            button.classList.toggle('selected', selected.has(entry));
-            button.setAttribute('aria-pressed', String(selected.has(entry)));
-            const minutes = Math.max(0, ...[...selected].map(item => item.minutes));
-            confirm.disabled = !selected.size;
-            confirm.textContent = selected.size
-                ? `确认开具 · ${selected.size} 项 · 最晚预计 ${formatTime(gameState.gameMinutes + minutes)}`
-                : '确认开具 · 0 项';
+    const review = document.getElementById('examSelected');
+    const chosen = document.getElementById('examSelectedChoices');
+    function toggleExam(entry, option) {
+        if (selected.has(entry)) selected.delete(entry);
+        else selected.add(entry);
+        option.classList.toggle('selected', selected.has(entry));
+        option.setAttribute('aria-pressed', String(selected.has(entry)));
+        const minutes = Math.max(0, ...[...selected].map(item => item.minutes));
+        confirm.disabled = !selected.size;
+        confirm.textContent = selected.size
+            ? `确认开具 · ${selected.size} 项 · 最晚预计 ${formatTime(gameState.gameMinutes + minutes)}`
+            : '确认开具 · 0 项';
+        chosen.replaceChildren();
+        review.hidden = !selected.size;
+        [...selected].forEach((item, index) => {
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = item.chk.displayName + ' ×';
+            remove.setAttribute('aria-label', '移除：' + item.chk.displayName);
+            remove.addEventListener('click', () => {
+                toggleExam(item, buttons[checks.indexOf(item)]);
+                (chosen.children[index] || chosen.lastElementChild || search).focus();
+            });
+            chosen.append(remove);
         });
+    }
+    buttons.forEach((button, index) => {
+        button.addEventListener('click', () => toggleExam(checks[index], button));
     });
     search.addEventListener('input', () => {
         const query = normalizeExamText(search.value);
@@ -296,7 +386,7 @@ function openExamModal(patientId) {
 
 function openDiagnosisModal(patientId) {
     const p = gameState.patients.find(pp => pp.uid === patientId);
-    if (!p || p.inSurgery) return;
+    if (!p || p.inSurgery || clinicalActionBlock(p, 'diagnosis')) return;
     const showHint = isClinicalHintActive('diagnosis');
     const isTempTutorialHint = !gameState.settings.hintsEnabled && showHint;
     const opts = p.options.diagnosis.map(opt => ({
@@ -313,27 +403,29 @@ function openDiagnosisModal(patientId) {
     let html = `<div class="modal-header"><h2>诊断 · ${escapeHtml(p.name)}</h2>
 <button class="modal-close" id="modalClose">×</button></div>
 <div class="modal-body">${hintBannerHtml}`;
-    opts.forEach(o => {
+    opts.forEach((o, n) => {
         const isRightHint = showHint && o.correct;
-        html += `<div class="diag-option ${isRightHint ? 'hint-highlight' : ''}" data-diag-id="${escapeHtml(o.id)}" style="cursor:pointer;">
-  <input type="radio" name="diag" value="${escapeHtml(o.id)}" ${p.diagnosisId===o.id?'checked':''}>
-  <span>${escapeHtml(o.label)}</span>
+        html += `<div class="diag-option ${p.diagnosisId===o.id?'selected':''} ${isRightHint ? 'hint-highlight' : ''}" data-diag-id="${escapeHtml(o.id)}" style="cursor:pointer;">
+  <input type="radio" name="diag" aria-labelledby="diag-label-${n}" value="${escapeHtml(o.id)}" ${p.diagnosisId===o.id?'checked':''}>
+  <span id="diag-label-${n}">${escapeHtml(o.label)}</span>
   <span style="font-size:11px;color:var(--muted);">${getDeptPrimaryName(o.primaryDept)}</span>
   ${isRightHint ? '<span class="hint-badge">提示</span>' : ''}
 </div>`;
     });
     html +=
-        `</div><div class="modal-actions"><button class="btn-secondary" id="diagClose">取消</button><button class="btn-primary" id="diagConfirm">确认诊断</button></div>`;
+        `</div><div class="modal-actions"><button class="btn-secondary" id="diagClose">取消</button><button class="btn-primary" id="diagConfirm" ${opts.some(o=>o.id===p.diagnosisId)?'':'disabled'}>确认诊断</button></div>`;
     if (typeof notifyTutorialAction === 'function') notifyTutorialAction('diag_modal_open');
     showModalHTML(html);
     document.getElementById('modalClose').addEventListener('click', closeModal);
     document.getElementById('diagClose').addEventListener('click', closeModal);
+    const confirmDiagnosis = document.getElementById('diagConfirm');
     document.querySelectorAll('.diag-option').forEach(el => {
         el.addEventListener('click', () => {
             document.querySelectorAll('.diag-option').forEach(d => d.classList.remove(
                 'selected'));
             el.classList.add('selected');
             el.querySelector('input').checked = true;
+            confirmDiagnosis.disabled = false;
         });
     });
     document.getElementById('diagConfirm').addEventListener('click', () => {
@@ -355,7 +447,7 @@ function updateConsultButtonState(p) {
         cross_department:'超出本科范围，可申请会诊'
     };
     btnConsult.disabled = !gate.allowed;
-    btnConsult.title = gate.reason === 'surgery' ? surgeryStageName(p.surgeryState.phase) : titles[gate.reason];
+    btnConsult.title = clinicalActionBlock(p, 'consult') || (gate.reason === 'surgery' ? surgeryStageName(p.surgeryState.phase) : titles[gate.reason]);
 }
 
 function getSurgeryEligibility(p) {
@@ -409,16 +501,16 @@ function openSurgeryModal(patientId) {
 <div class="modal-body">
   ${repeatWarning}
   ${noIndicationHint}
-  <p class="surgery-modal-hint">请结合当前病情在以下 3 个术式中选择一项（术前准备约 10 分钟，术后返回原床位）：</p>
+  <p class="surgery-modal-hint">请结合当前病情在以下 3 个术式中选择一项（术前准备约 ${escapeHtml(p.options.surgeryPrepMinutes)} 分钟，术后返回原床位）：</p>
   <div class="surgery-option-list">`;
 
-    choices.forEach((choice) => {
+    choices.forEach((choice, n) => {
         const showHint = Boolean(gameState.settings.hintsEnabled && choice.hint);
         html += `<div class="diag-option surgery-option ${showHint ? 'hint-highlight' : ''}" data-surgery-id="${escapeHtml(choice.id)}" style="cursor:pointer;">
-    <input type="radio" name="surgeryChoice" value="${escapeHtml(choice.id)}">
+    <input type="radio" name="surgeryChoice" aria-labelledby="surgery-label-${n}" value="${escapeHtml(choice.id)}">
     <div class="surgery-option-content">
       <div class="surgery-option-head">
-        <span class="surgery-option-name">${escapeHtml(choice.displayName)}</span>
+        <span id="surgery-label-${n}" class="surgery-option-name">${escapeHtml(choice.displayName)}</span>
         <span class="surgery-option-time">约 ${choice.durationMin ?? getSurgeryById(choice.id)?.durationMin} 分钟</span>
         ${showHint ? '<span class="hint-badge">提示</span>' : ''}
       </div>
@@ -477,10 +569,10 @@ function openConsultModal(patientId) {
 <div class="modal-body">${consultHintHtml}<p>选择会诊科室：</p>`;
     targetDepts.forEach(d => {
         const isTarget = showHint && d.id === correctDept;
-        html += `<div class="short-list-option ${isTarget ? 'hint-highlight' : ''}" data-dept-id="${d.id}" style="cursor:pointer;">
+        html += `<button type="button" class="short-list-option ${isTarget ? 'hint-highlight' : ''}" data-dept-id="${d.id}" style="width:100%;">
   <span>${d.name}</span>
   ${isTarget ? '<span class="hint-badge">提示</span>' : ''}
-</div>`;
+</button>`;
     });
     html +=
         `</div><div class="modal-actions"><button class="btn-secondary" id="consultClose">取消</button></div>`;
@@ -772,6 +864,7 @@ function showUrgentWardVacate(p) {
 
 function handleTransfer(patientId) {
     const p = gameState.patients.find(pp => pp.uid === patientId);
+    if (clinicalActionBlock(p, 'admit')) return;
     if (!p || p.status !== 'active' || p.inSurgery) return;
     notifyTutorialAction('admit_modal_open');
     const freeWard = gameState.patients.filter(p => p.status === 'active' && p.slotKey.startsWith('wd-')).length < 6;
@@ -819,7 +912,7 @@ function openDoctorModal() {
         <li class="doctor-entry">
             <time>${formatTime(entry.at)}</time>
             <span>${escapeHtml(entry.patient)}</span>
-            <span>${escapeHtml(entry.reason)}${entry.requested !== entry.delta ? `（应扣 ${-entry.requested}，余额不足）` : ''}</span>
+            <span>${escapeHtml(entry.reason)}${entry.requested < 0 && entry.requested !== entry.delta - (entry.pending_offset || 0) ? `（应扣 ${-entry.requested}，余额不足）` : ''}</span>
             <b class="${entry.requested < 0 ? 'expense' : ''}">${signedPoints(entry.delta)}</b>
         </li>`).join('');
     showModalHTML(`
@@ -830,6 +923,7 @@ function openDoctorModal() {
                 <div>全局经济<strong>${coinIcon()} ${coins}</strong></div>
                 <button id="btnSkills">${pixel('star')} 技能升级 ›</button>
             </div>
+            ${diagnosisWalletNote()}
             <p class="doctor-note">本班连击　诊断 ${snapshot.streaks.diagnosis} 次 · 治疗 ${snapshot.streaks.treatment} 次</p>
             <div class="doctor-stats">${stats.map(([key,label]) => `
                 <div class="doctor-stat ${key}"><span>${label}</span><b>${doctor[key]} <small>/ 100</small></b>
@@ -839,7 +933,7 @@ function openDoctorModal() {
             <div class="doctor-effects"><span>精力耗时 ×${(snapshot.effects.timeTenths/10).toFixed(1)}</span><span>经济 ×${(snapshot.effects.incomeTenths/10).toFixed(1)}</span><span>病历遮挡 ${snapshot.effects.mask}%</span></div>
             <p class="doctor-note">压力达到 100 时本班失败。等待可缓解压力，恢复精力、专注和士气。</p>
             <details class="doctor-rules"><summary>状态变化</summary>
-                <p>每名患者首次正确诊断减压 2，专注与士气各恢复 2。误诊增加 3–5 点压力，精力、专注与士气各减少 1–3 点。每实际等待满 5 分钟，压力减少 1，精力、专注和士气各恢复 1；夜班工作每 10 分钟额外增加 1 点压力并消耗 1 点精力。</p>
+                <p>每名患者首次正确诊断减压 2，专注与士气各恢复 2。误诊增加 3–5 点压力，精力、专注与士气各减少 1–3 点。每实际等待满 5 分钟，压力减少 1，精力、专注和士气各恢复 1；夜班每次操作实际工作每满 10 分钟，额外增加 1 点压力并消耗 1 点精力。余下分钟不跨操作累计。</p>
                 <p>专注低于 60 时病历开始模糊。精力和熟练只影响新开的检查。每 7 班（第 1、8 班开始）重置四项状态，同周内跨班保留。</p>
             </details>
             <section class="doctor-ledger">
@@ -967,6 +1061,7 @@ function openCareReferralModal(patientId) {
         <div class="modal-body">
             ${isTutorialTempHintActive('care') ? '<div class="modal-hint-banner">教学指引 · 选择推荐的转介方案。</div>' : ''}
             ${patient.options.careFallback ? '' : `<p class="modal-hint-banner">开具后患者将离床转介，预计 ${patient.options.careMinutes} 分钟完成；可先接诊其他患者。</p>`}
+            ${gameState.department === 'psychiatry' && !patient.options.careFallback ? '<p class="exam-policy-note">本病例无需先确诊即可评估转介。选对方案可获得转介治疗分，但不能代替诊断；诊断仍单独评分。</p>' : ''}
             ${prerequisiteNotice}
             ${riskNotice}
             <form id="careForm" aria-label="选择一项转介方案">

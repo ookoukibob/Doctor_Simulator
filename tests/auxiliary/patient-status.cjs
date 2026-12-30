@@ -70,3 +70,34 @@ expect('monitored return with a previous success is not fresh intake',
 expect('successful repeat treatment is not a new first treatment',
     {...treated,first_treatment_credit:{score:45}}, {}, '已完成补救处置');
 console.log('Patient status labels: '+checked+' fixtures passed (including return, rescue and both surgery phases).');
+
+// Unreviewed template prose must not give a closed-hints player the answer
+// incidentally. The original record and the diagnosis menu stay intact.
+const legacyName='HER2阳性乳腺癌';
+const template={
+    id:'add_test_legacy_template',
+    patientStatement:'「我担心是'+legacyName+'，希望先把危险情况排除。」',
+    title:legacyName, initialLabel:legacyName, labelProgression:[legacyName],
+    chiefComplaint:legacyName+'相关不适', medicalRecord:'疑似'+legacyName,
+    physicalExam:legacyName+'相关体征', interview:{text:legacyName+'相关症状'},
+    formalChart:{presentIllness:legacyName+'相关病史'},
+    exams:[{id:'legacy_exam',result:legacyName+'相关表现'}],
+    carePlan:[{id:'legacy_care',label:'按'+legacyName+'评估并交接'}],
+    diagnosisOptions:[{id:'legacy_dx',label:legacyName,correct:true}]
+};
+const options={care:template.carePlan,diagnosis:template.diagnosisOptions};
+bridge.view={cases:[template],options:[options],phase:'game',settings:{hintsEnabled:false}};
+vm.runInContext('snapshot=view',bridge);
+const original=JSON.stringify(bridge.view);
+for(const correct of [null,false]) {
+    const p=bridge.patientView({...base,correct,exams:template.exams},0);
+    const data=p.caseData;
+    assert.doesNotMatch(JSON.stringify([p.label,data.chiefComplaint,data.patientStatement,data.formalChart,
+        data.interview,data.physicalExam,data.medicalRecord,data.exams,p.examsDone,p.options.care]),/HER2阳性乳腺癌/);
+    assert.equal(p.options.diagnosis,options.diagnosis);
+    assert.equal(p.practiceDiagnosis,'HER2阳性乳腺癌');
+}
+assert.equal(JSON.stringify(bridge.view),original);
+assert.equal(bridge.patientView({...base,correct:true},0).caseData,template);
+bridge.view.settings.hintsEnabled=true;
+assert.equal(bridge.patientView(base,0).caseData,template);

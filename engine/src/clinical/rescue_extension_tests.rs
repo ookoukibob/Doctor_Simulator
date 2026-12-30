@@ -319,7 +319,7 @@ fn full_treatment_does_not_grant_again() {
     let p = &g.patients[0];
     assert!(p.stabilized && p.countdown == 0);
     assert_eq!((p.settled_score, g.stats.correct_treatments), (45, 1));
-    assert_eq!(g.coins - coins, 29); // existing treatment and medication rewards
+    assert_eq!(g.coins - coins, 15 + 29); // vested diagnosis + unchanged treatment and medication rewards
     let coins = g.coins;
     assert!(order(&mut g, 0, "drug").is_err());
     assert_eq!(

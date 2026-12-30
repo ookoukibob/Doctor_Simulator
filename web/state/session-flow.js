@@ -8,22 +8,36 @@ function resetPanels() {
     resetMobileUIState();
 }
 
+// A handoff is a saved destination, but never a live tutorial session.
+function canResumeHandoff() {
+    return snapshot.phase === 'handoff' && !snapshot.early &&
+        (snapshot.mode === 'endless' || snapshot.level < snapshot.unlocked) &&
+        gameState.caseDataLoaded && isDutyDepartmentOpen(snapshot.department);
+}
+
 function startShift({openTutorial = false} = {}) {
     // An older save may still have a department that is closed for new shifts.
     if (!isDutyDepartmentOpen(gameState.department)) gameState.department = DUTY_DEPARTMENT_LOCK;
-    const adjacent = snapshot.phase === 'handoff' && gameState.mode === snapshot.mode &&
+    const adjacent = canResumeHandoff() && gameState.mode === snapshot.mode &&
         gameState.difficulty === snapshot.difficulty && gameState.shiftNumber === snapshot.level + 1;
     if (gameState.choosingNext && adjacent &&
         (snapshot.mode === 'endless' || gameState.department === snapshot.department)) {
-        return dispatch({kind:'next', department:gameState.department});
+        const advance = () => dispatch({kind:'next', department:gameState.department});
+        if (gameState.department === snapshot.department) return advance();
+        return showModal('换科接班', '换科后本班的手术与复评不会转入下一班。', [
+            {label:'换科接班', action:advance},
+            {label:'取消', cls:'btn-secondary', action:closeModal}
+        ]);
     }
     const start = () => dispatch({
         kind:'start', mode: gameState.mode === 'endless' ? 'endless' : 'campaign', department:gameState.department,
         difficulty:gameState.difficulty, level:gameState.shiftNumber
     }, openTutorial);
-    if (snapshot.phase === 'game') {
-        renderScreen();
-        showModal('重新开始值班', '新班次将覆盖进行中的班次。', [
+    if (snapshot.phase === 'game' || canResumeHandoff()) {
+        const warning = snapshot.phase === 'handoff'
+            ? '开始新班次会放弃本次交班，未完成的手术与复评不会保留。'
+            : '新班次将覆盖进行中的班次。';
+        showModal('重新开始值班', warning, [
             {label:'开始新班次', action:start},
             {label:'取消', cls:'btn-secondary', action:closeModal}
         ]);

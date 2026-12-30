@@ -25,6 +25,25 @@ function clinicalRequirements(section) {
     };
 }
 
+function clinicalActionBlock(p, kind) {
+    return p?.actionBlocks?.[kind] || '';
+}
+// Map button IDs to engine commands so the UI uses the same eligibility rules.
+const clinicalButtonKinds = Object.freeze({
+    btnInterview:'interview', btnPhysicalExam:'physical', btnExam:'exam',
+    btnDiag:'diagnosis', btnDrug:'drug', btnDevice:'device', btnConsult:'consult',
+    btnSurgery:'surgery', btnTransfer:'admit', btnCareJump:'care',
+    btnWardPlan:'ward_plan', btnReassessment:'reassess',
+    btnFinishDiagnosis:'discharge', btnDischarge:'discharge'
+});
+function clinicalButtonBlock(p, actionId) {
+    return clinicalActionBlock(p, clinicalButtonKinds[actionId]);
+}
+function clinicalActionAttr(p, kind, fallback = '') {
+    const reason = clinicalActionBlock(p, kind);
+    return reason ? `disabled title="${escapeHtml(reason)}"` : fallback;
+}
+
 function clinicalWorkflowView(p) {
     const options = p?.options || {};
     const policy = options.treatment || {};
@@ -49,11 +68,11 @@ function clinicalWorkflowView(p) {
     return {
         policy, ward, reassessment, reason, inactive, inSurgery, wardInProgress, completed, actionLocked,
         care, careRequirements, careDeadlineRisk,
-        canOpenCare: !actionLocked && Boolean(options.care?.length) &&
+        canOpenCare: !actionLocked && !clinicalActionBlock(p, "care") && Boolean(options.care?.length) &&
             (p?.outcome !== 'improved' || Boolean(options.careFallback)),
-        canOrderDrug: !actionLocked && policy.canOrderDrug === true,
-        canOrderDevice: !actionLocked && policy.canOrderDevice === true,
-        canOrderWardConsult: !actionLocked && policy.canOrderConsult === true,
+        canOrderDrug: !actionLocked && !clinicalActionBlock(p, "drug") && policy.canOrderDrug === true,
+        canOrderDevice: !actionLocked && !clinicalActionBlock(p, "device") && policy.canOrderDevice === true,
+        canOrderWardConsult: !actionLocked && !clinicalActionBlock(p, "consult") && policy.canOrderConsult === true,
         wardMedication: reason === 'ward_plan' || (!typed && Boolean(ward && !completed && !wardInProgress)),
         noOrdinaryRoute: reason === 'no_route' || (!typed && policy.hasDrugRoute === false),
         medicationRequirements: clinicalRequirements(policy),
@@ -62,8 +81,8 @@ function clinicalWorkflowView(p) {
         // Offered ward/reassessment choices can deliberately be submitted
         // before missing requirements are met: the engine grants correction
         // feedback instead of pretending an early order completed treatment.
-        canSubmitWard: !actionLocked && Boolean(ward && !ward.complete && ward.choices?.length),
-        canSubmitReassessment: !actionLocked && Boolean(reassessment?.choices?.length && !p?.reassessment_result)
+        canSubmitWard: !actionLocked && !clinicalActionBlock(p, "ward_plan") && Boolean(ward && !ward.complete && ward.choices?.length),
+        canSubmitReassessment: !actionLocked && !clinicalActionBlock(p, "reassess") && Boolean(reassessment?.choices?.length && !p?.reassessment_result)
     };
 }
 
@@ -73,6 +92,7 @@ function clinicalWorkflowView(p) {
 function clinicalConsultView(p, department, access = clinicalWorkflowView(p)) {
     if (access.inactive) return {allowed:false, reason:'inactive'};
     if (access.inSurgery) return {allowed:false, reason:'surgery'};
+    if (clinicalActionBlock(p, 'consult')) return {allowed:false, reason:'state_blocked'};
     if (!p.diagnosisId) return {allowed:false, reason:'diagnosis'};
     const diagnosis = p.caseData.diagnosisOptions.find(o => o.id === p.diagnosisId);
     if (access.ward) {
@@ -91,6 +111,7 @@ function clinicalSurgeryView(p, access = clinicalWorkflowView(p)) {
     if (access.inactive) return {allowed:false, reason:'inactive'};
     if (access.inSurgery) return {allowed:false, reason:'in_surgery'};
     if (access.wardInProgress) return {allowed:false, reason:'ward_in_progress'};
+    if (clinicalActionBlock(p, 'surgery')) return {allowed:false, reason:'state_blocked'};
     // An offered option is not an indication, but an empty menu is not an action.
     if (!p.options?.surgery?.length) return {allowed:false, reason:'no_options'};
     const inWard = Boolean(p.slotKey && p.slotKey.startsWith('wd-'));

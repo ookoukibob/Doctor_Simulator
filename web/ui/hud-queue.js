@@ -68,17 +68,22 @@ function renderSlotCell(slotKey, patient, index, selectedUid = gameState.selecte
     if (patient.critical && !patient.stabilized && !countdownPaused) extraClass += ' critical-flash';
     if (patient.isReturned) extraClass += ' returned-slot';
     if (isSelected) extraClass += ' selected';
-    const slotSubtitle = inSurgery
+    const followthrough = Boolean(patient.examOvertime && patient.exam_followthrough);
+    // Mark the eligible patient's identity before the details drawer opens.
+    // This identifies follow-through, not necessarily an executable order
+    // (surgery and ward service can still temporarily block action).
+    const stateLabel = inSurgery
         ? surgeryStageTiming(patient.surgeryState)
         : patient.label;
+    const slotSubtitle = followthrough ? '检查续诊 · ' + stateLabel : stateLabel;
     const surgeryBadgeHtml = inSurgery ? `<span class="slot-surgery-badge">${surgeryStageName(patient.surgeryState.phase)}</span>` : '';
-    return `<button type="button" aria-pressed="${isSelected}" class="slot-cell ${extraClass}" data-slot="${slotKey}" title="${escapeHtml(patient.name)} · ${escapeHtml(slotSubtitle)}">
-<span class="bed-code">${slotKey.slice(-2)}</span>
+    return `<button type="button" aria-pressed="${isSelected}" class="slot-cell ${extraClass}" data-slot="${slotKey}" ${followthrough ? `data-exam-followthrough="true" aria-label="${escapeHtml(patient.name + ' · ' + getSlotLabel(slotKey) + ' · ' + slotSubtitle)}"` : ''} title="${escapeHtml(patient.name)} · ${escapeHtml(slotSubtitle)}">
+<span class="bed-code">${slotKey.slice(-2)}${followthrough ? ' 续诊' : ''}</span>
 ${surgeryBadgeHtml}
 ${patient.critical && !patient.stabilized && !countdownPaused ? `<b class="bed-alert">${patient.deathCountdown}′</b>` : ''}
 <span class="slot-face">${faceSvg}</span>
 <span class="slot-name">${escapeHtml(patient.name)}</span>
-<span class="slot-label">${escapeHtml(slotSubtitle)}</span>
+<span class="slot-label">${escapeHtml(stateLabel)}</span>
       </button>`;
 }
 

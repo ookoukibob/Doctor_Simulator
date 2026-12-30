@@ -65,6 +65,8 @@
     ["browser/playtest-ui-contracts.cjs"],
     ["browser/history-notification-browser.cjs"],
     ["browser/idle-clinical-hint.cjs"],
+    ["browser/hint-visuals.cjs"],
+    ["browser/patient-panel-layout.cjs"],
     ["browser/naiwa-browser.cjs"]
   ],
   "observations": [

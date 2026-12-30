@@ -112,7 +112,7 @@ bad('repeat physical',a('physical'),'已经完成查体');
 f=fixture(rectal.id,{status:'examining',slot:'',pending_exams:[{id:'cbc',due_at:490}]});
 bad('exam offbed',a('drug',['no_drug']),'患者正在检查，回来后才能继续接诊');
 assert.equal(f.view.options[0].treatment.drugBlockReason,'inactive');
-f=fixture(rectal.id,{status:'referring',slot:'',pending_referral:{id:'fixture',due_at:490}});
+f=fixture('exp_psy_old_carpenter',{status:'referring',slot:'',pending_referral:{id:'assessment',due_at:490}});
 bad('referral offbed',a('diagnosis'),'患者正在转介，回来后才能继续接诊');
 bad('finish pending referral',{kind:'finish'},'还有转介患者尚未返回床位，不能离岗');
 fixture(rectal.id,{status:'waiting',slot:''});

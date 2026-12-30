@@ -60,13 +60,20 @@ impl Game {
         let count = *counter;
         if count > 0 && count % 3 == 0 {
             let name = &self.patients[i].name;
-            self.doctor.record_flat(&mut self.coins, self.now, name,
-                format!("诊疗顺手 · {label} {count} 连击"), 20);
+            let hold = diagnosis && self.stats.correct_treatments == 0 && self.stats.successful_surgeries == 0;
+            let reason = format!("诊疗顺手 · {label} {count} 连击");
+            if diagnosis {
+                self.doctor.add_diagnosis_income(&mut self.coins, self.now, name, reason, 20, true, hold);
+            } else {
+                self.doctor.record_flat(&mut self.coins, self.now, name, reason, 20);
+            }
             self.doctor.adjust(-8, 0, 0, 5);
-            self.last_feedback_events.push(json!({
+            let mut event = json!({
                 "kind":"streak_bonus", "track":track, "count":count,
-                "coinsDelta":20, "stressDelta":-8, "patient":i
-            }));
+                "coinsDelta":if hold {0} else {20}, "stressDelta":-8, "patient":i
+            });
+            if hold { event["pendingCoins"] = 20.into(); }
+            self.last_feedback_events.push(event);
         }
     }
 
@@ -81,6 +88,7 @@ impl Game {
         }
         if !p.treated_wrong_dx {
             self.stats.correct_treatments += 1;
+            self.doctor.settle_diagnosis(&mut self.coins, self.now, true);
         }
         let score = number(&assessment(p, false)["totalScore"]);
         self.doctor.success(&mut self.coins, self.now, p, score, extra, matched_kind == MatchedPlanKind::NoDrugDisposition);

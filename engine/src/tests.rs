@@ -1760,7 +1760,7 @@ fn partial_regimen_reports_incomplete_without_worsening() {
     )
     .unwrap();
     assert_eq!(g.patients[0].outcome, "partial");
-    assert_eq!(g.coins, 15);
+    assert_eq!((g.coins, g.doctor.pending_diagnosis), (0, 15));
     assert!(g.notices.iter().any(|n| n.contains("核心对因药物")));
     assert_eq!(g.stats.wrong_treatments, 0);
     assert_eq!(g.patients[0].complexity, before_complexity);
@@ -1983,10 +1983,10 @@ mod doctor {
             g.advance(30, true);
             act(&mut g, "diagnosis", &["anxiety"]);
             act(&mut g, "drug", &drugs);
-            assert_eq!(coins(&g), 31);
+            assert_eq!((coins(&g), g.doctor.pending_diagnosis), (16, 15));
             act(&mut g, "device", &["bp_monitor"]);
             assert_eq!(coins(&g), total);
-            assert_eq!(g.view()["doctor"]["entries"][4]["delta"], 9);
+            assert_eq!(g.view()["doctor"]["entries"].as_array().unwrap().last().unwrap()["delta"], 9);
             let mut g = Game::load(&serde_json::to_string(&g).unwrap()).unwrap();
             assert!(g
                 .apply(&json!({"kind":"drug","i":0,"choices":drugs}))
@@ -2006,7 +2006,7 @@ mod doctor {
         act(&mut g, "device", &["bp_monitor"]);
         assert!(g.patients[0].first_wrong_tx_forgiven);
         assert_eq!(g.patients[0].outcome, "partial");
-        assert_eq!(coins(&g), 45);
+        assert_eq!((coins(&g), g.doctor.pending_diagnosis), (30, 15));
         g.coins = 2;
         g.doctor.clear_ledger();
         act(&mut g, "drug", &["methimazole"]);
@@ -2128,13 +2128,13 @@ mod doctor {
                 let mut wrong = g.clone();
                 act(&mut wrong, "drug", &["buspirone"]);
                 act(&mut wrong, "device", &[extra]);
-                assert_eq!(coins(&wrong), 45, "wrong device {extra}");
+                assert_eq!((coins(&wrong), wrong.doctor.pending_diagnosis), (30, 15), "wrong device {extra}");
                 assert_eq!(wrong.stats.correct_treatments, 0);
                 assert_eq!(wrong.stats.wrong_treatments, 1);
                 act(&mut wrong, "drug", &["nitroglycerin", "methimazole"]);
                 act(&mut wrong, "device", &["bp_monitor"]);
                 // 一次恶化扣 8，第二种方案外用药另扣 3。
-                assert_eq!(coins(&wrong), 34, "wrong drugs after {extra}");
+                assert_eq!((coins(&wrong), wrong.doctor.pending_diagnosis), (19, 15), "wrong drugs after {extra}");
                 assert_eq!(wrong.stats.wrong_treatments, 2);
             }
         }
@@ -2181,7 +2181,7 @@ mod doctor {
             }
             state = next;
         }
-        assert_eq!(g.coins, 15);
+        assert_eq!((g.coins, g.doctor.pending_diagnosis), (0, 15));
         assert_eq!(g.diag_streak, 0);
     }
 
@@ -4024,7 +4024,7 @@ fn monitoring_only_charges_new_extra_devices_once() {
     assert_eq!(choices.len(), 6);
     for _ in 0..2 {
         g.apply(&care_action("device", json!(choices))).unwrap();
-        assert_eq!(g.coins, 100);
+        assert_eq!((g.coins, g.doctor.pending_diagnosis), (85, 15));
     }
     let correct = c["carePlan"].as_array().unwrap().iter().find(|row| row["correct"] == true).unwrap();
     g.apply(&care_action("care", json!([correct["id"]]))).unwrap();
@@ -4107,7 +4107,7 @@ fn repeated_diagnosis_keeps_only_first_positive_effect() {
     for _ in 0..5 {
         g.apply(&care_action("diagnosis", json!(["anxiety"]))).unwrap();
     }
-    assert_eq!((g.now,g.coins,g.stats.correct_diagnoses), (505,15,1));
+    assert_eq!((g.now,g.coins,g.doctor.pending_diagnosis,g.stats.correct_diagnoses), (505,0,15,1));
     assert_eq!(g.view()["doctor"]["stress"], 8);
 }
 
@@ -4276,4 +4276,44 @@ fn huang_combination_reassessment_and_conflicts_are_safe_across_save() {
     let before=serde_json::to_value(&x).unwrap();
     assert!(x.apply(&act("ward_plan",json!(["dexmedetomidine","icu"]))).unwrap_err().contains("互斥"));
     assert_eq!(serde_json::to_value(&x).unwrap(),before);
+}
+
+#[test]
+fn resume_requires_consistent_live_orders_and_progress() {
+    let mut g = Game::default();
+    g.apply(&json!({"kind":"start","mode":"campaign","department":"psychiatry","difficulty":"normal","level":1})).unwrap();
+    let load = |game: &Game| Game::load(&serde_json::to_string(game).unwrap());
+    let case = cases().iter().position(|c| c["carePlan"].as_array().is_some_and(|v| !v.is_empty())).unwrap();
+    g.patients.truncate(1);
+    let p = &mut g.patients[0];
+    p.case = case;
+    p.status = "referring".into();
+    p.slot.clear();
+    p.pending_referral = Some(PendingReferral {
+        id: cases()[case]["carePlan"][0]["id"].as_str().unwrap().into(),
+        due_at: g.now + 10,
+    });
+    assert!(load(&g).is_ok());
+    let mut damaged = g.clone();
+    damaged.patients[0].pending_referral = None;
+    assert!(load(&damaged).is_err());
+    damaged.phase = "handoff".into();
+    assert!(load(&damaged).is_ok(), "settled history may retain a cancelled referral");
+    let mut wrong = g.clone();
+    wrong.patients[0].pending_referral.as_mut().unwrap().id = "missing-plan".into();
+    assert!(load(&wrong).is_err());
+    g.patients[0].slot = "op-01".into();
+    assert!(load(&g).is_err());
+    g.patients[0].status = "active".into();
+    assert!(load(&g).is_err());
+    g.patients[0].pending_referral = None;
+    assert!(load(&g).is_ok());
+    g.patients.push(g.patients[0].clone());
+    assert!(load(&g).is_err());
+    g.patients.pop();
+    g.progress[0] = 4;
+    assert!(load(&g).is_err());
+    g.progress[0] = 3;
+    g.settings["hintsEnabled"] = "false".into();
+    assert!(load(&g).is_err());
 }

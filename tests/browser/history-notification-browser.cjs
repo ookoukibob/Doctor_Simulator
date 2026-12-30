@@ -133,7 +133,7 @@ async function notificationBatch(browser) {
         await f.click('#btnHudMsgbox');
         const msg=f.page.locator('.msgbox-list');
         assert.match(await msg.innerText(),/患者死亡.*不幸去世/s);
-        assert.match(await msg.innerText(),/危重提醒.*危重 · 剩余约 20 分钟/s);
+        assert.match(await msg.innerText(),/危重提醒.*危重 · 发出时剩余约 20 分钟/s);
         assert.equal(await f.page.evaluate(()=>getUnreadNoticeCount()),0);
         assert.deepEqual(await f.page.evaluate(()=>snapshot.notice_log),batch);
         assert.deepEqual(f.errors,[]);

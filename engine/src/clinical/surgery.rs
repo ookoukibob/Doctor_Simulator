@@ -4,7 +4,7 @@ use super::*;
 
 impl Game {
     pub(super) fn schedule_surgery(&mut self, i: usize, choices: Vec<String>) -> Result<ClinicalEffect, String> {
-        let prep_minutes = self.minutes(10);
+        let prep_minutes = self.minutes(SURGERY_PREP_BASE_MINUTES);
         let p = &mut self.patients[i];
         let c = p.data();
         if !p.critical && !p.slot.starts_with("wd-") {
@@ -28,7 +28,7 @@ impl Game {
         p.surgery_prep_until = self.now.saturating_add(prep_minutes);
         p.surgery_until = p.surgery_prep_until.saturating_add(duration);
         p.surgery_preparing = true;
-        self.advance(10, false);
+        self.advance(SURGERY_PREP_BASE_MINUTES, false);
         Ok(ClinicalEffect::Immediate)
     }
 
@@ -57,6 +57,7 @@ impl Game {
             ("redundant", format!("{operation} 重复手术（基础分 -30）"))
         } else if plan["correctId"] == p.surgery_id {
             self.stats.successful_surgeries += 1;
+            self.doctor.settle_diagnosis(&mut self.coins, self.now, true);
             self.stats.wrong_surgeries = (self.stats.wrong_surgeries - p.shift_wrong_surgeries).max(0);
             let offset = if p.shift_wrong_surgeries > 0 {
                 "，已抵消此前手术失误扣分"

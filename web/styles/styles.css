@@ -20,7 +20,7 @@
             --slot-empty: #D5E0E3;
             --slot-transferred: #CFD8DC;
             --bar-bg: #152226;
-            --notif-admit: #0D9B8A;
+            --notif-admit: #087B6F;
             --notif-change: #B45309;
             --notif-followup: #1D4ED8;
             --notif-lab: #6D28D9;
@@ -494,6 +494,12 @@
             font-size: 17px;
             line-height: 1.35;
             margin-bottom: 6px;
+        }
+        .practice-diagnosis summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--active-text);
+            padding-block: 8px;
         }
         .narrative-quote {
             font-weight: 800;
@@ -1241,12 +1247,13 @@
         }
         .abbrev-tip {
             display: inline;
-            border-bottom: 1px dotted var(--active-text);
+            text-decoration: underline dotted var(--active-text) 1px;
+            text-underline-offset: 2px;
             cursor: pointer;
             position: relative;
         }
         .abbrev-tip:hover {
-            border-color: var(--active);
+            text-decoration-color: var(--active);
         }
         .abbrev-popover {
             position: fixed;
@@ -4418,17 +4425,24 @@
         /* Keep the notification stack between the department and the clock.
            A shared grid row prevents incoming messages from moving the controls. */
         @media (min-width: 1024px) {
+            /* A zoomed 100dvh body would still scroll past the fitted desk. */
+            body.screen-game-active {
+                min-height: var(--visible-height, 100dvh);
+            }
             body.screen-game-active .app-root {
                 width: 100%;
+                min-height: var(--visible-height, 100dvh);
                 max-width: 1200px;
             }
             .game-shell {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr);
-                grid-template-rows: auto minmax(480px, 1fr) auto;
+                grid-template-rows: auto minmax(320px, 1fr) auto;
                 flex: none;
                 width: 100%;
-                height: 100dvh;
+                /* Browser zoom is already accounted for in --visible-height. */
+                height: var(--visible-height, 100dvh);
+                min-height: 0;
                 padding-inline: 16px;
             }
             .game-header, .notification-band {
@@ -4441,9 +4455,15 @@
             }
             .notification-band {
                 justify-self: center;
-                width: min(420px, 45%);
+                /* At 125% the wide layout may only have 787 CSS pixels.
+                   Reserve the clock and four controls on the right even then. */
+                width: min(420px, 45%, 100% - 536px);
                 border: 0;
                 padding: 6px 0;
+            }
+            .game-header .shift-info {
+                max-width: 92px;
+                white-space: normal;
             }
             .notification-card {
                 padding-block: 5px;
@@ -4769,7 +4789,7 @@ button.abbrev-tip {
     background: none;
     font: inherit;
     border: none;
-    border-bottom: 1px dotted var(--active-text);
+    min-height: 0;
     border-radius: 0;
     padding: 0;
 }

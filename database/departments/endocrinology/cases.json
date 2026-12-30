@@ -14730,7 +14730,7 @@
     "id": "add_endocrinology_ketosis_prone",
     "baseCaseId": "add_endocrinology_ketosis_prone",
     "department": "endocrinology",
-    "title": "酮症倾向2型糖尿病相关不适",
+    "title": "一次急性住院后的血糖复查",
     "sex": "female",
     "ageRange": [
       66,
@@ -14740,7 +14740,7 @@
     "canBecomeCritical": false,
     "needsAdmission": false,
     "chartType": "outpatient",
-    "initialLabel": "酮症倾向2型糖尿病相关不适",
+    "initialLabel": "一次急性住院后的血糖复查",
     "initialComplexity": -28,
     "initialFace": "F3",
     "faceProgression": [
@@ -14754,31 +14754,31 @@
       -30
     ],
     "labelProgression": [
-      "酮症倾向2型糖尿病相关不适",
+      "一次急性住院后的血糖复查",
       "对症复评",
       "继续观察"
     ],
     "deteriorationStep": -4,
     "deteriorationInterval": 70,
-    "chiefComplaint": "「最近出现与酮症倾向2型糖尿病相符的不适，越来越影响日常。」",
-    "medicalRecord": "女，模拟参考年龄 66 岁。本次因疑似酮症倾向2型糖尿病就诊，症状与公开临床表型相符，需在内分泌科完成鉴别与处置。",
-    "patientStatement": "「我担心是酮症倾向2型糖尿病，希望先把危险情况排除。」",
-    "physicalExam": "T 36.2℃，P 76 次/分，R 18 次/分，BP 114/78 mmHg，SpO₂ 98%。神清，专科查体见与酮症倾向2型糖尿病相符的教学体征。",
-    "handoffTip": "按酮症倾向2型糖尿病路径评估危急征象，核对检查、用药、器械、转介或留观指征。",
+    "chiefComplaint": "因血糖明显升高住过院，出院后口渴、恶心已缓解，带复查资料来随访。",
+    "medicalRecord": "先前因口渴、恶心住院，当时的记录同时列出明显高血糖、血酮升高和代谢性酸中毒。急性期过后，院外两次复查均提示自身仍保留胰岛素分泌能力，胰岛相关自身抗体未见阳性。此次来复查，未再出现当时的症状。",
+    "patientStatement": "「当时很渴还有恶心，出院一段时间后现在好多了。」",
+    "physicalExam": "神志清楚，交流顺利。颈后皱褶处可见深色增厚的皮肤。",
+    "handoffTip": "交班时说明症状变化、已经核实的结果及需要复评的事项。",
     "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
     "formalChart": {
       "demographics": "【虚构补充】女，模拟参考年龄 66 岁；由本人及访谈对象提供病史。",
-      "chiefComplaintFormal": "【虚构补充】酮症倾向2型糖尿病相关不适",
-      "presentIllness": "【虚构补充】近期出现与酮症倾向2型糖尿病相符的症状，严重程度按本关设定，无对应真实病历。",
-      "pastHistory": "【虚构补充】既往史按教学需要简化，未记录真实个人病史。",
+      "chiefComplaintFormal": "【虚构补充】因血糖明显升高住过院，出院后口渴、恶心已缓解，带复查资料来随访。",
+      "presentIllness": "【虚构补充】先前因口渴、恶心住院，当时的记录同时列出明显高血糖、血酮升高和代谢性酸中毒。急性期过后，院外两次复查均提示自身仍保留胰岛素分泌能力，胰岛相关自身抗体未见阳性。此次来复查，未再出现当时的症状。",
+      "pastHistory": "【虚构补充】记录的是既往急性病程与恢复后评估，并非在本轮仍然出现原急性期症状。",
       "allergyHistory": "【虚构补充】无已知药物过敏。",
       "personalHistory": "【虚构补充】生活史为教学虚构。",
       "maritalObstetricHistory": "【虚构补充】婚育史为教学虚构。",
       "familyHistory": "【虚构补充】家族史为教学虚构。",
-      "physicalExam": "【虚构补充】生命体征与一般情况按本关设定，专科查体指向酮症倾向2型糖尿病。",
-      "specialtyExam": "【虚构补充】内分泌科专科查体可见与酮症倾向2型糖尿病相符的教学体征。",
+      "physicalExam": "【虚构补充】神志清楚，交流顺利。颈后皱褶处可见深色增厚的皮肤。",
+      "specialtyExam": "【虚构补充】颈后皮肤皱褶处颜色较深，局部增厚，表面呈绒面样。",
       "auxExamsOnArrival": "【虚构补充】初诊界面只显示交接与床旁查体；专项结果须在游戏下单后回报。",
-      "preArrivalImpression": "【虚构补充】酮症倾向2型糖尿病相关不适，病因待明确。",
+      "preArrivalImpression": "【虚构补充】既往血糖急剧升高伴酸碱异常，现处恢复期，携资料随访。",
       "arrivalPlanNote": "【虚构补充】按急缓分级完成初始评估，同步安排内分泌科处置。",
       "sourceNote": "依据公开指南与典型临床表型构建的去标识化教学情景；性别、年龄、病史及数值均为虚构，不对应真实病人或处方。",
       "recordSignedBy": "值班医师（游戏生成）",
@@ -14803,31 +14803,31 @@
         "id": "ct",
         "displayName": "计算机断层扫描（CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「酮症倾向2型糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】该订单未注明扫描部位，现有回报未提供可单独定位本次异常的影像结论。"
       },
       {
         "id": "neck_ct",
         "displayName": "颈部计算机断层扫描（颈部 CT）",
         "timeCost": 25,
-        "result": "【游戏模拟检查】围绕「酮症倾向2型糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次颈部扫描未见明确占位性病灶的描述；这不是激素水平的报告。"
       },
       {
         "id": "us_renal",
         "displayName": "肾脏超声检查（肾脏 US）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「酮症倾向2型糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮检查未描述明显集合系统扩张。"
       },
       {
         "id": "ctn",
         "displayName": "肌钙蛋白（cTn）",
         "timeCost": 20,
-        "result": "【游戏模拟检查】围绕「酮症倾向2型糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本轮肌钙蛋白未标记高于该实验室参考上限。"
       },
       {
         "id": "ketone",
         "displayName": "血酮体（酮体）",
         "timeCost": 15,
-        "result": "【游戏模拟检查】围绕「酮症倾向2型糖尿病」的模拟回报：该项可见与本病教学情景相符的异常或支持线索，数值仅供游戏判读。"
+        "result": "【游戏模拟检查】本次血酮未超过报告所列参考上限。 该次属于恢复期随访，与既往住院急性期性质不同。"
       }
     ],
     "diagnosisOptions": [
@@ -14875,28 +14875,28 @@
     "correctDeviceIds": [],
     "interview": {
       "speaker": "本人",
-      "text": "这次主要是酮症倾向2型糖尿病相关的症状，具体经过按教学情景整理。"
+      "text": "住院那次和后来复查的单子我分开放了。出院以后又查了两次，想看看自己还能不能分泌胰岛素。"
     },
     "referenceUrls": [
       "https://diabetes.org/"
     ],
-    "medicationNote": "本关按酮症倾向2型糖尿病的教学路径选择药物、器械、转介、留观或手术，不构成真实处方。",
+    "medicationNote": "这里的选项用于游戏流程，不是真实处方；本例文字没有验证药物计分规则。",
     "requiresMedicationReview": false,
     "medicationSelectionMode": "multiple",
     "carePlan": [
       {
         "id": "referral_0",
-        "label": "按酮症倾向2型糖尿病完成针对性评估，并交接危险症状复诊指征。",
+        "label": "核对评估结果，交接需要复评的变化。",
         "correct": true
       },
       {
         "id": "referral_1",
-        "label": "未核对酮症倾向2型糖尿病相关检查即按普通对症处理结束本次评估。",
+        "label": "不核对本次检查，直接按普通不适结束评估。",
         "correct": false
       },
       {
         "id": "referral_2",
-        "label": "忽略酮症倾向2型糖尿病的红旗征象，且不安排复评或专科交接。",
+        "label": "不交接需要留意的变化，也不安排复评。",
         "correct": false
       }
     ]

@@ -35,11 +35,25 @@ function applyGlobalScale(percent = gameState.settings.fontScale) {
     }
 }
 
+function windowModeMismatch() {
+    return Boolean(document.fullscreenElement) !== (gameState.settings.windowMode !== 'windowed');
+}
+
+function refreshWindowNotice() {
+    const notice = document.getElementById('windowModeNotice');
+    if (!notice) return;
+    notice.textContent = windowModeMismatch()
+        ? '浏览器当前仍为' + (document.fullscreenElement ? '全屏' : '窗口') + '模式。可重新点击所选模式重试。'
+        : '';
+}
+
 function applyWindowSettings() {
     if (!window.__TAURI__?.core?.invoke) return;
     const mode = gameState.settings.windowMode || 'windowed';
     const resolution = gameState.settings.resolution || '1280x850';
-    window.__TAURI__.core.invoke('apply_window', { mode, resolution }).catch(() => {});
+    // A saved preference can diverge from the browser after Esc or a denied request.
+    window.__TAURI__.core.invoke('apply_window', { mode, resolution })
+        .then(refreshWindowNotice, refreshWindowNotice);
 }
 
 // Apply only the settings acknowledged by the persisted engine action.
@@ -60,7 +74,8 @@ function applyConfirmedSettings(view, action) {
         }
         if (Object.hasOwn(action.settings, 'sfxVolume') && gameState.settings.sfxVolume > 0 &&
             typeof audioEngine !== 'undefined') audioEngine.playSfxPreview();
-        if (changed('windowMode') || changed('resolution')) applyWindowSettings();
+        const retryWindow = Object.hasOwn(action.settings, 'windowMode') && windowModeMismatch();
+        if (changed('windowMode') || changed('resolution') || retryWindow) applyWindowSettings();
         if (changed('language')) renderScreen();
         else if (gameState.screen === 'game' &&
             ['hintsEnabled','abbrevTipsEnabled','plainLabGuide','patientFaceSkin'].some(changed)) renderHUD();

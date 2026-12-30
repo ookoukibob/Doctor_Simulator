@@ -347,6 +347,15 @@ function runMatrix(){
             assert.equal(counts.tested,2032);
             assert(original,'old department matrix not recorded before emergency');
             assert.equal(original.tested,1832);
+            assert.deepEqual(cases.filter(c=>c.medicationReviewStatus==='unverified')
+                .map(c=>c.id).sort(),['add_oncology_breast_her2','add_oncology_mesothelioma']);
+            for (const c of cases.filter(c=>c.medicationReviewStatus==='unverified')) {
+                assert.deepEqual(c.correctDrugIds,[]);
+                assert.equal(c.carePlan.filter(o=>o.correct).length,1);
+            }
+            const withdrawn=cases.filter(c=>c.surgeryReviewStatus==='unverified');
+            assert.equal(withdrawn.length,48);
+            assert(withdrawn.every(c=>!c.surgeryPlan && c.department!=='emergency'));
             assert.deepEqual(original.afterDiagnosis,{available:1209,prerequisites:41,no_route:581,ward_plan:1});
             assert.deepEqual(original.ready,{available:1250,no_route:581,ward_plan:1});
             assert.equal(original.ordersAccepted,1250);assert.equal(original.noDrugOnly,1);

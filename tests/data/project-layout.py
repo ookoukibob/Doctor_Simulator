@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Guard the active project layout without inspecting/removing user-local files."""
+import hashlib
 import json
 import shutil
 import tempfile
@@ -8,6 +9,7 @@ import sys
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -55,6 +57,29 @@ class ProjectLayoutTests(unittest.TestCase):
             self.assertTrue(scripts)
             self.assertEqual(scripts[-1], f"web/{group}/bootstrap.js")
             self.assertLess(parser.paths.index(upstream), parser.paths.index(scripts[0]))
+
+    def test_changed_patient_ui_uses_content_versioned_resource_urls(self):
+        class LinkedAssets(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.urls = []
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "script" and attrs.get("src"):
+                    self.urls.append(attrs["src"])
+                elif tag == "link" and attrs.get("rel") == "stylesheet":
+                    self.urls.append(attrs["href"])
+
+        parser = LinkedAssets()
+        parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+        for name in ("web/styles/styles.css", "web/styles/game-ui.css",
+                     "web/ui/dialogs.js", "web/ui/workflow.js"):
+            with self.subTest(asset=name):
+                matches = [urlsplit(url) for url in parser.urls if urlsplit(url).path == name]
+                self.assertEqual(len(matches), 1)
+                version = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:12]
+                self.assertEqual(parse_qs(matches[0].query).get("v"), [version],
+                                 "versioned URL must change with the UI asset bytes")
 
     def test_release_contains_only_root_entry_and_linked_web_assets(self):
         result = subprocess.run(

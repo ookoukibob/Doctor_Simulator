@@ -118,13 +118,16 @@ function applyScreenEnterAnimation(container) {
 
 function renderHomeScreen(container, s) {
         gameState.choosingNext = false;
-        const canContinue = canResumeActiveRun();
+        const resumeHandoff = canResumeHandoff();
+        const canContinue = resumeHandoff || canResumeActiveRun();
         const dataError = !gameState.caseDataLoaded;
         const stats = getHomeDashboardStats();
         const currentTip = HOME_DUTY_TIPS[homeTipIndex % HOME_DUTY_TIPS.length];
         const continueNote = dataError
             ? '病例数据不可用'
-            : canContinue
+            : resumeHandoff
+                ? `继续交班 · ${getDeptName(snapshot.department)} · 第 ${snapshot.level} 班`
+                : canContinue
                 ? formatActiveRunSummary(gameState.activeRunSnapshot)
                 : t(gameState.activeRunSnapshot ? 'menu.pausedSave' : 'menu.noSave');
         container.innerHTML = titleScreen(stats, canContinue, dataError, continueNote, currentTip);
@@ -143,7 +146,9 @@ function renderHomeScreen(container, s) {
             });
         }
         document.getElementById('btnContinue').addEventListener('click', () => {
-            if (canContinue) {
+            if (resumeHandoff) {
+                transitionToScreen('handoff', 'forward', () => syncView(snapshot));
+            } else if (canContinue) {
                 transitionToScreen(null, 'enter_game', () => resumeActiveRun());
             }
         });
@@ -188,14 +193,17 @@ function renderDifficultyScreen(container, s) {
       <button class="btn-secondary" id="btnDiffBack">${t('wizard.back')}</button>
     </div>
   </div>`;
-        document.querySelectorAll('[data-diff]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                gameState.difficulty = btn.dataset.diff;
-                document.querySelectorAll('[data-diff]').forEach(b => b.classList.remove(
-                    'selected'));
-                btn.classList.add('selected');
+        const options = container.querySelectorAll('[data-diff]');
+        const selectDifficulty = value => {
+            gameState.difficulty = value;
+            options.forEach(btn => {
+                const selected = btn.dataset.diff === value;
+                btn.classList.toggle('selected', selected);
+                btn.setAttribute('aria-pressed', String(selected));
             });
-        });
+        };
+        selectDifficulty(gameState.difficulty);
+        options.forEach(btn => btn.addEventListener('click', () => selectDifficulty(btn.dataset.diff)));
         document.getElementById('btnDiffNext').addEventListener('click', () => {
             transitionToScreen('select_dept', 'forward');
         });
@@ -269,7 +277,7 @@ function renderBriefingScreen(container, s) {
     </div>
   </div>`;
         container.querySelectorAll('[data-stage]:enabled').forEach(btn => btn.addEventListener('click', () => {
-            gameState.choosingNext = false;
+            // Keep the origin of this wizard. startShift checks adjacency at commit time.
             gameState.shiftNumber = Number(btn.dataset.stage);
             renderScreen();
             container.querySelector(`[data-stage="${gameState.shiftNumber}"]`).focus();
@@ -288,9 +296,12 @@ function renderHandoffScreen(container, s) {
         const stars = snapshot.stars;
         const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
         const endedEarly = !!gameState.endedEarly;
-        const earlyCampaignSettlement = endedEarly && gameState.mode === 'campaign';
-        const newAdmits = gameState.patients.length;
-        const criticalCount = gameState.patients.filter(p => p.critical && p.status === 'active').length;
+        const carried = gameState.patients.filter(p => p.carried).length;
+        const totalPatients = gameState.patients.length;
+        const newAdmits = totalPatients - carried;
+        const critical = gameState.patients.filter(p => p.critical && p.status === 'active');
+        const stabilized = critical.filter(p => p.stabilized).length;
+        const criticalCount = critical.length - stabilized;
         const severeCount = gameState.patients.filter(p => p.severityTier >= 4 && !p.critical && p.status ===
             'active').length;
         const deathCount = gameState.deaths;
@@ -308,9 +319,10 @@ function renderHandoffScreen(container, s) {
             }
         }
         const unlockHtml = unlockText ? `<p>${unlockText}</p>` : '';
-        const handoffTitle = earlyCampaignSettlement ? '提前离岗结算' : '交班统计';
-        const earlyLeaveHtml = earlyCampaignSettlement ?
-            '<p>未到达交班时刻，本班不计入通关。</p>' : '';
+        const handoffTitle = endedEarly ? '提前离岗结算' : '交班统计';
+        const earlyLeaveHtml = endedEarly
+            ? '<p>本班未完成正常交班，不计入' + (isEndless ? '无尽进度。重试本班将开始新一轮连续值班，累计死亡清零；全局余额与最高已完成班次保留。' : '通关。不会解锁下一关，已获得的全局余额保留。') + '</p>'
+            : '';
         const nextAction = endedEarly
             ? (isEndless ? '重试本班' : '重试本关')
             : (isEndless ? '进入下一班' : snapshot.level < 8 ? '进入下一关' : '返回主菜单');
@@ -319,9 +331,9 @@ function renderHandoffScreen(container, s) {
     <h2>${handoffTitle}</h2>
     ${earlyLeaveHtml}
     <div class="handoff-cards">
-      <div class="handoff-card"><div class="num" style="color:var(--active-text);">${newAdmits}</div><div class="label">本班接诊</div></div>
-      <div class="handoff-card"><div class="num" style="color:var(--danger);">${criticalCount}</div><div class="label">病危</div></div>
-      <div class="handoff-card"><div class="num" style="color:var(--warn);">${severeCount}</div><div class="label">病重</div></div>
+      <div class="handoff-card"><div class="num" style="color:var(--active-text);">${newAdmits}</div><div class="label">本班新接诊${carried ? ` · 另接班 ${carried} 人` : ''}</div></div>
+      <div class="handoff-card"><div class="num" style="color:var(--danger);">${criticalCount}</div><div class="label">在床病危${stabilized ? ` · 另已稳定 ${stabilized} 人` : ''}</div></div>
+      <div class="handoff-card"><div class="num" style="color:var(--warn);">${severeCount}</div><div class="label">在床病重</div></div>
       <div class="handoff-card"><div class="num" style="color:var(--ink);">${deathCount}</div><div class="label">死亡</div></div>
     </div>
     <div class="handoff-summary">
@@ -329,7 +341,7 @@ function renderHandoffScreen(container, s) {
       <p class="coin-summary">${coinIcon()} 本班经济 <strong>${signedPoints(snapshot.doctor.net)}</strong> · 全局余额 <strong>${snapshot.coins}</strong></p>
       <p>总分：<strong>${score}</strong>（${getDifficultyName(gameState.difficulty)} × ${getDifficultyMultiplier(gameState.difficulty)}${gameState.usedHintsThisShift?' ×0.80 提示局':''}）</p>
       <div class="settle-stars">${starStr}</div>
-      <p>${starRule}</p>
+      <p>${endedEarly ? '星级仅供参考，不计入晋级。未结算的诊断奖励不发放，已入账余额保留。' : starRule}</p>
       <p>班次难度评级：${gameState.shiftRating > 0 ? '+' : ''}${gameState.shiftRating}</p>
       ${(gameState.successfulSurgeries > 0 || gameState.wrongSurgeries > 0 || gameState.redundantSurgeries > 0) ? `<p style="font-size:12px;color:var(--muted);">手术记录：成功 ${gameState.successfulSurgeries || 0} 台${gameState.wrongSurgeries > 0 ? ' · 失误 ' + gameState.wrongSurgeries + ' 台' : ''}${gameState.redundantSurgeries > 0 ? ' · 重复 ' + gameState.redundantSurgeries + ' 台' : ''}</p>` : ''}
       ${gameState.returnHospitalCount > 0 ? `<p style="color:var(--danger);font-size:12px;">离院后病情恶化返院：${gameState.returnHospitalCount} 人次</p>` : ''}
@@ -340,7 +352,7 @@ function renderHandoffScreen(container, s) {
     ${tipsHtml?'<div class="handoff-tips"><h4>最容易被忽略</h4><ul>'+tipsHtml+'</ul></div>':''}
     <div class="menu-buttons handoff-actions">
       <button class="btn-primary" id="btnNextAction">${nextAction}</button>
-      ${newAdmits > 0 ? `<button class="btn-secondary" id="btnShiftReview">本班复盘（${newAdmits}人）</button>` : ''}
+      ${totalPatients > 0 ? `<button class="btn-secondary" id="btnShiftReview">本班复盘（${totalPatients}人）</button>` : ''}
       <button class="btn-secondary" id="btnSettleMenu">主菜单</button>
     </div>
   </div>`;
@@ -380,10 +392,10 @@ function renderFailureScreen(container, s) {
       <h2 style="color:var(--danger);">${snapshot.failureReason==='stress'?'压力达到 100，无法继续值班':isEndless?'累计危重死亡 ≥ 3':'本班危重死亡 ≥ 2'}</h2>
       <p>本班评分：${gameState.score}</p>
       <p class="coin-summary">${coinIcon()} 本班经济 <strong>${signedPoints(snapshot.doctor.net)}</strong> · 全局余额 <strong>${snapshot.coins}</strong></p>
-      <p>可重新尝试本关</p>
+      <p>${isEndless ? '重试本班将开始新一轮连续值班，累计死亡清零；全局余额与最高已完成班次保留。' : '可重新尝试本关'}</p>
     </div>
     <div class="menu-buttons handoff-actions">
-      <button class="btn-primary" id="btnRetry">重试本关</button>
+      <button class="btn-primary" id="btnRetry">${isEndless ? '重试本班' : '重试本关'}</button>
       ${gameState.patients.length > 0 ? `<button class="btn-secondary" id="btnShiftReview">本班复盘（${gameState.patients.length}人）</button>` : ''}
       <button class="btn-secondary" id="btnFailMenu">返回主菜单</button>
     </div>

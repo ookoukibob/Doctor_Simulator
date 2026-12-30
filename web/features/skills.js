@@ -21,7 +21,7 @@ function insightBlock(p) {
     const level = snapshot.skills.insight;
     const active = level > p.insight;
     const clues = p.clues.map(id => p.caseData.exams.find(row => row.id === id)).filter(Boolean);
-    const action = level ? `<button type="button" id="btnInsight" ${!active || p.inSurgery ? 'disabled' : ''}>
+    const action = level ? `<button type="button" id="btnInsight" ${clinicalActionAttr(p, 'insight', !active || p.inSurgery ? 'disabled' : '')}>
         ${pixel('lamp')} ${active ? '使用洞察' : '已洞察'} · Lv.${level}</button>` : '';
     return `<div class="info-block patient-record">
         <div class="record-heading"><h4>病历</h4>${action}</div>
@@ -41,6 +41,10 @@ function skillEffect(key, level) {
     return `新开检查耗时减少 ${level*3}%`;
 }
 
+function diagnosisWalletNote() {
+    const held = snapshot.doctor.pending_diagnosis || 0;
+    return `<p class="doctor-note" data-diagnosis-wallet>诊断奖励暂存：${held} 金币，不可购买技能。首例有效治疗完成（含正确手术）或正常交班后入账；提前离岗或失败不发放。余额不足的原有罚款可抵扣暂存。</p>`;
+}
 function openSkillsModal(focusKey) {
     const {skills, skillCosts, coins} = snapshot;
     const cards = [
@@ -67,7 +71,7 @@ function openSkillsModal(focusKey) {
     showModalHTML(`<div class="modal-header">
         <h2>技能升级</h2><strong class="skill-balance">${coinIcon()} ${coins}</strong>
         <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
-        </div><div class="modal-body">${cards}</div>
+        </div><div class="modal-body">${diagnosisWalletNote()}${cards}</div>
         <div class="modal-actions"><small>技能跨班保留，升级立即生效。</small>
         <button class="btn-secondary" id="backToDoctor">医生状态</button></div>`, {panelClass:'skills-panel'});
     document.getElementById('modalClose').addEventListener('click', closeModal);

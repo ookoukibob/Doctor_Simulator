@@ -44,6 +44,7 @@ function bindHudDrawerEvents(root, {compact,drawerActive,isFreshOpen}) {
 function bindHudPatientActions(root, p, medication) {
     const find = id => root.querySelector('#' + id);
     if (p) {
+        find('btnScaleReview')?.addEventListener('click', () => openScaleReview(p));
         find('btnExam').addEventListener('click', () => openExamModal(p.uid));
         find('btnDiag').addEventListener('click', () => openDiagnosisModal(p.uid));
         find('btnDrug').addEventListener('click', () => openDrugModal(p.uid));
@@ -139,7 +140,7 @@ function bindHudSessionActions(root) {
     });
     find('btnMenuLeave').addEventListener('click', () => {
         setMobileMoreMenuOpen(false);
-        showModal('离开值班', '返回主菜单后可以继续本班。提前离岗将直接结算，本班不计入通关。', [
+        showModal('离开值班', '返回主菜单后可以继续本班。提前离岗不计入进度，未结算的诊断奖励会取消；已入账余额不受影响。', [
             {label:'保存并返回主菜单', action: () => {
                 closeModal();
                 if (tutorialState.active) closeTutorialOverlay();

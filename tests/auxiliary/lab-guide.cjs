@@ -8,6 +8,13 @@ const gameState = {settings:{plainLabGuide:'auto'}, difficulty:'easy'};
 const context = vm.createContext({gameState});
 vm.runInContext(fs.readFileSync(path.join(root,'web/ui/presentation.js'),'utf8'), context);
 const render = (result, id = 'ctn') => context.renderLabResult({result,id});
+for (const plainLabGuide of ['on','off']) {
+    gameState.settings.plainLabGuide = plainLabGuide;
+    const html = context.renderLabResult({id:'psych_history',result:'暂无检查结果',completedAt:484});
+    assert.match(html,/08:04.*本关无可判读结果/);
+    assert.doesNotMatch(html,/暂无检查结果|is-normal|is-abnormal/);
+    assert.match(render('暂无检查结果'),/本关无可判读结果/);
+}
 for (const difficulty of ['easy','normal','hard','hell']) {
     gameState.difficulty = difficulty;
     for (const mode of ['auto','on','off']) {
