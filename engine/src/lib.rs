@@ -2,6 +2,8 @@ mod catalog;
 use catalog::*;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod endless_level_tests;
 use rand::{seq::SliceRandom, Rng};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as V};
