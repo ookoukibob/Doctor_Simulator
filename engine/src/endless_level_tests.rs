@@ -8,7 +8,7 @@ fn endless_next_shift_checks_i32_level_boundary_before_mutation() {
         level: i32::MAX - 1,
         ..Game::default()
     };
-    below_limit.apply_next_action(&json!({})).unwrap();
+    below_limit.apply(&json!({"kind": "next"})).unwrap();
     assert_eq!(below_limit.level, i32::MAX);
 
     let mut at_limit = Game {
@@ -20,7 +20,7 @@ fn endless_next_shift_checks_i32_level_boundary_before_mutation() {
     };
     let before = at_limit.clone();
     let error = at_limit
-        .apply_next_action(&json!({"department": "cardiology"}))
+        .apply(&json!({"kind": "next", "department": "cardiology"}))
         .unwrap_err();
 
     assert!(error.contains("班次上限"));
