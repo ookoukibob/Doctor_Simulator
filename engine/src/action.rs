@@ -106,6 +106,11 @@ impl Game {
     }
 
     fn apply_next_action(&mut self, a: &V) -> Result<(), String> {
+        // Reject the terminal endless-mode level before changing department or
+        // any other shift state. Never let i32::MAX wrap into an invalid save.
+        let next_level = self.level.checked_add(1)
+            .filter(|&level| level >= 1)
+            .ok_or("已达到班次上限，无法开始下一班")?;
         let mut same_department = true;
         if self.mode == "endless" {
             if let Some(dept) = a["department"].as_str() {
@@ -116,7 +121,7 @@ impl Game {
                 self.department = dept.into();
             }
         }
-        self.level += 1;
+        self.level = next_level;
         self.used_hints = self.settings["hintsEnabled"] == true;
         self.tutorial = false;
         if same_department {
